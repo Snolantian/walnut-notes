@@ -23,7 +23,7 @@ export default function BottomNavBar() {
             return (
               <div key={item.label} className="flex items-center justify-center">
                 <Link href={item.href} aria-label="Create new note" className="relative -top-6">
-                  <div className="flex items-center justify-center w-16 h-16 rounded-full bg-primary text-primary-foreground shadow-lg hover:bg-primary/90 transition-all duration-300 ease-in-out hover:scale-105 active:scale-95">
+                  <div className="flex items-center justify-center w-16 h-16 rounded-full bg-primary text-primary-foreground shadow-lg hover:bg-primary/90 transition-all duration-300 ease-in-out hover:scale-105 active:scale-95 animate-subtle-bounce">
                     <item.icon className="w-8 h-8" />
                   </div>
                 </Link>
