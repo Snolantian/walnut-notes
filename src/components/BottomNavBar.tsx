@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useUI } from '@/context/UIContext';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 const navItems = [
   { href: '/', icon: Home, label: 'Home' },
@@ -24,7 +25,7 @@ const creationMenuItems = [
 const navContainerVariants = {
   visible: {
     y: 0,
-    transition: { type: 'spring', stiffness: 400, damping: 40 }
+    transition: { type: 'spring', stiffness: 400, damping: 40, delay: 0.15 }
   },
   hidden: {
     y: 100,
@@ -35,7 +36,18 @@ const navContainerVariants = {
 export default function BottomNavBar() {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { isNoteEditorOpen } = useUI();
+  const { isNoteEditorOpen, setIsNoteEditorOpen } = useUI();
+  
+  const [shouldAnimate, setShouldAnimate] = useState(false);
+
+  useEffect(() => {
+    if (isNoteEditorOpen) {
+      setShouldAnimate(true);
+    } else {
+      const timer = setTimeout(() => setShouldAnimate(false), 150);
+      return () => clearTimeout(timer);
+    }
+  }, [isNoteEditorOpen]);
 
   const toggleMenu = () => {
     if (typeof window !== 'undefined' && navigator.vibrate) {
@@ -49,7 +61,7 @@ export default function BottomNavBar() {
   }, [pathname]);
 
   return (
-    <>
+    <TooltipProvider delayDuration={200}>
       <AnimatePresence>
         {isMenuOpen && (
           <motion.div
@@ -67,7 +79,7 @@ export default function BottomNavBar() {
       <motion.nav 
         className="fixed bottom-0 left-0 z-50 w-full h-16 bg-background/90 backdrop-blur-sm border-t border-border"
         variants={navContainerVariants}
-        animate={isNoteEditorOpen ? 'hidden' : 'visible'}
+        animate={shouldAnimate ? 'hidden' : 'visible'}
         initial="visible"
       >
         <div className="grid h-full max-w-lg grid-cols-3 mx-auto">
@@ -80,11 +92,12 @@ export default function BottomNavBar() {
                       {isMenuOpen && creationMenuItems.map((menuItem, index) => (
                         <motion.div
                           key={menuItem.href}
-                          className="absolute bottom-0 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
-                          initial={{ y: 20, opacity: 0 }}
+                          className="absolute bottom-0 left-1/2 -translate-x-1/2"
+                          initial={{ y: 0, opacity: 0, scale: 0.5 }}
                           animate={{
-                            y: `-${6 + index * 5.5}rem`,
+                            y: `-${4.5 + index * 4}rem`,
                             opacity: 1,
+                            scale: 1,
                             transition: {
                               type: 'spring',
                               stiffness: 400,
@@ -93,8 +106,9 @@ export default function BottomNavBar() {
                             },
                           }}
                           exit={{
-                            y: 20,
+                            y: 0,
                             opacity: 0,
+                            scale: 0.5,
                             transition: {
                               type: 'spring',
                               stiffness: 400,
@@ -103,17 +117,21 @@ export default function BottomNavBar() {
                             },
                           }}
                         >
-                          <span className="text-xs font-semibold text-background bg-foreground/70 px-2 py-0.5 rounded-full whitespace-nowrap">
-                            {menuItem.label}
-                          </span>
-                          <Link
-                            href={menuItem.href}
-                            aria-label={menuItem.label}
-                            className="flex items-center justify-center w-14 h-14 rounded-full bg-secondary text-secondary-foreground shadow-md transition-transform duration-200 hover:scale-110 active:scale-95"
-                            onClick={() => setIsMenuOpen(false)}
-                          >
-                            <menuItem.icon className="w-6 h-6" />
-                          </Link>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Link
+                                href={menuItem.href}
+                                aria-label={menuItem.label}
+                                className="flex items-center justify-center w-12 h-12 rounded-lg bg-secondary text-secondary-foreground shadow-md transition-transform duration-200 hover:scale-110 active:scale-95"
+                                onClick={() => setIsMenuOpen(false)}
+                              >
+                                <menuItem.icon className="w-6 h-6" />
+                              </Link>
+                            </TooltipTrigger>
+                            <TooltipContent side="right" sideOffset={10}>
+                              <p>{menuItem.label}</p>
+                            </TooltipContent>
+                          </Tooltip>
                         </motion.div>
                       ))}
                     </AnimatePresence>
@@ -150,6 +168,6 @@ export default function BottomNavBar() {
           })}
         </div>
       </motion.nav>
-    </>
+    </TooltipProvider>
   );
 }
