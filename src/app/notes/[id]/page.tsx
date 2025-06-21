@@ -1,17 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useParams, useRouter } from 'next/navigation';
-import { ArrowLeft, Bold, Italic, ListTodo, Sparkles, Loader2 } from 'lucide-react';
-
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Card } from '@/components/ui/card';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { enhanceNote } from '@/ai/flows/note-enhancer-flow';
-import type { NoteEnhancerInput } from '@/ai/schemas/note-enhancer-schema';
-import { useToast } from '@/hooks/use-toast';
+import NoteEditor from '@/components/NoteEditor';
+import { useParams } from 'next/navigation';
 
 // Mock data - in a real app, this would be fetched from a database
 const notes = [
@@ -25,117 +15,20 @@ const notes = [
 ];
 
 export default function NotePage() {
-  const router = useRouter();
-  const params = useParams();
-  const { toast } = useToast();
+    const params = useParams();
+    const noteId = Array.isArray(params.id) ? params.id[0] : params.id;
+    const note = notes.find((n) => n.id.toString() === noteId);
 
-  const noteId = Array.isArray(params.id) ? params.id[0] : params.id;
-  const note = notes.find((n) => n.id.toString() === noteId);
-
-  const [title, setTitle] = useState('');
-  const [content, setContent] = useState('');
-  const [isAiSheetOpen, setIsAiSheetOpen] = useState(false);
-  const [isProcessing, setIsProcessing] = useState(false);
-
-  useEffect(() => {
-    if (note) {
-      setTitle(note.title);
-      setContent(note.content);
-    } else {
-      // Handle note not found, maybe redirect or show an error
-      router.push('/');
+    if (!note) {
+        return (
+            <div className="flex flex-col items-center justify-center min-h-screen p-4 text-center">
+                <h1 className="text-4xl font-bold text-primary font-headline">Note Not Found</h1>
+                <p className="mt-2 text-muted-foreground">The note you are looking for does not exist.</p>
+            </div>
+        );
     }
-  }, [note, router]);
-  
-  const handleAiAction = async (action: 'summarize' | 'rewrite') => {
-    setIsProcessing(true);
-    try {
-      const result = await enhanceNote({ content, action });
-      setContent(result.enhancedContent);
-      toast({ title: 'Note Enhanced', description: `Your note has been successfully ${action === 'rewrite' ? 'rewritten' : 'summarized'}.` });
-    } catch (error) {
-      console.error('AI action failed:', error);
-      toast({ variant: 'destructive', title: 'Error', description: 'Failed to enhance note. Please try again.' });
-    } finally {
-      setIsProcessing(false);
-      setIsAiSheetOpen(false);
-    }
-  };
 
-
-  if (!note) {
-    return null; // Or a loading/not-found component
-  }
-  
-  // TODO: Add logic to save the edited note.
-
-  return (
-    <div className="flex flex-col h-[calc(100vh-6rem)] w-full animate-in fade-in zoom-in-95 duration-300">
-      <header className="flex items-center p-4">
-        <Button variant="ghost" size="icon" onClick={() => router.back()} aria-label="Go back">
-          <ArrowLeft />
-        </Button>
-      </header>
-
-      <main className="flex-grow px-6 py-2 overflow-y-auto">
-        <Input
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Note Title"
-          className="text-3xl font-bold border-none shadow-none focus-visible:ring-0 h-auto p-0 mb-4 font-headline bg-transparent"
-          aria-label="Note title"
-        />
-        <Textarea
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          placeholder="Start writing..."
-          className="w-full h-full text-lg border-none shadow-none focus-visible:ring-0 resize-none p-0 leading-relaxed bg-transparent"
-          aria-label="Note content"
-        />
-      </main>
-
-      {/* Floating Toolbar */}
-      <div className="fixed bottom-20 sm:bottom-4 left-1/2 -translate-x-1/2 w-auto z-20">
-        <Card className="flex items-center gap-2 p-2 shadow-lg">
-          <Button variant="ghost" size="icon" disabled><Bold /></Button>
-          <Button variant="ghost" size="icon" disabled><Italic /></Button>
-          <Button variant="ghost" size="icon" disabled><ListTodo /></Button>
-          
-          <Sheet open={isAiSheetOpen} onOpenChange={setIsAiSheetOpen}>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="text-primary hover:text-primary">
-                <Sparkles />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="bottom">
-              <SheetHeader>
-                <SheetTitle>AI Writing Assistant</SheetTitle>
-                <SheetDescription>Enhance your note with a single tap.</SheetDescription>
-              </SheetHeader>
-              <div className="grid grid-cols-2 gap-4 py-4">
-                <Button 
-                  size="lg" 
-                  variant="outline" 
-                  onClick={() => handleAiAction('summarize')} 
-                  disabled={isProcessing}
-                >
-                  {isProcessing && <Loader2 className="mr-2 animate-spin" />}
-                  Summarize
-                </Button>
-                <Button 
-                  size="lg" 
-                  variant="outline" 
-                  onClick={() => handleAiAction('rewrite')} 
-                  disabled={isProcessing}
-                >
-                  {isProcessing && <Loader2 className="mr-2 animate-spin" />}
-                  Rewrite
-                </Button>
-              </div>
-            </SheetContent>
-          </Sheet>
-        </Card>
-      </div>
-    </div>
-  );
+    // Since this is a direct page load, there's no layoutId or onClose animation.
+    // The NoteEditor component is designed to handle this.
+    return <NoteEditor note={note} />;
 }

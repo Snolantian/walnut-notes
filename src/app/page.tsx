@@ -1,5 +1,10 @@
+'use client';
+
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import NoteCard from '@/components/NoteCard';
-import Link from 'next/link';
+import NoteEditor from '@/components/NoteEditor';
+import { cn } from '@/lib/utils';
 
 const notes = [
   { id: 1, title: 'Grocery List', content: 'Milk, Bread, Cheese, Apples, Bananas, Coffee beans, Pasta, Olive oil', date: 'October 26, 2023' },
@@ -12,26 +17,46 @@ const notes = [
 ];
 
 export default function Home() {
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+
+  const selectedNote = notes.find((note) => note.id === selectedId);
+
   return (
     <div className="container mx-auto px-4 py-8">
       <h1 className="mb-8 text-4xl font-bold text-primary font-headline">Pinned Notes</h1>
-      <div className="gap-4 space-y-4 sm:columns-2 lg:columns-3">
+      <motion.div
+        className="gap-4 space-y-4 sm:columns-2 lg:columns-3"
+        animate={{ filter: selectedId ? 'blur(4px)' : 'blur(0px)' }}
+        transition={{ duration: 0.3 }}
+      >
         {notes.map((note, index) => (
-          <div 
-            key={note.id} 
-            className="break-inside-avoid opacity-0 animate-spring-in"
+          <motion.div
+            key={note.id}
+            layoutId={`note-card-${note.id}`}
+            onClick={() => setSelectedId(note.id)}
+            className="break-inside-avoid opacity-0 animate-spring-in cursor-pointer"
             style={{ animationDelay: `${index * 100}ms` }}
+            aria-label={`View note: ${note.title}`}
           >
-            <Link href={`/notes/${note.id}`} aria-label={`View note: ${note.title}`}>
-              <NoteCard 
-                title={note.title} 
-                content={note.content} 
-                date={note.date}
-              />
-            </Link>
-          </div>
+            <NoteCard
+              title={note.title}
+              content={note.content}
+              date={note.date}
+            />
+          </motion.div>
         ))}
-      </div>
+      </motion.div>
+
+      <AnimatePresence>
+        {selectedNote && (
+          <NoteEditor
+            key={selectedNote.id}
+            note={selectedNote}
+            layoutId={`note-card-${selectedNote.id}`}
+            onClose={() => setSelectedId(null)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
