@@ -80,11 +80,10 @@ export default function BottomNavBar() {
                       {isMenuOpen && creationMenuItems.map((menuItem, index) => (
                         <motion.div
                           key={menuItem.href}
-                          className="absolute bottom-0 left-1/2 -translate-x-1/2 flex flex-col-reverse items-center gap-2"
-                          custom={index}
+                          className="absolute bottom-0 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
                           initial={{ y: 20, opacity: 0 }}
                           animate={{
-                            y: `-${5 + index * 5}rem`,
+                            y: `-${6 + index * 5.5}rem`,
                             opacity: 1,
                             transition: {
                               type: 'spring',
