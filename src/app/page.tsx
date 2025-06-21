@@ -1,4 +1,5 @@
 import NoteCard from '@/components/NoteCard';
+import Link from 'next/link';
 
 const notes = [
   { id: 1, title: 'Grocery List', content: 'Milk, Bread, Cheese, Apples, Bananas, Coffee beans, Pasta, Olive oil', date: 'October 26, 2023' },
@@ -16,13 +17,18 @@ export default function Home() {
       <h1 className="mb-8 text-4xl font-bold text-primary font-headline">Pinned Notes</h1>
       <div className="gap-4 space-y-4 sm:columns-2 lg:columns-3">
         {notes.map((note, index) => (
-          <div key={note.id} className="break-inside-avoid">
-            <NoteCard 
-              title={note.title} 
-              content={note.content} 
-              date={note.date}
-              style={{ animationDelay: `${index * 100}ms` }}
-            />
+          <div 
+            key={note.id} 
+            className="break-inside-avoid opacity-0 animate-spring-in"
+            style={{ animationDelay: `${index * 100}ms` }}
+          >
+            <Link href={`/notes/${note.id}`} aria-label={`View note: ${note.title}`}>
+              <NoteCard 
+                title={note.title} 
+                content={note.content} 
+                date={note.date}
+              />
+            </Link>
           </div>
         ))}
       </div>
