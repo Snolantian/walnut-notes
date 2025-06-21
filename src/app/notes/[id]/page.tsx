@@ -1,7 +1,4 @@
-'use client';
-
 import NoteEditor from '@/components/NoteEditor';
-import { useParams } from 'next/navigation';
 
 // Mock data - in a real app, this would be fetched from a database
 const notes = [
@@ -14,9 +11,8 @@ const notes = [
   { id: 7, title: 'Gift Ideas for Mom', content: 'A nice scarf, a subscription box for tea, a framed photo, or a new houseplant.', date: 'October 18, 2023' },
 ];
 
-export default function NotePage() {
-    const params = useParams();
-    const noteId = Array.isArray(params.id) ? params.id[0] : params.id;
+export default function NotePage({ params }: { params: { id: string } }) {
+    const noteId = params.id;
     const note = notes.find((n) => n.id.toString() === noteId);
 
     if (!note) {
