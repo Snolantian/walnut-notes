@@ -87,7 +87,7 @@ export default function NoteEditor({ note, layoutId, onClose }: NoteEditorProps)
         aria-hidden="true"
       ></motion.div>
 
-      <div className="fixed inset-0 flex items-center justify-center p-4 z-60 pointer-events-none">
+      <div className="fixed inset-0 flex items-center justify-center p-4 z-50 pointer-events-none">
         <motion.div
           layoutId={layoutId}
           className="relative flex flex-col h-full max-h-[95vh] w-full max-w-2xl bg-card rounded-lg shadow-2xl pointer-events-auto"
