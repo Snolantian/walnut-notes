@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { useState, useEffect } from 'react';
+import { motion, useAnimation } from 'framer-motion';
+import { useUI } from '@/context/UIContext';
 
 const navItems = [
   { href: '/', icon: Home, label: 'Home' },
@@ -29,16 +31,24 @@ const verticalPositions = [
 export default function BottomNavBar() {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { isNoteEditorOpen } = useUI();
+  const controls = useAnimation();
 
+  useEffect(() => {
+    if (isNoteEditorOpen) {
+      controls.start({ y: '100%' });
+    } else {
+      controls.start({ y: '0%' });
+    }
+  }, [isNoteEditorOpen, controls]);
+  
   const toggleMenu = () => {
-    // Haptic feedback for a more physical feel
     if (typeof window !== 'undefined' && navigator.vibrate) {
       navigator.vibrate(50);
     }
     setIsMenuOpen(!isMenuOpen);
   };
   
-  // Close menu on route change
   useEffect(() => {
     setIsMenuOpen(false);
   }, [pathname]);
@@ -46,7 +56,6 @@ export default function BottomNavBar() {
 
   return (
     <>
-      {/* Full-screen backdrop with blur */}
       <div
         aria-hidden="true"
         className={cn(
@@ -56,14 +65,18 @@ export default function BottomNavBar() {
         onClick={() => setIsMenuOpen(false)}
       />
 
-      <nav className="fixed bottom-0 left-0 z-50 w-full h-16 bg-background/90 backdrop-blur-sm border-t border-border">
+      <motion.nav 
+        className="fixed bottom-0 left-0 z-50 w-full h-16 bg-background/90 backdrop-blur-sm border-t border-border"
+        animate={controls}
+        initial={{ y: '0%' }}
+        transition={{ type: 'spring', stiffness: 400, damping: 40 }}
+      >
         <div className="grid h-full max-w-lg grid-cols-3 mx-auto">
           {navItems.map((item) => {
             if (item.label === 'Create') {
               return (
                 <div key={item.label} className="flex items-center justify-center">
                   <div className="relative -top-6">
-                    {/* Radial Menu Items */}
                     {creationMenuItems.map((menuItem, index) => (
                       <div
                         key={menuItem.label}
@@ -92,7 +105,6 @@ export default function BottomNavBar() {
                       </div>
                     ))}
 
-                    {/* Main FAB Button */}
                     <button
                       onClick={toggleMenu}
                       aria-label={isMenuOpen ? "Close menu" : "Create new note"}
@@ -130,7 +142,7 @@ export default function BottomNavBar() {
             );
           })}
         </div>
-      </nav>
+      </motion.nav>
     </>
   );
 }

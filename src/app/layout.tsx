@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import BottomNavBar from '@/components/BottomNavBar';
+import { UIProvider } from '@/context/UIContext';
 
 export const metadata: Metadata = {
   title: 'Walnut Notes',
@@ -21,11 +22,13 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
-        <div className="relative flex min-h-screen flex-col">
-          <main className="flex-grow pb-24">{children}</main>
-          <BottomNavBar />
-        </div>
-        <Toaster />
+        <UIProvider>
+          <div className="relative flex min-h-screen flex-col">
+            <main className="flex-grow pb-24">{children}</main>
+            <BottomNavBar />
+          </div>
+          <Toaster />
+        </UIProvider>
       </body>
     </html>
   );

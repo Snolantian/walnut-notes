@@ -68,7 +68,7 @@ export default function NoteEditor({ note, layoutId, onClose }: NoteEditorProps)
     visible: {
       opacity: 1,
       transition: {
-        delayChildren: 0.3,
+        delayChildren: 0.2,
         staggerChildren: 0.1
       }
     }
@@ -86,6 +86,7 @@ export default function NoteEditor({ note, layoutId, onClose }: NoteEditorProps)
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
+        transition={{ duration: 0.4 }}
         onClick={handleBack}
         aria-hidden="true"
       ></motion.div>
@@ -94,7 +95,7 @@ export default function NoteEditor({ note, layoutId, onClose }: NoteEditorProps)
         <motion.div
           layoutId={layoutId}
           className="relative flex flex-col h-full max-h-[95vh] w-full max-w-2xl bg-card rounded-lg shadow-2xl pointer-events-auto"
-          transition={{ type: 'spring', duration: 0.6, bounce: 0.2 }}
+          transition={{ type: 'spring', stiffness: 500, damping: 40, mass: 1 }}
         >
           <motion.div variants={containerVariants} initial="hidden" animate={controls} exit="hidden" className="flex flex-col h-full w-full">
             <motion.header variants={itemVariants} className="flex items-center p-4 border-b">

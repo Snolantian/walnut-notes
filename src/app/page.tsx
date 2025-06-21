@@ -1,10 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import NoteCard from '@/components/NoteCard';
 import NoteEditor from '@/components/NoteEditor';
-import { cn } from '@/lib/utils';
+import { useUI } from '@/context/UIContext';
 
 const notes = [
   { id: 1, title: 'Grocery List', content: 'Milk, Bread, Cheese, Apples, Bananas, Coffee beans, Pasta, Olive oil', date: 'October 26, 2023' },
@@ -18,6 +18,11 @@ const notes = [
 
 export default function Home() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const { setIsNoteEditorOpen } = useUI();
+
+  useEffect(() => {
+    setIsNoteEditorOpen(selectedId !== null);
+  }, [selectedId, setIsNoteEditorOpen]);
 
   const selectedNote = notes.find((note) => note.id === selectedId);
 
