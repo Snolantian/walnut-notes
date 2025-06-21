@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Bold, Italic, ListTodo, Sparkles, Loader2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -34,12 +34,19 @@ export default function NoteEditor({ note, layoutId, onClose }: NoteEditorProps)
   const [content, setContent] = useState(note.content);
   const [isAiSheetOpen, setIsAiSheetOpen] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
 
   const handleBack = () => {
     if (onClose) {
-      onClose();
+      setIsClosing(true);
     } else {
       router.back();
+    }
+  };
+
+  const handleCloseAnimationComplete = () => {
+    if (onClose) {
+      onClose();
     }
   };
 
@@ -58,21 +65,31 @@ export default function NoteEditor({ note, layoutId, onClose }: NoteEditorProps)
     }
   };
 
-  const containerVariants = {
+  const contentVariants = {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
       transition: {
-        delay: 0.15, // A slight delay to let the card expand first
+        delay: 0.1,
         when: "beforeChildren",
-        staggerChildren: 0.08
+        staggerChildren: 0.05
+      }
+    },
+    exit: {
+      opacity: 0,
+      transition: {
+        when: "afterChildren",
+        staggerChildren: 0.05,
+        staggerDirection: -1,
+        duration: 0.2
       }
     }
   };
 
   const itemVariants = {
     hidden: { y: 20, opacity: 0 },
-    visible: { y: 0, opacity: 1, transition: { type: 'spring', stiffness: 300, damping: 25 } }
+    visible: { y: 0, opacity: 1, transition: { type: 'spring', stiffness: 300, damping: 25 } },
+    exit: { y: 20, opacity: 0, transition: { type: 'spring', stiffness: 200, damping: 20, duration: 0.15 } }
   };
   
   return (
@@ -87,81 +104,86 @@ export default function NoteEditor({ note, layoutId, onClose }: NoteEditorProps)
         aria-hidden="true"
       ></motion.div>
 
-      <div className="fixed inset-0 flex items-center justify-center p-4 z-50 pointer-events-none">
+      <div className="fixed inset-0 flex items-center justify-center p-4 z-[60] pointer-events-none">
         <motion.div
           layoutId={layoutId}
           className="relative flex flex-col h-full max-h-[95vh] w-full max-w-2xl bg-card rounded-lg shadow-2xl pointer-events-auto"
           transition={{ type: 'spring', stiffness: 400, damping: 40, mass: 1 }}
         >
-          <motion.div 
-            variants={containerVariants} 
-            initial="hidden" 
-            animate="visible" 
-            // The 'exit' prop is intentionally removed to allow the layout animation to control the exit.
-            className="flex flex-col h-full w-full"
-          >
-            <motion.header variants={itemVariants} className="flex items-center p-4 border-b">
-              <Button variant="ghost" size="icon" onClick={handleBack} aria-label="Go back">
-                <ArrowLeft />
-              </Button>
-            </motion.header>
+          <AnimatePresence onExitComplete={handleCloseAnimationComplete}>
+            {!isClosing && (
+              <motion.div
+                key="editor-content"
+                variants={contentVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                className="flex flex-col h-full w-full"
+              >
+                <motion.header variants={itemVariants} className="flex items-center p-4 border-b">
+                  <Button variant="ghost" size="icon" onClick={handleBack} aria-label="Go back">
+                    <ArrowLeft />
+                  </Button>
+                </motion.header>
 
-            <main className="flex-grow px-6 py-2 overflow-y-auto">
-              <motion.div variants={itemVariants}>
-                <Input
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Note Title"
-                  className="text-3xl font-bold border-none shadow-none focus-visible:ring-0 h-auto p-0 mb-4 font-headline bg-transparent"
-                  aria-label="Note title"
-                />
-              </motion.div>
-              <motion.div variants={itemVariants} className="h-full">
-                <Textarea
-                  value={content}
-                  onChange={(e) => setContent(e.target.value)}
-                  placeholder="Start writing..."
-                  className="w-full h-full text-lg border-none shadow-none focus-visible:ring-0 resize-none p-0 leading-relaxed bg-transparent"
-                  aria-label="Note content"
-                />
-              </motion.div>
-            </main>
+                <main className="flex-grow px-6 py-2 overflow-y-auto">
+                  <motion.div variants={itemVariants}>
+                    <Input
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      placeholder="Note Title"
+                      className="text-3xl font-bold border-none shadow-none focus-visible:ring-0 h-auto p-0 mb-4 font-headline bg-transparent"
+                      aria-label="Note title"
+                    />
+                  </motion.div>
+                  <motion.div variants={itemVariants} className="h-full">
+                    <Textarea
+                      value={content}
+                      onChange={(e) => setContent(e.target.value)}
+                      placeholder="Start writing..."
+                      className="w-full h-full text-lg border-none shadow-none focus-visible:ring-0 resize-none p-0 leading-relaxed bg-transparent"
+                      aria-label="Note content"
+                    />
+                  </motion.div>
+                </main>
 
-            <motion.div 
-              variants={itemVariants} 
-              className="absolute bottom-4 left-1/2 -translate-x-1/2 w-auto z-20"
-            >
-              <Card className="flex items-center gap-2 p-2 shadow-lg">
-                <Button variant="ghost" size="icon" disabled><Bold /></Button>
-                <Button variant="ghost" size="icon" disabled><Italic /></Button>
-                <Button variant="ghost" size="icon" disabled><ListTodo /></Button>
-                
-                <Sheet open={isAiSheetOpen} onOpenChange={setIsAiSheetOpen}>
-                  <SheetTrigger asChild>
-                    <Button variant="ghost" size="icon" className="text-primary hover:text-primary">
-                      <Sparkles />
-                    </Button>
-                  </SheetTrigger>
-                  <SheetContent side="bottom">
-                    <SheetHeader>
-                      <SheetTitle>AI Writing Assistant</SheetTitle>
-                      <SheetDescription>Enhance your note with a single tap.</SheetDescription>
-                    </SheetHeader>
-                    <div className="grid grid-cols-2 gap-4 py-4">
-                      <Button size="lg" variant="outline" onClick={() => handleAiAction('summarize')} disabled={isProcessing}>
-                        {isProcessing && <Loader2 className="mr-2 animate-spin" />}
-                        Summarize
-                      </Button>
-                      <Button size="lg" variant="outline" onClick={() => handleAiAction('rewrite')} disabled={isProcessing}>
-                        {isProcessing && <Loader2 className="mr-2 animate-spin" />}
-                        Rewrite
-                      </Button>
-                    </div>
-                  </SheetContent>
-                </Sheet>
-              </Card>
-            </motion.div>
-          </motion.div>
+                <motion.div 
+                  variants={itemVariants} 
+                  className="absolute bottom-4 left-1/2 -translate-x-1/2 w-auto z-20"
+                >
+                  <Card className="flex items-center gap-2 p-2 shadow-lg">
+                    <Button variant="ghost" size="icon" disabled><Bold /></Button>
+                    <Button variant="ghost" size="icon" disabled><Italic /></Button>
+                    <Button variant="ghost" size="icon" disabled><ListTodo /></Button>
+                    
+                    <Sheet open={isAiSheetOpen} onOpenChange={setIsAiSheetOpen}>
+                      <SheetTrigger asChild>
+                        <Button variant="ghost" size="icon" className="text-primary hover:text-primary">
+                          <Sparkles />
+                        </Button>
+                      </SheetTrigger>
+                      <SheetContent side="bottom">
+                        <SheetHeader>
+                          <SheetTitle>AI Writing Assistant</SheetTitle>
+                          <SheetDescription>Enhance your note with a single tap.</SheetDescription>
+                        </SheetHeader>
+                        <div className="grid grid-cols-2 gap-4 py-4">
+                          <Button size="lg" variant="outline" onClick={() => handleAiAction('summarize')} disabled={isProcessing}>
+                            {isProcessing && <Loader2 className="mr-2 animate-spin" />}
+                            Summarize
+                          </Button>
+                          <Button size="lg" variant="outline" onClick={() => handleAiAction('rewrite')} disabled={isProcessing}>
+                            {isProcessing && <Loader2 className="mr-2 animate-spin" />}
+                            Rewrite
+                          </Button>
+                        </div>
+                      </SheetContent>
+                    </Sheet>
+                  </Card>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </motion.div>
       </div>
     </>
