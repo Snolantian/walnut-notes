@@ -3,27 +3,15 @@
  * @fileOverview An AI agent for enhancing notes.
  *
  * - enhanceNote - A function that handles summarizing or rewriting note content.
- * - NoteEnhancerInput - The input type for the enhanceNote function.
- * - NoteEnhancerOutput - The return type for the enhanceNote function.
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'zod';
-
-export const NoteEnhancerInputSchema = z.object({
-  content: z.string().describe('The content of the note to be enhanced.'),
-  action: z
-    .enum(['summarize', 'rewrite'])
-    .describe("The action to perform on the note: 'summarize' or 'rewrite'."),
-});
-export type NoteEnhancerInput = z.infer<typeof NoteEnhancerInputSchema>;
-
-export const NoteEnhancerOutputSchema = z.object({
-  enhancedContent: z
-    .string()
-    .describe('The resulting content after enhancement.'),
-});
-export type NoteEnhancerOutput = z.infer<typeof NoteEnhancerOutputSchema>;
+import {
+  NoteEnhancerInputSchema,
+  type NoteEnhancerInput,
+  NoteEnhancerOutputSchema,
+  type NoteEnhancerOutput,
+} from '@/ai/schemas/note-enhancer-schema';
 
 export async function enhanceNote(
   input: NoteEnhancerInput

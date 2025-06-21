@@ -9,7 +9,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card } from '@/components/ui/card';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { enhanceNote, type NoteEnhancerInput } from '@/ai/flows/note-enhancer-flow';
+import { enhanceNote } from '@/ai/flows/note-enhancer-flow';
+import type { NoteEnhancerInput } from '@/ai/schemas/note-enhancer-schema';
 import { useToast } from '@/hooks/use-toast';
 
 // Mock data - in a real app, this would be fetched from a database
