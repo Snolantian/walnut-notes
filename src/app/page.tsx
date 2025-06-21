@@ -1,3 +1,26 @@
+import NoteCard from '@/components/NoteCard';
+
+const notes = [
+  { id: 1, title: 'Grocery List', content: 'Milk, Bread, Cheese, Apples, Bananas, Coffee beans, Pasta, Olive oil' },
+  { id: 2, title: 'Meeting Notes', content: 'Q3 planning session. Key takeaways: focus on user retention, new feature rollout schedule, marketing budget allocation.' },
+  { id: 3, title: 'Book Recommendations', content: '"The Silent Patient" by Alex Michaelides\n"Educated" by Tara Westover\n"Project Hail Mary" by Andy Weir' },
+  { id: 4, title: 'Vacation Ideas', content: 'Kyoto, Japan - Cherry blossoms in spring. Temples, gardens, and traditional culture.' },
+  { id: 5, title: 'Recipe: Pesto Pasta', content: 'Ingredients: Basil, pine nuts, garlic, parmesan, olive oil, salt, pepper. Blend all ingredients until smooth. Toss with cooked pasta.' },
+  { id: 6, title: 'Workout Routine', content: 'Monday: Chest & Triceps\nWednesday: Back & Biceps\nFriday: Legs & Shoulders' },
+  { id: 7, title: 'Gift Ideas for Mom', content: 'A nice scarf, a subscription box for tea, a framed photo, or a new houseplant.' },
+];
+
 export default function Home() {
-  return <></>;
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <h1 className="mb-8 text-4xl font-bold text-primary font-headline">Pinned Notes</h1>
+      <div className="gap-4 space-y-4 sm:columns-2 lg:columns-3">
+        {notes.map((note) => (
+          <div key={note.id} className="break-inside-avoid">
+            <NoteCard title={note.title} content={note.content} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
