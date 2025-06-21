@@ -102,7 +102,7 @@ export default {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
         'spring-in': 'spring-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
-        'subtle-bounce': 'subtle-bounce 2s ease-in-out infinite'
+        'subtle-bounce': 'subtle-bounce 1.5s ease-in-out',
       },
     },
   },
