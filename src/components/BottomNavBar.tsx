@@ -55,7 +55,7 @@ export default function BottomNavBar() {
 
       <motion.nav 
         className="fixed bottom-0 left-0 z-50 w-full h-16 bg-background/90 backdrop-blur-sm border-t border-border"
-        animate={{ y: isNoteEditorOpen ? '100%' : '0%' }}
+        animate={{ y: isNoteEditorOpen ? 100 : 0 }}
         transition={{ type: 'spring', stiffness: 400, damping: 40 }}
       >
         <div className="grid h-full max-w-lg grid-cols-3 mx-auto">
@@ -63,7 +63,20 @@ export default function BottomNavBar() {
             if (item.label === 'Create') {
               return (
                 <div key={item.label} className="flex items-center justify-center">
-                  <div className="relative -top-6">
+                  <motion.div
+                    className="relative -top-6"
+                    animate={{
+                      scale: isNoteEditorOpen ? 0.5 : 1,
+                      opacity: isNoteEditorOpen ? 0 : 1,
+                    }}
+                    transition={{
+                      type: 'spring',
+                      stiffness: 500,
+                      damping: 30,
+                      delay: isNoteEditorOpen ? 0 : 0.1,
+                    }}
+                    style={{ pointerEvents: isNoteEditorOpen ? 'none' : 'auto' }}
+                  >
                     <AnimatePresence>
                       {isMenuOpen && creationMenuItems.map((menuItem, index) => (
                         <motion.div
@@ -122,7 +135,7 @@ export default function BottomNavBar() {
                         <Plus className="w-8 h-8" />
                       </motion.div>
                     </motion.button>
-                  </div>
+                  </motion.div>
                 </div>
               );
             }
