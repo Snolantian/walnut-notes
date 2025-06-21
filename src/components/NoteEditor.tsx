@@ -88,8 +88,8 @@ export default function NoteEditor({ note, layoutId, onClose }: NoteEditorProps)
 
   const itemVariants = {
     hidden: { y: 20, opacity: 0 },
-    visible: { y: 0, opacity: 1, transition: { type: 'spring', stiffness: 300, damping: 25 } },
-    exit: { y: 20, opacity: 0, transition: { type: 'spring', stiffness: 200, damping: 20, duration: 0.15 } }
+    visible: { y: 0, opacity: 1, transition: { type: 'spring', stiffness: 300, damping: 30 } },
+    exit: { y: 20, opacity: 0, transition: { type: 'spring', stiffness: 300, damping: 20 } }
   };
   
   return (
@@ -108,7 +108,7 @@ export default function NoteEditor({ note, layoutId, onClose }: NoteEditorProps)
         <motion.div
           layoutId={layoutId}
           className="relative flex flex-col h-full max-h-[95vh] w-full max-w-2xl bg-card rounded-lg shadow-2xl pointer-events-auto"
-          transition={{ type: 'spring', stiffness: 400, damping: 40, mass: 1 }}
+          transition={{ type: 'spring', stiffness: 400, damping: 40 }}
         >
           <AnimatePresence onExitComplete={handleCloseAnimationComplete}>
             {!isClosing && (

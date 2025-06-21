@@ -16,6 +16,30 @@ const notes = [
   { id: 7, title: 'Gift Ideas for Mom', content: 'A nice scarf, a subscription box for tea, a framed photo, or a new houseplant.', date: 'October 18, 2023' },
 ];
 
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.07,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: { y: 20, opacity: 0, scale: 0.95 },
+  visible: {
+    y: 0,
+    opacity: 1,
+    scale: 1,
+    transition: {
+      type: 'spring',
+      damping: 20,
+      stiffness: 200,
+    },
+  },
+};
+
 export default function Home() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const { setIsNoteEditorOpen } = useUI();
@@ -30,26 +54,34 @@ export default function Home() {
     <div className="container mx-auto px-4 py-8">
       <h1 className="mb-8 text-4xl font-bold text-primary font-headline">Pinned Notes</h1>
       <motion.div
-        className="gap-4 space-y-4 sm:columns-2 lg:columns-3"
         animate={{ filter: selectedId ? 'blur(4px)' : 'blur(0px)' }}
-        transition={{ duration: 0.3 }}
+        transition={{ type: 'spring', stiffness: 100 }}
       >
-        {notes.map((note, index) => (
-          <motion.div
-            key={note.id}
-            layoutId={`note-card-${note.id}`}
-            onClick={() => setSelectedId(note.id)}
-            className="break-inside-avoid opacity-0 animate-spring-in cursor-pointer"
-            style={{ animationDelay: `${index * 100}ms` }}
-            aria-label={`View note: ${note.title}`}
-          >
-            <NoteCard
-              title={note.title}
-              content={note.content}
-              date={note.date}
-            />
-          </motion.div>
-        ))}
+        <motion.div
+          className="gap-4 space-y-4 sm:columns-2 lg:columns-3"
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+        >
+          {notes.map((note) => (
+            <motion.div
+              key={note.id}
+              layoutId={`note-card-${note.id}`}
+              onClick={() => setSelectedId(note.id)}
+              className="break-inside-avoid cursor-pointer"
+              aria-label={`View note: ${note.title}`}
+              variants={itemVariants}
+              whileHover={{ y: -4, transition: { type: 'spring', stiffness: 400, damping: 25 } }}
+              whileTap={{ scale: 0.97, transition: { type: 'spring', stiffness: 400, damping: 25 } }}
+            >
+              <NoteCard
+                title={note.title}
+                content={note.content}
+                date={note.date}
+              />
+            </motion.div>
+          ))}
+        </motion.div>
       </motion.div>
 
       <AnimatePresence>

@@ -12,12 +12,12 @@ export default function NoteCard({ title, content, date, className, ...props }: 
   return (
     <article 
       className={cn(
-        "w-full h-full transform transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-1 active:scale-95 opacity-0 animate-spring-in",
+        "w-full h-full",
         className
       )}
       {...props}
     >
-      <Card className="h-full">
+      <Card className="h-full transition-shadow duration-300 shadow-md hover:shadow-xl">
         <CardHeader>
           <CardTitle className="font-headline text-card-foreground">{title}</CardTitle>
           <CardDescription>{date}</CardDescription>

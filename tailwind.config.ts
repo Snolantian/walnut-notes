@@ -71,9 +71,6 @@ export default {
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',
       },
-      transitionTimingFunction: {
-        'spring-out': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
-      },
       keyframes: {
         'accordion-down': {
           from: {
@@ -91,21 +88,10 @@ export default {
             height: '0',
           },
         },
-        'spring-in': {
-          '0%': { opacity: '0', transform: 'scale(0.95) translateY(10px)' },
-          '80%': { opacity: '1', transform: 'scale(1.02) translateY(0)' },
-          '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
-        },
-        'subtle-bounce': {
-          '0%, 100%': { transform: 'translateY(-25%)' },
-          '50%': { transform: 'translateY(0)' },
-        }
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
-        'spring-in': 'spring-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
-        'subtle-bounce': 'subtle-bounce 1.5s ease-in-out forwards',
       },
     },
   },
