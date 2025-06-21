@@ -45,18 +45,8 @@ export default function Home() {
   const { isNoteEditorOpen, setIsNoteEditorOpen } = useUI();
 
   useEffect(() => {
-    // Only set to true when opening. Closing is handled by onExitComplete.
-    if (selectedId !== null) {
-      setIsNoteEditorOpen(true);
-    }
+    setIsNoteEditorOpen(selectedId !== null);
   }, [selectedId, setIsNoteEditorOpen]);
-
-  const handleExitComplete = () => {
-    // Reintroduce the nav bar ~150ms after the note has finished collapsing.
-    setTimeout(() => {
-      setIsNoteEditorOpen(false);
-    }, 150);
-  };
 
   const selectedNote = notes.find((note) => note.id === selectedId);
 
@@ -94,7 +84,7 @@ export default function Home() {
         </motion.div>
       </motion.div>
 
-      <AnimatePresence onExitComplete={handleExitComplete}>
+      <AnimatePresence>
         {selectedNote && (
           <NoteEditor
             key={selectedNote.id}

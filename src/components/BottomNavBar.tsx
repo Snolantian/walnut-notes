@@ -28,20 +28,7 @@ const navContainerVariants = {
   },
   hidden: {
     y: 100,
-    transition: { type: 'spring', stiffness: 400, damping: 40, delay: 0.05 }
-  }
-};
-
-const fabVariants = {
-  visible: {
-    scale: 1,
-    opacity: 1,
-    transition: { type: 'spring', stiffness: 500, damping: 30 }
-  },
-  hidden: {
-    scale: 0.5,
-    opacity: 0,
-    transition: { type: 'spring', stiffness: 500, damping: 30, delay: 0.05 }
+    transition: { type: 'spring', stiffness: 400, damping: 40 }
   }
 };
 
@@ -88,11 +75,7 @@ export default function BottomNavBar() {
             if (item.label === 'Create') {
               return (
                 <div key={item.label} className="flex items-center justify-center">
-                  <motion.div
-                    className="relative -top-6"
-                    variants={fabVariants}
-                    style={{ pointerEvents: isNoteEditorOpen ? 'none' : 'auto' }}
-                  >
+                  <div className="relative -top-6">
                     <AnimatePresence>
                       {isMenuOpen && creationMenuItems.map((menuItem, index) => (
                         <motion.div
@@ -101,7 +84,7 @@ export default function BottomNavBar() {
                           custom={index}
                           initial={{ y: 20, opacity: 0 }}
                           animate={{
-                            y: `-${6.5 + (creationMenuItems.length - 1 - index) * 6}rem`,
+                            y: `-${5 + index * 5}rem`,
                             opacity: 1,
                             transition: {
                               type: 'spring',
@@ -141,17 +124,12 @@ export default function BottomNavBar() {
                       aria-label={isMenuOpen ? "Close menu" : "Create new note"}
                       aria-expanded={isMenuOpen}
                       className="relative z-10 flex items-center justify-center w-16 h-16 rounded-full bg-primary text-primary-foreground shadow-lg hover:scale-110 active:scale-95"
-                      animate={{ scale: isMenuOpen ? 1.05 : 1 }}
+                      animate={{ scale: isMenuOpen ? 1.05 : 1, rotate: isMenuOpen ? 225 : 0 }}
                       transition={{ type: 'spring', stiffness: 300, damping: 20 }}
                     >
-                      <motion.div
-                        animate={{ rotate: isMenuOpen ? 225 : 0 }}
-                        transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-                      >
-                        <Plus className="w-8 h-8" />
-                      </motion.div>
+                      <Plus className="w-8 h-8" />
                     </motion.button>
-                  </motion.div>
+                  </div>
                 </div>
               );
             }
