@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { motion, useAnimation } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { ArrowLeft, Bold, Italic, ListTodo, Sparkles, Loader2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -29,7 +29,6 @@ interface NoteEditorProps {
 export default function NoteEditor({ note, layoutId, onClose }: NoteEditorProps) {
   const router = useRouter();
   const { toast } = useToast();
-  const controls = useAnimation();
   
   const [title, setTitle] = useState(note.title);
   const [content, setContent] = useState(note.content);
@@ -59,24 +58,21 @@ export default function NoteEditor({ note, layoutId, onClose }: NoteEditorProps)
     }
   };
 
-  useEffect(() => {
-    controls.start("visible");
-  }, [controls]);
-
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
       transition: {
-        delayChildren: 0.2,
-        staggerChildren: 0.1
+        delay: 0.15, // A slight delay to let the card expand first
+        when: "beforeChildren",
+        staggerChildren: 0.08
       }
     }
   };
 
   const itemVariants = {
     hidden: { y: 20, opacity: 0 },
-    visible: { y: 0, opacity: 1 }
+    visible: { y: 0, opacity: 1, transition: { type: 'spring', stiffness: 300, damping: 25 } }
   };
   
   return (
@@ -86,7 +82,7 @@ export default function NoteEditor({ note, layoutId, onClose }: NoteEditorProps)
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.4 }}
+        transition={{ duration: 0.4, ease: 'easeInOut' }}
         onClick={handleBack}
         aria-hidden="true"
       ></motion.div>
@@ -95,9 +91,15 @@ export default function NoteEditor({ note, layoutId, onClose }: NoteEditorProps)
         <motion.div
           layoutId={layoutId}
           className="relative flex flex-col h-full max-h-[95vh] w-full max-w-2xl bg-card rounded-lg shadow-2xl pointer-events-auto"
-          transition={{ type: 'spring', stiffness: 500, damping: 40, mass: 1 }}
+          transition={{ type: 'spring', stiffness: 400, damping: 40, mass: 1 }}
         >
-          <motion.div variants={containerVariants} initial="hidden" animate={controls} exit="hidden" className="flex flex-col h-full w-full">
+          <motion.div 
+            variants={containerVariants} 
+            initial="hidden" 
+            animate="visible" 
+            // The 'exit' prop is intentionally removed to allow the layout animation to control the exit.
+            className="flex flex-col h-full w-full"
+          >
             <motion.header variants={itemVariants} className="flex items-center p-4 border-b">
               <Button variant="ghost" size="icon" onClick={handleBack} aria-label="Go back">
                 <ArrowLeft />
