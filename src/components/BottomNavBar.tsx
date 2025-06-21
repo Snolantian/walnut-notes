@@ -21,6 +21,30 @@ const creationMenuItems = [
   { href: '/create', icon: FileText, label: 'Text Note' },
 ];
 
+const navContainerVariants = {
+  visible: {
+    y: 0,
+    transition: { type: 'spring', stiffness: 400, damping: 40 }
+  },
+  hidden: {
+    y: 100,
+    transition: { type: 'spring', stiffness: 400, damping: 40, delay: 0.05 }
+  }
+};
+
+const fabVariants = {
+  visible: {
+    scale: 1,
+    opacity: 1,
+    transition: { type: 'spring', stiffness: 500, damping: 30 }
+  },
+  hidden: {
+    scale: 0.5,
+    opacity: 0,
+    transition: { type: 'spring', stiffness: 500, damping: 30, delay: 0.05 }
+  }
+};
+
 export default function BottomNavBar() {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -55,8 +79,9 @@ export default function BottomNavBar() {
 
       <motion.nav 
         className="fixed bottom-0 left-0 z-50 w-full h-16 bg-background/90 backdrop-blur-sm border-t border-border"
-        animate={{ y: isNoteEditorOpen ? 100 : 0 }}
-        transition={{ type: 'spring', stiffness: 400, damping: 40 }}
+        variants={navContainerVariants}
+        animate={isNoteEditorOpen ? 'hidden' : 'visible'}
+        initial="visible"
       >
         <div className="grid h-full max-w-lg grid-cols-3 mx-auto">
           {navItems.map((item) => {
@@ -65,16 +90,7 @@ export default function BottomNavBar() {
                 <div key={item.label} className="flex items-center justify-center">
                   <motion.div
                     className="relative -top-6"
-                    animate={{
-                      scale: isNoteEditorOpen ? 0.5 : 1,
-                      opacity: isNoteEditorOpen ? 0 : 1,
-                    }}
-                    transition={{
-                      type: 'spring',
-                      stiffness: 500,
-                      damping: 30,
-                      delay: isNoteEditorOpen ? 0 : 0.1,
-                    }}
+                    variants={fabVariants}
                     style={{ pointerEvents: isNoteEditorOpen ? 'none' : 'auto' }}
                   >
                     <AnimatePresence>

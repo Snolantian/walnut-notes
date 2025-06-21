@@ -42,11 +42,21 @@ const itemVariants = {
 
 export default function Home() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
-  const { setIsNoteEditorOpen } = useUI();
+  const { isNoteEditorOpen, setIsNoteEditorOpen } = useUI();
 
   useEffect(() => {
-    setIsNoteEditorOpen(selectedId !== null);
+    // Only set to true when opening. Closing is handled by onExitComplete.
+    if (selectedId !== null) {
+      setIsNoteEditorOpen(true);
+    }
   }, [selectedId, setIsNoteEditorOpen]);
+
+  const handleExitComplete = () => {
+    // Reintroduce the nav bar ~150ms after the note has finished collapsing.
+    setTimeout(() => {
+      setIsNoteEditorOpen(false);
+    }, 150);
+  };
 
   const selectedNote = notes.find((note) => note.id === selectedId);
 
@@ -54,7 +64,7 @@ export default function Home() {
     <div className="container mx-auto px-4 py-8">
       <h1 className="mb-8 text-4xl font-bold text-primary font-headline">Pinned Notes</h1>
       <motion.div
-        animate={{ filter: selectedId ? 'blur(4px)' : 'blur(0px)' }}
+        animate={{ filter: isNoteEditorOpen ? 'blur(4px)' : 'blur(0px)' }}
         transition={{ type: 'spring', stiffness: 100 }}
       >
         <motion.div
@@ -84,7 +94,7 @@ export default function Home() {
         </motion.div>
       </motion.div>
 
-      <AnimatePresence>
+      <AnimatePresence onExitComplete={handleExitComplete}>
         {selectedNote && (
           <NoteEditor
             key={selectedNote.id}
