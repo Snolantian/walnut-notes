@@ -92,10 +92,10 @@ export default function BottomNavBar() {
                       {isMenuOpen && creationMenuItems.map((menuItem, index) => (
                         <motion.div
                           key={menuItem.href}
-                          className="absolute bottom-0 left-1/2 -translate-x-1/2"
+                          className="absolute bottom-0 left-0 right-0 flex justify-center"
                           initial={{ y: 0, opacity: 0, scale: 0.5 }}
                           animate={{
-                            y: `-${4.5 + index * 4}rem`,
+                            y: `-${5 + index * 4.5}rem`,
                             opacity: 1,
                             scale: 1,
                             transition: {
@@ -122,10 +122,10 @@ export default function BottomNavBar() {
                               <Link
                                 href={menuItem.href}
                                 aria-label={menuItem.label}
-                                className="flex items-center justify-center w-12 h-12 rounded-lg bg-secondary text-secondary-foreground shadow-md transition-transform duration-200 hover:scale-110 active:scale-95"
+                                className="flex items-center justify-center w-14 h-14 rounded-lg bg-secondary text-secondary-foreground shadow-md transition-transform duration-200 hover:scale-110 active:scale-95"
                                 onClick={() => setIsMenuOpen(false)}
                               >
-                                <menuItem.icon className="w-6 h-6" />
+                                <menuItem.icon className="w-7 h-7" />
                               </Link>
                             </TooltipTrigger>
                             <TooltipContent side="right" sideOffset={10}>
