@@ -34,7 +34,7 @@ export default function NoteEditor({ note, layoutId, onClose, onSave, isCreating
 
   useEffect(() => {
     const focusTimer = setTimeout(() => {
-      if (isCreating || note.type === 'text') {
+      if (isCreating || note.type === 'text' || note.type === 'photo') {
         if (textareaRef.current) {
             textareaRef.current.focus();
             const textLength = textareaRef.current.value.length;
@@ -122,9 +122,12 @@ export default function NoteEditor({ note, layoutId, onClose, onSave, isCreating
 
             <main className="flex-grow flex flex-col p-6 overflow-y-auto">
               {note.type === 'photo' && note.imageSrc && (
-                  <div className="relative w-full aspect-video mb-4 rounded-md overflow-hidden shadow-md flex-shrink-0 bg-muted">
+                  <motion.div 
+                    layoutId={`note-image-${note.id}`}
+                    className="relative w-full aspect-video mb-4 rounded-md overflow-hidden shadow-md flex-shrink-0 bg-muted"
+                  >
                       <Image src={note.imageSrc} alt={note.title} fill className="object-contain" data-ai-hint="photo note" />
-                  </div>
+                  </motion.div>
               )}
               <div className="relative flex-grow">
                 <Textarea
