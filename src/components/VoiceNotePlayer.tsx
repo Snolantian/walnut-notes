@@ -85,7 +85,7 @@ export default function VoiceNotePlayer({ note, layoutId, onClose, onSave }: Voi
       <div className="fixed inset-0 flex items-center justify-center p-4 z-[60] pointer-events-none">
         <motion.div
           layoutId={layoutId}
-          transition={{ type: 'spring', stiffness: 500, damping: 40, mass: 1 }}
+          transition={{ type: 'spring', stiffness: 400, damping: 35, mass: 1 }}
           className="relative flex flex-col h-full max-h-[95vh] w-full max-w-md bg-card rounded-lg shadow-2xl pointer-events-auto overflow-hidden"
         >
           <div className="flex flex-col h-full w-full justify-between">
