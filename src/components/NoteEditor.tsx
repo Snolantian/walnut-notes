@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Bold, Italic, ListTodo, Sparkles, Loader2 } from 'lucide-react';
@@ -34,6 +34,22 @@ export default function NoteEditor({ note, layoutId, onClose, onSave }: NoteEdit
   const [content, setContent] = useState(note.content);
   const [isAiSheetOpen, setIsAiSheetOpen] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [showCaret, setShowCaret] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    // We only want to auto-focus and show the caret when a note is fully opened.
+    // The delay should be slightly longer than the spring animation duration.
+    const focusTimer = setTimeout(() => {
+      textareaRef.current?.focus();
+      setShowCaret(true);
+    }, 300); // A safe delay for the spring animation to settle.
+
+    return () => {
+      clearTimeout(focusTimer);
+    };
+  }, []); // Run only once when the component mounts.
+
 
   const handleBack = () => {
     // If it's a new note (ID is negative) or an existing note, and there are changes, save them.
@@ -63,31 +79,6 @@ export default function NoteEditor({ note, layoutId, onClose, onSave }: NoteEdit
     } finally {
       setIsProcessing(false);
       setIsAiSheetOpen(false);
-    }
-  };
-
-  const contentVariants = {
-    hidden: { opacity: 0, y: 10 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        delay: 0.1,
-        when: "beforeChildren",
-        staggerChildren: 0.08,
-        type: 'spring',
-        stiffness: 300,
-        damping: 30,
-      }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: { 
-        y: 0, 
-        opacity: 1,
-        transition: { type: 'spring', stiffness: 300, damping: 30 } 
     }
   };
   
@@ -120,21 +111,15 @@ export default function NoteEditor({ note, layoutId, onClose, onSave }: NoteEdit
           {...editorAnimationProps}
           className="relative flex flex-col h-full max-h-[95vh] w-full max-w-2xl bg-card rounded-lg shadow-2xl pointer-events-auto"
         >
-          <motion.div
-            variants={contentVariants}
-            initial="hidden"
-            animate="visible"
-            exit="hidden"
-            className="flex flex-col h-full w-full"
-          >
-            <motion.div variants={itemVariants} className="flex items-center p-4 border-b">
+          <div className="flex flex-col h-full w-full">
+            <div className="flex items-center p-4 border-b">
               <Button variant="ghost" size="icon" onClick={handleBack} aria-label="Go back">
                 <ArrowLeft />
               </Button>
-            </motion.div>
+            </div>
 
             <main className="flex-grow px-6 py-2 overflow-y-auto">
-              <motion.div variants={itemVariants}>
+              <div>
                 <Input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
@@ -142,19 +127,21 @@ export default function NoteEditor({ note, layoutId, onClose, onSave }: NoteEdit
                   className="text-3xl font-bold border-none shadow-none focus-visible:ring-0 h-auto p-0 mb-4 font-headline bg-transparent"
                   aria-label="Note title"
                 />
-              </motion.div>
-              <motion.div variants={itemVariants} className="h-full">
+              </div>
+              <div className="h-full">
                 <Textarea
+                  ref={textareaRef}
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                   placeholder="Start writing..."
                   className="w-full h-full text-lg border-none shadow-none focus-visible:ring-0 resize-none p-0 leading-relaxed bg-transparent"
                   aria-label="Note content"
+                  style={{ caretColor: showCaret ? 'auto' : 'transparent' }}
                 />
-              </motion.div>
+              </div>
             </main>
 
-            <motion.footer variants={itemVariants} className="flex items-center justify-center p-4">
+            <footer className="flex items-center justify-center p-4">
                <Card className="p-2 shadow-lg">
                 <div className="flex items-center gap-2">
                   <Button variant="ghost" size="icon" disabled><Bold /></Button>
@@ -185,8 +172,8 @@ export default function NoteEditor({ note, layoutId, onClose, onSave }: NoteEdit
                   </Sheet>
                 </div>
               </Card>
-            </motion.footer>
-          </motion.div>
+            </footer>
+          </div>
         </motion.div>
       </div>
     </>
