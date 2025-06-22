@@ -39,41 +39,21 @@ const colorMap: { [key: string]: string } = {
 };
 
 /**
- * Converts a hex color string to an HSL color string.
- * @param hex The hex color string (e.g., "#RRGGBB").
+ * Converts a CSS color string (like "rgb(r, g, b)") to an HSL color string.
+ * @param colorString The CSS color string from getComputedStyle.
  * @returns The HSL color string (e.g., "H S% L%"), or null if conversion fails.
  */
-const hexToHsl = (hex: string): string | null => {
-  if (!hex || hex.charAt(0) !== '#') {
-    // Attempt to handle cases where system returns color names or other formats
-    const tempDiv = document.createElement('div');
-    tempDiv.style.color = hex;
-    document.body.appendChild(tempDiv);
-    const rgbColor = getComputedStyle(tempDiv).color;
-    document.body.removeChild(tempDiv);
+const cssColorToHsl = (colorString: string): string | null => {
+  if (!colorString) return null;
 
-    const rgbMatch = rgbColor.match(/rgb\((\d+), (\d+), (\d+)\)/);
-    if (rgbMatch) {
-      const r = parseInt(rgbMatch[1], 10).toString(16).padStart(2, '0');
-      const g = parseInt(rgbMatch[2], 10).toString(16).padStart(2, '0');
-      const b = parseInt(rgbMatch[3], 10).toString(16).padStart(2, '0');
-      hex = `#${r}${g}${b}`;
-    } else {
-        return null; // Cannot convert to hex
-    }
+  const rgbMatch = colorString.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+  if (!rgbMatch) {
+    return null; // Can't parse the color if it's not in rgb/rgba format
   }
 
-  const shorthandRegex = /^#?([a-f\d])([a-f\d])([a-f\d])$/i;
-  hex = hex.replace(shorthandRegex, (m, r, g, b) => r + r + g + g + b + b);
-
-  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-  if (!result) {
-    return null;
-  }
-
-  let r = parseInt(result[1], 16) / 255;
-  let g = parseInt(result[2], 16) / 255;
-  let b = parseInt(result[3], 16) / 255;
+  let r = parseInt(rgbMatch[1], 10) / 255;
+  let g = parseInt(rgbMatch[2], 10) / 255;
+  let b = parseInt(rgbMatch[3], 10) / 255;
 
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
@@ -150,7 +130,7 @@ function AppearanceManager() {
       for (const [appVar, sysVar] of Object.entries(colorMap)) {
         const systemColorValue = getComputedStyle(document.documentElement).getPropertyValue(sysVar).trim();
         if (systemColorValue) {
-          const hslValue = hexToHsl(systemColorValue);
+          const hslValue = cssColorToHsl(systemColorValue);
           if (hslValue) {
             cssText += `  ${appVar}: ${hslValue};\n`;
           }
