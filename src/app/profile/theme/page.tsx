@@ -75,7 +75,7 @@ export default function ThemePage() {
             <ArrowLeft />
           </Link>
         </Button>
-        <h1 className="flex-1 text-xl font-bold text-center font-headline">Theme</h1>
+        <h1 className="flex-1 text-lg font-bold text-center sm:text-xl font-headline">Theme</h1>
         <div className="w-8"></div>
       </motion.header>
 

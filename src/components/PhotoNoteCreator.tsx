@@ -124,7 +124,7 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
       <div className="fixed inset-0 flex items-center justify-center p-4 z-[60] pointer-events-none">
         <motion.div
           {...editorAnimationProps}
-          className="relative flex flex-col h-full max-h-[95vh] w-full max-w-md bg-card rounded-lg shadow-2xl pointer-events-auto overflow-hidden"
+          className="relative flex flex-col h-full max-h-[95vh] w-full max-w-sm sm:max-w-md bg-card rounded-lg shadow-2xl pointer-events-auto overflow-hidden"
         >
           <header className="flex items-center justify-between p-4 border-b shrink-0">
             <div className="w-10">
@@ -159,7 +159,7 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="Photo Note Title"
-                    className="text-2xl font-bold font-headline bg-transparent border-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 h-auto p-0"
+                    className="text-xl sm:text-2xl font-bold font-headline bg-transparent border-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 h-auto p-0"
                     aria-label="Photo note title"
                   />
                   <Textarea

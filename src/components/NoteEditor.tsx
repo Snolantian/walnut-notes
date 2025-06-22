@@ -103,7 +103,7 @@ export default function NoteEditor({ note, layoutId, onClose, onSave }: NoteEdit
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Note Title"
-                className="text-5xl font-bold border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 h-auto p-0 ml-4 flex-1 font-headline bg-transparent"
+                className="text-3xl sm:text-4xl lg:text-5xl font-bold border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 h-auto p-0 ml-4 flex-1 font-headline bg-transparent"
                 aria-label="Note title"
               />
             </div>
@@ -115,7 +115,7 @@ export default function NoteEditor({ note, layoutId, onClose, onSave }: NoteEdit
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                   placeholder="Start writing..."
-                  className="w-full h-full text-lg border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 resize-none p-0 leading-relaxed bg-transparent"
+                  className="w-full h-full text-base sm:text-lg border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 resize-none p-0 leading-relaxed bg-transparent"
                   aria-label="Note content"
                   style={{ caretColor: showCaret ? 'auto' : 'transparent' }}
                 />

@@ -97,7 +97,7 @@ export default function VoiceNotePlayer({ note, layoutId, onClose, onSave }: Voi
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Voice Note Title"
-                className="flex-1 text-2xl font-bold text-center font-headline bg-transparent border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 h-auto p-0 pr-10"
+                className="flex-1 text-xl font-bold text-center sm:text-2xl font-headline bg-transparent border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 h-auto p-0 pr-10"
                 aria-label="Voice note title"
               />
             </header>
@@ -117,7 +117,7 @@ export default function VoiceNotePlayer({ note, layoutId, onClose, onSave }: Voi
                   <audio ref={audioRef} src={note.audioSrc} className="hidden" />
 
                   <div className="flex flex-col items-center gap-4">
-                      <Button onClick={togglePlayPause} size="icon" className="w-20 h-20 rounded-full bg-primary/20 text-primary hover:bg-primary/30" disabled={!isReady}>
+                      <Button onClick={togglePlayPause} size="icon" className="w-16 h-16 rounded-full sm:w-20 sm:h-20 bg-primary/20 text-primary hover:bg-primary/30" disabled={!isReady}>
                           {isPlaying ? <Pause size={40} /> : <Play size={40} className="ml-1" />}
                       </Button>
                       <p className="text-muted-foreground">{note.date}</p>

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 export default function CreatePage() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen p-4 text-center">
-      <h1 className="text-4xl font-bold text-primary font-headline">Create a Note</h1>
+      <h1 className="text-3xl font-bold text-primary sm:text-4xl font-headline">Create a Note</h1>
       <p className="mt-2 text-muted-foreground">The best way to create a note is from the home screen.</p>
       <p className="mt-1 text-muted-foreground">Tap the '+' button to begin.</p>
        <Button asChild variant="link" className="mt-4">
