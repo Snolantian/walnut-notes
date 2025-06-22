@@ -86,8 +86,10 @@ export default function Home() {
 
   const handleSaveNewNote = (noteData: { title: string; content: string }) => {
     const newId = addNote({ ...noteData, type: 'text' });
-    setLastVisitedNoteId(newId);
-    handleCloseAndHighlight(newId);
+    if (newId !== -1) {
+      setLastVisitedNoteId(newId);
+      handleCloseAndHighlight(newId);
+    }
   };
   
   const handleUpdateNote = (noteData: { title: string; content: string }) => {
@@ -100,14 +102,18 @@ export default function Home() {
 
   const handleSaveNewVoiceNote = (noteData: Omit<Note, 'id' | 'date'>) => {
     const newId = addNote(noteData);
-    setLastVisitedNoteId(newId);
-    handleCloseAndHighlight(newId);
+    if (newId !== -1) {
+      setLastVisitedNoteId(newId);
+      handleCloseAndHighlight(newId);
+    }
   }
 
   const handleSaveNewPhotoNote = (noteData: Omit<Note, 'id' | 'date'>) => {
     const newId = addNote(noteData);
-    setLastVisitedNoteId(newId);
-    handleCloseAndHighlight(newId);
+    if (newId !== -1) {
+      setLastVisitedNoteId(newId);
+      handleCloseAndHighlight(newId);
+    }
   }
 
   const handlePointerDown = (noteId: number) => {

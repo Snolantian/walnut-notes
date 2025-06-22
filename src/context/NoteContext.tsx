@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useState, ReactNode, useEffect, useMemo } from 'react';
+import { useToast } from '@/hooks/use-toast';
 
 export interface Note {
   id: number;
@@ -26,7 +27,7 @@ type NoteContextType = {
 const NoteContext = createContext<NoteContextType>({
   notes: [],
   isLoaded: false,
-  addNote: () => 0,
+  addNote: () => -1,
   updateNote: () => {},
   getNoteById: () => undefined,
   deleteNote: () => {},
@@ -46,6 +47,7 @@ export const NoteProvider = ({ children }: { children: ReactNode }) => {
   const [notes, setNotes] = useState<Note[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
   const [lastVisitedNoteId, setLastVisitedNoteId] = useState<number | null>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     const storedNotes = localStorage.getItem('notes');
@@ -65,14 +67,40 @@ export const NoteProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     if (isLoaded) {
-      localStorage.setItem('notes', JSON.stringify(notes));
-      if (lastVisitedNoteId !== null) {
-        localStorage.setItem('lastVisitedNoteId', JSON.stringify(lastVisitedNoteId));
-      } else {
-        localStorage.removeItem('lastVisitedNoteId');
+      try {
+        if (lastVisitedNoteId !== null) {
+          localStorage.setItem('lastVisitedNoteId', JSON.stringify(lastVisitedNoteId));
+        } else {
+          localStorage.removeItem('lastVisitedNoteId');
+        }
+      } catch (error) {
+        console.error("Failed to save last visited note ID:", error);
       }
     }
-  }, [notes, isLoaded, lastVisitedNoteId]);
+  }, [isLoaded, lastVisitedNoteId]);
+
+  const saveNotesToLocalStorage = (notesToSave: Note[]) => {
+    try {
+      localStorage.setItem('notes', JSON.stringify(notesToSave));
+      return true;
+    } catch (error) {
+      if (error instanceof DOMException && (error.name === 'QuotaExceededError' || error.name === 'NS_ERROR_DOM_QUOTA_REACHED')) {
+        toast({
+          variant: 'destructive',
+          title: 'Storage Full',
+          description: 'Your changes could not be saved. Please delete some large notes to free up space.',
+        });
+      } else {
+        console.error("Failed to save notes:", error);
+        toast({
+          variant: 'destructive',
+          title: 'Save Error',
+          description: 'An unexpected error occurred while saving your notes.',
+        });
+      }
+      return false;
+    }
+  };
 
   const addNote = (noteData: Omit<Note, 'id' | 'date'>): number => {
     const newNote: Note = {
@@ -84,16 +112,21 @@ export const NoteProvider = ({ children }: { children: ReactNode }) => {
         day: 'numeric',
       }),
     };
-    setNotes((prevNotes) => [newNote, ...prevNotes]);
-    return newNote.id;
+    const newNotes = [newNote, ...notes];
+    if (saveNotesToLocalStorage(newNotes)) {
+      setNotes(newNotes);
+      return newNote.id;
+    }
+    return -1;
   };
 
   const updateNote = (id: number, updatedNote: Partial<Omit<Note, 'id' | 'date'>>) => {
-    setNotes((prevNotes) =>
-      prevNotes.map((note) =>
-        note.id === id ? { ...note, ...updatedNote } : note
-      )
+    const newNotes = notes.map((note) =>
+      note.id === id ? { ...note, ...updatedNote } : note
     );
+    if (saveNotesToLocalStorage(newNotes)) {
+      setNotes(newNotes);
+    }
   };
   
   const getNoteById = (id: number) => {
@@ -101,15 +134,20 @@ export const NoteProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const deleteNote = (id: number) => {
-    setNotes((prevNotes) => prevNotes.filter((note) => note.id !== id));
-    if (id === lastVisitedNoteId) {
-        setLastVisitedNoteId(null);
+    const newNotes = notes.filter((note) => note.id !== id);
+    if (saveNotesToLocalStorage(newNotes)) {
+      setNotes(newNotes);
+      if (id === lastVisitedNoteId) {
+          setLastVisitedNoteId(null);
+      }
     }
   };
   
   const deleteAllNotes = () => {
-    setNotes([]);
-    setLastVisitedNoteId(null);
+    if (saveNotesToLocalStorage([])) {
+      setNotes([]);
+      setLastVisitedNoteId(null);
+    }
   };
   
   const reorderedNotes = useMemo(() => {
