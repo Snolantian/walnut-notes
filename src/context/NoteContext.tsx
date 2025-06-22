@@ -35,14 +35,6 @@ const NoteContext = createContext<NoteContextType>({
   setLastVisitedNoteId: () => {},
 });
 
-const initialNotes: Note[] = [
-  { id: 1, title: 'Grocery List', content: 'Milk, Bread, Cheese, Apples, Bananas, Coffee beans, Pasta, Olive oil', date: 'October 26, 2023', type: 'text' },
-  { id: 2, title: 'Meeting Notes', content: 'Q3 planning session. Key takeaways: focus on user retention, new feature rollout schedule, marketing budget allocation.', date: 'October 25, 2023', type: 'text' },
-  { id: 3, title: 'Book Recommendations', content: '"The Silent Patient" by Alex Michaelides\n"Educated" by Tara Westover\n"Project Hail Mary" by Andy Weir', date: 'October 24, 2023', type: 'text' },
-  { id: 4, title: 'Vacation Ideas', content: 'Kyoto, Japan - Cherry blossoms in spring. Temples, gardens, and traditional culture.', date: 'October 22, 2023', type: 'text' },
-  { id: 5, title: 'Recipe: Pesto Pasta', content: 'Ingredients: Basil, pine nuts, garlic, parmesan, olive oil, salt, pepper. Blend all ingredients until smooth. Toss with cooked pasta.', date: 'October 21, 2023', type: 'text' },
-];
-
 export const NoteProvider = ({ children }: { children: ReactNode }) => {
   const [notes, setNotes] = useState<Note[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -54,7 +46,7 @@ export const NoteProvider = ({ children }: { children: ReactNode }) => {
     if (storedNotes) {
       setNotes(JSON.parse(storedNotes));
     } else {
-      setNotes(initialNotes);
+      setNotes([]);
     }
 
     const storedLastVisited = localStorage.getItem('lastVisitedNoteId');
