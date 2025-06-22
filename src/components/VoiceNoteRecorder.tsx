@@ -54,6 +54,16 @@ const VoiceNoteRecorder = ({ onClose, onSave, layoutId }: VoiceNoteRecorderProps
   } = useAudioPlayer(audioUrl || '', isReviewing);
 
   useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
+
+  useEffect(() => {
     if (recordingStatus !== 'idle' && !isReviewing) return;
 
     async function setupRecorder() {

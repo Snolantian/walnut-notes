@@ -82,6 +82,16 @@ export default function OnboardingGuide({ onFinish }: { onFinish: () => void }) 
     });
   }, [canInstall]);
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onFinish();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [onFinish]);
+
 
   const paginate = (newDirection: number) => {
     if (page + newDirection < slideContent.length && page + newDirection >= 0) {

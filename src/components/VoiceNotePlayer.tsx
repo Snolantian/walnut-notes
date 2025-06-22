@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Download, Play, Pause, Rewind, FastForward } from 'lucide-react';
 import type { Note } from '@/context/NoteContext';
@@ -35,13 +35,23 @@ export default function VoiceNotePlayer({ note, layoutId, onClose, onSave }: Voi
     
     const { isPlaying, currentTime, duration, isReady, togglePlayPause, seekTo, seekRelative } = useAudioPlayer(note.audioSrc!, true);
     
-    const handleClose = () => {
+    const handleClose = useCallback(() => {
         const hasChanges = title.trim() && title.trim() !== note.title;
         if (onSave && hasChanges) {
             onSave({ title: title.trim() });
         }
         onClose();
-    };
+    }, [onClose, onSave, title, note.title]);
+
+    useEffect(() => {
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          handleClose();
+        }
+      };
+      document.addEventListener('keydown', handleKeyDown);
+      return () => document.removeEventListener('keydown', handleKeyDown);
+    }, [handleClose]);
 
     const getFileName = () => {
         const safeTitle = title.replace(/[^a-z0-9]/gi, '_').toLowerCase();

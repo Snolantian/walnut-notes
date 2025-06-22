@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
@@ -32,6 +32,38 @@ export default function NoteEditor({ note, layoutId, onClose, onSave, isCreating
   const [showCaret, setShowCaret] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
+  const handleBack = useCallback(() => {
+    const hasChanges = title !== note.title || content !== note.content;
+    const isNewNoteWithContent = isCreating && (title.trim() || (content && content.trim()));
+
+    if (onSave && (isNewNoteWithContent || (!isCreating && hasChanges))) {
+      onSave({ title, content });
+    }
+    
+    if (onClose) {
+      onClose();
+    } else {
+      router.back();
+    }
+  }, [title, content, note.title, note.content, isCreating, onSave, onClose, router]);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        handleBack();
+      }
+      // Save with Ctrl/Cmd + S
+      if ((event.metaKey || event.ctrlKey) && event.key === 's') {
+        event.preventDefault();
+        handleBack();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [handleBack]);
+
   useEffect(() => {
     const focusTimer = setTimeout(() => {
       if (isCreating || note.type === 'text' || note.type === 'photo') {
@@ -50,21 +82,6 @@ export default function NoteEditor({ note, layoutId, onClose, onSave, isCreating
   }, [isCreating, note.type]);
 
 
-  const handleBack = () => {
-    const hasChanges = title !== note.title || content !== note.content;
-    const isNewNoteWithContent = isCreating && (title.trim() || (content && content.trim()));
-
-    if (onSave && (isNewNoteWithContent || (!isCreating && hasChanges))) {
-      onSave({ title, content });
-    }
-    
-    if (onClose) {
-      onClose();
-    } else {
-      router.back();
-    }
-  };
-  
   const transition = { type: "spring", stiffness: 500, damping: 50, mass: 1 };
 
   const editorAnimationProps = isCreating

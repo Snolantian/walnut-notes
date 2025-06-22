@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useContext, useRef } from 'react';
+import { useState, useEffect, useContext, useRef, useCallback } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import NoteCard from '@/components/NoteCard';
 import { useUI } from '@/context/UIContext';
@@ -62,7 +62,9 @@ export default function Home() {
     isCreatingNote, setIsCreatingNote, 
     isCreatingVoiceNote, setIsCreatingVoiceNote, 
     isCreatingPhotoNote, setIsCreatingPhotoNote,
-    newNoteId, setNewNoteId
+    newNoteId, setNewNoteId,
+    isCreateMenuOpen, setIsCreateMenuOpen,
+    startCreatingNote
   } = useUI();
   const { notes, addNote, updateNote, deleteNote, isLoaded, setLastVisitedNoteId } = useContext(NoteContext);
   const { triggerHaptic } = useHaptic();
@@ -88,10 +90,36 @@ export default function Home() {
     }
   }, [highlightedId]);
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // New note shortcut
+      if ((e.metaKey || e.ctrlKey) && e.key === 'n') {
+        e.preventDefault();
+        if (!isNoteEditorOpen) {
+          startCreatingNote('text');
+        }
+        return;
+      }
+
+      // Close create menu with Escape key
+      if (e.key === 'Escape') {
+        if (isCreateMenuOpen) {
+          e.preventDefault();
+          setIsCreateMenuOpen(false);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isNoteEditorOpen, isCreateMenuOpen, startCreatingNote, setIsCreateMenuOpen]);
+
   const selectedNote = notes.find((note) => note.id === selectedId);
   const selectedVoiceNote = notes.find((note) => note.id === selectedVoiceNoteId);
   
-  const handleCloseAndHighlight = (noteIdToHighlight: number | null) => {
+  const handleCloseAndHighlight = useCallback((noteIdToHighlight: number | null) => {
     if (noteIdToHighlight) {
       setHighlightedId(noteIdToHighlight);
     }
@@ -101,9 +129,9 @@ export default function Home() {
     setIsCreatingVoiceNote(false);
     setIsCreatingPhotoNote(false);
     setNewNoteId(null);
-  };
+  }, [setIsCreatingNote, setIsCreatingVoiceNote, setIsCreatingPhotoNote, setNewNoteId]);
 
-  const handleSaveNewNote = (noteData: { title: string; content: string }) => {
+  const handleSaveNewNote = useCallback((noteData: { title: string; content: string }) => {
     if (newNoteId) {
       const resultId = addNote({ ...noteData, type: 'text' }, newNoteId);
       if (resultId !== -1) {
@@ -111,25 +139,25 @@ export default function Home() {
         handleCloseAndHighlight(resultId);
       }
     }
-  };
+  }, [addNote, handleCloseAndHighlight, newNoteId, setLastVisitedNoteId]);
   
-  const handleUpdateNote = (noteData: { title: string; content: string }) => {
+  const handleUpdateNote = useCallback((noteData: { title: string; content: string }) => {
     if (selectedId) {
       updateNote(selectedId, noteData);
       setLastVisitedNoteId(selectedId);
     }
     handleCloseAndHighlight(selectedId);
-  }
+  }, [handleCloseAndHighlight, selectedId, setLastVisitedNoteId, updateNote]);
 
-  const handleUpdateVoiceNote = (noteData: { title: string }) => {
+  const handleUpdateVoiceNote = useCallback((noteData: { title: string }) => {
     if (selectedVoiceNoteId) {
       updateNote(selectedVoiceNoteId, noteData);
       setLastVisitedNoteId(selectedVoiceNoteId);
     }
     handleCloseAndHighlight(selectedVoiceNoteId);
-  };
+  }, [handleCloseAndHighlight, selectedVoiceNoteId, setLastVisitedNoteId, updateNote]);
 
-  const handleSaveNewVoiceNote = (noteData: Omit<Note, 'id' | 'date'>) => {
+  const handleSaveNewVoiceNote = useCallback((noteData: Omit<Note, 'id' | 'date'>) => {
     if (newNoteId) {
       const resultId = addNote(noteData, newNoteId);
       if (resultId !== -1) {
@@ -137,9 +165,9 @@ export default function Home() {
         handleCloseAndHighlight(resultId);
       }
     }
-  }
+  }, [addNote, handleCloseAndHighlight, newNoteId, setLastVisitedNoteId]);
 
-  const handleSaveNewPhotoNote = (noteData: Omit<Note, 'id' | 'date'>) => {
+  const handleSaveNewPhotoNote = useCallback((noteData: Omit<Note, 'id' | 'date'>) => {
     if (newNoteId) {
       const resultId = addNote(noteData, newNoteId);
       if (resultId !== -1) {
@@ -147,7 +175,7 @@ export default function Home() {
         handleCloseAndHighlight(resultId);
       }
     }
-  }
+  }, [addNote, handleCloseAndHighlight, newNoteId, setLastVisitedNoteId]);
 
   const handlePointerDown = (noteId: number) => {
     isLongPress.current = false;

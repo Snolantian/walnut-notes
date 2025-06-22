@@ -44,6 +44,16 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
   const streamRef = useRef<MediaStream | null>(null);
   const imageDataUrl = useRef<string | null>(null);
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
+
   // Effect 1: Manage the camera stream lifecycle based on imageSrc and facingMode
   useEffect(() => {
     let isCancelled = false;
