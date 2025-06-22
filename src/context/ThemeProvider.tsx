@@ -10,6 +10,12 @@ const iconPaths: { [key: string]: string } = {
   circle: '/icon-circle.svg',
 };
 
+const manifestPaths: { [key: string]: string } = {
+  default: '/manifest-default.webmanifest',
+  square: '/manifest-square.webmanifest',
+  circle: '/manifest-circle.webmanifest',
+};
+
 const colorMap: { [key: string]: string } = {
   '--background': '--sys-color-surface',
   '--foreground': '--sys-color-on-surface',
@@ -58,10 +64,11 @@ function rgbToHsl(r: number, g: number, b: number): string {
 function AppearanceManager() {
   const { theme, resolvedTheme } = useTheme();
 
-  // Dynamic Icon logic
+  // Dynamic Icon & Manifest logic
   React.useEffect(() => {
     const storedIcon = localStorage.getItem('app-icon') || 'default';
     const iconPath = iconPaths[storedIcon] || iconPaths['default'];
+    const manifestPath = manifestPaths[storedIcon] || manifestPaths['default'];
     
     let link: HTMLLinkElement | null = document.querySelector("link[rel='icon']");
     if (link) {
@@ -81,6 +88,16 @@ function AppearanceManager() {
       appleLink.rel = 'apple-touch-icon';
       appleLink.href = iconPath;
       document.head.appendChild(appleLink);
+    }
+
+    let manifestLink: HTMLLinkElement | null = document.querySelector("link[rel='manifest']");
+    if (manifestLink) {
+      manifestLink.href = manifestPath;
+    } else {
+      manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = manifestPath;
+      document.head.appendChild(manifestLink);
     }
   }, []);
 

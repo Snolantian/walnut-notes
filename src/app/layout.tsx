@@ -12,7 +12,6 @@ import PwaRegistry from '@/components/PwaRegistry';
 export const metadata: Metadata = {
   title: 'Walnut Notes',
   description: 'A minimalistic, mid-century modern note-taking app.',
-  manifest: '/manifest.webmanifest',
 };
 
 export default function RootLayout({

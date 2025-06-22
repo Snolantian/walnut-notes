@@ -16,6 +16,12 @@ const iconOptions = [
   { id: 'circle', name: 'Circle', icon: Circle, src: '/icon-circle.svg' },
 ];
 
+const manifestPaths: { [key: string]: string } = {
+  default: '/manifest-default.webmanifest',
+  square: '/manifest-square.webmanifest',
+  circle: '/manifest-circle.webmanifest',
+};
+
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
@@ -56,7 +62,25 @@ export default function AppIconPage() {
     setSelectedIcon(iconId);
     localStorage.setItem('app-icon', iconId);
     triggerHaptic(10);
-    // The actual DOM update is handled by the ThemeProvider to ensure it's applied on every load.
+    
+    // Update icons and manifest in the DOM immediately
+    const iconPath = iconOptions.find(i => i.id === iconId)?.src || '/icon.svg';
+    const manifestPath = manifestPaths[iconId] || manifestPaths['default'];
+
+    let faviconLink: HTMLLinkElement | null = document.querySelector("link[rel='icon']");
+    if (faviconLink) {
+      faviconLink.href = iconPath;
+    }
+
+    let appleTouchIconLink: HTMLLinkElement | null = document.querySelector("link[rel='apple-touch-icon']");
+    if (appleTouchIconLink) {
+      appleTouchIconLink.href = iconPath;
+    }
+
+    let manifestLink: HTMLLinkElement | null = document.querySelector("link[rel='manifest']");
+    if (manifestLink) {
+      manifestLink.href = manifestPath;
+    }
   };
 
   if (!mounted) {
