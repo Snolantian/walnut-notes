@@ -26,6 +26,7 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
 
   useEffect(() => {
     const getCameraPermission = async () => {
@@ -35,6 +36,7 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
       }
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        streamRef.current = stream;
         setHasCameraPermission(true);
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
@@ -44,15 +46,19 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
         setHasCameraPermission(false);
       }
     };
-    getCameraPermission();
 
-    return () => {
-        if (videoRef.current && videoRef.current.srcObject) {
-            const stream = videoRef.current.srcObject as MediaStream;
-            stream.getTracks().forEach(track => track.stop());
-        }
+    if (!imageSrc) {
+        getCameraPermission();
     }
-  }, []);
+
+    // This cleanup function will run when imageSrc changes or the component unmounts.
+    return () => {
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+        streamRef.current = null;
+      }
+    }
+  }, [imageSrc]);
 
   const handleCapture = () => {
     if (videoRef.current && canvasRef.current) {
@@ -64,7 +70,7 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
       if (context) {
         context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
         const dataUrl = canvas.toDataURL('image/jpeg');
-        setImageSrc(dataUrl);
+        setImageSrc(dataUrl); // This will trigger the useEffect cleanup, stopping the camera.
       }
     }
   };
@@ -74,7 +80,7 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
     if (file) {
       const reader = new FileReader();
       reader.onload = (event) => {
-        setImageSrc(event.target?.result as string);
+        setImageSrc(event.target?.result as string); // This will also trigger the cleanup.
       };
       reader.readAsDataURL(file);
     }
@@ -94,7 +100,7 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
   };
 
   const handleDiscardImage = () => {
-    setImageSrc(null);
+    setImageSrc(null); // This will trigger the useEffect to get the camera again.
     setTitle('');
     setContent('');
     if (fileInputRef.current) {
