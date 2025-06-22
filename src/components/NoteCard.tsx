@@ -30,7 +30,7 @@ export default function NoteCard({ title, content, date, type, audioSrc, imageSr
               e.stopPropagation();
               onDeleteClick?.();
             }}
-            className="absolute -top-3 -right-3 z-10 w-8 h-8 bg-destructive rounded-full flex items-center justify-center text-destructive-foreground shadow-lg"
+            className="absolute top-3 right-3 z-10 w-8 h-8 bg-destructive rounded-full flex items-center justify-center text-destructive-foreground shadow-lg"
             initial={{ opacity: 0, scale: 0.5 }}
             animate={{ opacity: 1, scale: 1, transition: { type: 'spring', stiffness: 400, damping: 20 } }}
             exit={{ opacity: 0, scale: 0.5, transition: { duration: 0.2 } }}
