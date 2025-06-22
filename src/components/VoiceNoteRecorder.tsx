@@ -129,10 +129,10 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
           <motion.div 
             className="bg-card shadow-2xl flex flex-col items-center justify-center gap-4"
             animate={{
-              width: audioUrl ? '24rem' : '16rem', // max-w-sm vs w-64
-              minHeight: '16rem',
+              width: audioUrl ? '24rem' : '16rem',
+              height: audioUrl ? '24rem' : '16rem',
               padding: audioUrl ? '1.5rem' : '1rem',
-              borderRadius: audioUrl ? '0.75rem' : '9999px', // rounded-lg vs rounded-full
+              borderRadius: audioUrl ? '0.75rem' : '9999px',
             }}
             transition={{ type: 'spring', stiffness: 400, damping: 30 }}
           >
