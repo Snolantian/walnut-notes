@@ -64,8 +64,13 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
   useEffect(() => {
     if (recordingStatus === 'stopped' && audioChunks.length > 0) {
       const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
-      const url = URL.createObjectURL(audioBlob);
-      setAudioUrl(url);
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        if (event.target?.result) {
+            setAudioUrl(event.target.result as string);
+        }
+      };
+      reader.readAsDataURL(audioBlob);
     }
   }, [recordingStatus, audioChunks]);
 
