@@ -11,18 +11,24 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import type { Note } from '@/context/NoteContext';
 
+interface PhotoNoteCreatorProps {
+  onClose: () => void;
+  onSave: (noteData: Omit<Note, 'id' | 'date'>) => void;
+  layoutId?: string;
+}
+
 const IrisShutter = ({ onAnimationComplete }: { onAnimationComplete: () => void }) => (
     <motion.div
         className="absolute inset-0 z-20 bg-black"
         initial={{ clipPath: 'circle(150% at 50% 50%)' }}
-        animate={{ clipPath: ['circle(150% at 50% 50%)', 'circle(0% at 50% 50%)', 'circle(150% at 50% 50%)'] }}
-        transition={{ duration: 0.6, times: [0, 0.5, 1], ease: 'circOut' }}
+        animate={{ clipPath: ['circle(150% at 50% 50%)', 'circle(0% at 50% 50%)'] }}
+        transition={{ duration: 0.5, times: [0, 1], ease: 'circIn' }}
         onAnimationComplete={onAnimationComplete}
     />
 );
 
 
-export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorProps) {
+export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNoteCreatorProps) {
   const { toast } = useToast();
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
@@ -34,6 +40,7 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const imageDataUrl = useRef<string | null>(null);
 
   useEffect(() => {
     const getCameraPermission = async () => {
@@ -75,16 +82,18 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
       const context = canvas.getContext('2d');
       if (context) {
         context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
-        const dataUrl = canvas.toDataURL('image/jpeg');
-        
+        imageDataUrl.current = canvas.toDataURL('image/jpeg');
         setIsTakingPhoto(true);
-
-        setTimeout(() => {
-            setImageSrc(dataUrl);
-        }, 300);
       }
     }
   };
+
+  const handleShutterComplete = () => {
+    if (imageDataUrl.current) {
+        setImageSrc(imageDataUrl.current);
+    }
+    setIsTakingPhoto(false);
+  }
   
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -119,12 +128,20 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
     }
   }
 
-  const animationProps = { 
-    initial: { opacity: 0, scale: 0.3, y: '60%' },
-    animate: { opacity: 1, scale: 1, y: 0 },
-    exit: { opacity: 0, scale: 0.3, y: '60%', transition: { duration: 0.2, ease: 'easeOut' } },
-    transition: { type: 'spring', stiffness: 400, damping: 35 }
-  };
+  const animationProps = layoutId
+  ? {
+      layoutId: layoutId,
+      initial: { opacity: 0 },
+      animate: { opacity: 1 },
+      exit: { opacity: 0 },
+      transition: { type: 'spring', stiffness: 500, damping: 40, mass: 1 },
+    }
+  : {
+      initial: { opacity: 0, scale: 0.9 },
+      animate: { opacity: 1, scale: 1 },
+      exit: { opacity: 0, scale: 0.9 },
+      transition: { type: 'spring', stiffness: 400, damping: 35 },
+    };
 
   return (
     <>
@@ -141,9 +158,9 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
       <div className="fixed inset-0 flex items-center justify-center p-4 z-[60] pointer-events-none">
         <motion.div
           {...animationProps}
-          className="relative flex flex-col h-full max-h-[95vh] w-full max-w-sm sm:max-w-md bg-card rounded-lg shadow-2xl pointer-events-auto"
+          className="relative flex flex-col h-full max-h-[95vh] w-full max-w-sm sm:max-w-md bg-card rounded-lg shadow-2xl pointer-events-auto overflow-hidden"
         >
-          <div className="overflow-hidden flex flex-col h-full w-full">
+          <div className="flex flex-col h-full w-full">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1, transition: { delay: 0.1, duration: 0.2 } }}
@@ -173,29 +190,23 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
                       key="form"
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
-                      exit={{ opacity: 0, transition: { duration: 0.2 } }}
-                      className="p-6 space-y-4"
+                      exit={{ opacity: 0 }}
+                      className="p-6 space-y-4 h-full flex flex-col"
                     >
                       <motion.div 
                         layoutId="photo-container"
-                        transition={{ type: 'spring', stiffness: 400, damping: 35 }}
                         className="relative w-full overflow-hidden rounded-md aspect-video shadow-md"
                       >
-                        <motion.img 
+                        <img 
                             src={imageSrc} 
                             alt="Note preview" 
                             className="object-cover w-full h-full"
-                            initial={{ opacity: 0, scale: 1.1 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0 }}
-                            transition={{ duration: 0.3 }}
                          />
                       </motion.div>
                       <motion.div
                         initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0, transition: { delay: 0.1 } }}
-                        exit={{ opacity: 0, y: 10, transition: { duration: 0.2 } }}
-                        className="space-y-4"
+                        animate={{ opacity: 1, y: 0, transition: { delay: 0.2, duration: 0.3 } }}
+                        className="space-y-4 flex-grow flex flex-col"
                       >
                           <Input
                             value={title}
@@ -208,7 +219,7 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
                             value={content}
                             onChange={(e) => setContent(e.target.value)}
                             placeholder="Add a description..."
-                            className="text-base bg-transparent border-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 min-h-[100px] resize-none p-0"
+                            className="text-base bg-transparent border-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 p-0 flex-grow resize-none"
                             aria-label="Photo note description"
                           />
                       </motion.div>
@@ -218,29 +229,23 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
                       key="capture"
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
-                      exit={{ opacity: 0, transition: { duration: 0.2 } }}
+                      exit={{ opacity: 0 }}
                       className="flex flex-col items-center justify-center h-full p-6 space-y-4"
                     >
                       <motion.div 
                         layoutId="photo-container"
-                        transition={{ type: 'spring', stiffness: 400, damping: 35 }}
                         className="relative flex items-center justify-center w-full overflow-hidden rounded-md aspect-video bg-muted shadow-inner"
                       >
                         {hasCameraPermission === false && <p className="p-4 text-center text-muted-foreground">Camera access is disabled. Please enable it or upload an image.</p>}
-                        <motion.video 
+                        <video 
                             ref={videoRef} 
                             className="w-full h-full object-cover" 
                             autoPlay 
                             muted 
-                            playsInline 
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1, transition: { delay: 0.2 } }}
+                            playsInline
                         />
                         <canvas ref={canvasRef} className="hidden" />
-
-                        <AnimatePresence>
-                            {isTakingPhoto && <IrisShutter onAnimationComplete={() => setIsTakingPhoto(false)} />}
-                        </AnimatePresence>
+                        {isTakingPhoto && <IrisShutter onAnimationComplete={handleShutterComplete} />}
                       </motion.div>
                       {hasCameraPermission === null && (
                         <Alert>
