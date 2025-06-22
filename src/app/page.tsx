@@ -186,6 +186,7 @@ export default function Home() {
                     <motion.div
                       key={note.id}
                       layout
+                      layoutId={`note-card-${note.id}`}
                       variants={itemVariants}
                       exit="exit"
                       onPointerDown={() => handlePointerDown(note.id)}
@@ -203,7 +204,6 @@ export default function Home() {
                         isHighlighted={note.id === highlightedId}
                         isDeleting={note.id === deletingId}
                         onDeleteClick={() => handleDelete(note.id)}
-                        layoutId={`note-card-${note.id}`}
                       />
                     </motion.div>
                   ))}
