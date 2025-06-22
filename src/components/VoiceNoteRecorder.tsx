@@ -25,6 +25,10 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
   
   useEffect(() => {
     async function getMicPermission() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setRecordingStatus('permission_denied');
+        return;
+      }
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         const mediaRecorder = new MediaRecorder(stream);
@@ -106,21 +110,32 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
       
       <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
         <motion.div 
-            className="relative"
+            className="relative flex items-center justify-center"
             initial={{scale: 0.5, opacity: 0}}
             animate={{scale: 1, opacity: 1}}
             exit={{scale: 0.5, opacity: 0}}
             transition={{type: 'spring', stiffness: 300, damping: 30}}
         >
           {/* Ripple Effect */}
-          <motion.div
-            className="absolute inset-0 rounded-full bg-primary/20 -z-10"
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 2.5, opacity: [0.5, 0] }}
-            transition={{ duration: 1.5, ease: "circOut", repeat: Infinity, repeatDelay: 0.5 }}
-          />
+          {recordingStatus === 'recording' && (
+            <motion.div
+              className="absolute inset-0 rounded-full bg-primary/20 -z-10"
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 2.5, opacity: [0.5, 0] }}
+              transition={{ duration: 1.5, ease: "circOut", repeat: Infinity, repeatDelay: 0.5 }}
+            />
+          )}
 
-          <div className="w-64 h-64 rounded-full bg-card shadow-2xl flex flex-col items-center justify-center gap-4 p-6">
+          <motion.div 
+            className="bg-card shadow-2xl flex flex-col items-center justify-center gap-4"
+            animate={{
+              width: audioUrl ? '24rem' : '16rem', // max-w-sm vs w-64
+              minHeight: '16rem',
+              padding: audioUrl ? '1.5rem' : '1rem',
+              borderRadius: audioUrl ? '0.75rem' : '9999px', // rounded-lg vs rounded-full
+            }}
+            transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+          >
             <AnimatePresence mode="wait">
                 {recordingStatus === 'recording' && (
                     <motion.div
@@ -170,20 +185,25 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
                         initial={{ opacity: 0, scale: 0.7 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.7 }}
-                        className="flex flex-col items-center gap-4 text-center"
+                        className="flex flex-col items-center gap-4 text-center w-full"
                     >
-                         <Play className="w-12 h-12 text-primary" />
-                         <p className="font-medium">Playback</p>
+                         <h3 className="text-xl font-bold font-headline">Recording Complete</h3>
                          <audio ref={audioRef} src={audioUrl} controls className="w-full h-10" />
-                         <div className="flex gap-2">
-                            <Button onClick={handleSave} size="icon" className="bg-green-600 hover:bg-green-700 rounded-full"><Save /></Button>
-                            <Button onClick={handleDiscard} size="icon" variant="destructive" className="rounded-full"><Trash2 /></Button>
+                         <div className="flex w-full gap-4 mt-2">
+                            <Button onClick={handleDiscard} variant="outline" className="flex-1">
+                                <Trash2 />
+                                Discard
+                            </Button>
+                            <Button onClick={handleSave} className="flex-1">
+                                <Save />
+                                Save
+                            </Button>
                          </div>
                     </motion.div>
                 )}
             </AnimatePresence>
-          </div>
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close" className="absolute -top-2 -right-2 bg-card rounded-full"><X /></Button>
+          </motion.div>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close" className="absolute -top-2 -right-2 bg-card rounded-full shadow-lg"><X /></Button>
         </motion.div>
       </div>
     </>
