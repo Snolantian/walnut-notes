@@ -2,12 +2,14 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mic, Save, Trash2, X } from 'lucide-react';
+import { Mic, Save, Trash2, X, Play, Pause, Rewind, FastForward } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import type { Note } from '@/context/NoteContext';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { useAudioPlayer } from '@/hooks/useAudioPlayer';
+import InteractiveWaveform from './InteractiveWaveform';
 
 interface VoiceNoteRecorderProps {
   onClose: () => void;
@@ -23,6 +25,13 @@ const recorderContentVariants = {
     exit: { opacity: 0, scale: 0.8, transition: { duration: 0.2 } },
 };
 
+const formatTime = (seconds: number) => {
+  if (isNaN(seconds) || !isFinite(seconds)) return '0:00';
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = Math.floor(seconds % 60);
+  return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+};
+
 const VoiceNoteRecorder = ({ onClose, onSave, layoutId }: VoiceNoteRecorderProps) => {
   const { toast } = useToast();
   const [recordingStatus, setRecordingStatus] = useState<RecordingStatus>('idle');
@@ -33,6 +42,16 @@ const VoiceNoteRecorder = ({ onClose, onSave, layoutId }: VoiceNoteRecorderProps
   const streamRef = useRef<MediaStream | null>(null);
 
   const isReviewing = !!audioUrl;
+
+  const { 
+    isPlaying, 
+    currentTime, 
+    duration, 
+    isReady, 
+    togglePlayPause, 
+    seekTo, 
+    seekRelative 
+  } = useAudioPlayer(audioUrl || '', isReviewing);
 
   useEffect(() => {
     if (recordingStatus !== 'idle' && !isReviewing) return;
@@ -242,13 +261,57 @@ const VoiceNoteRecorder = ({ onClose, onSave, layoutId }: VoiceNoteRecorderProps
                       >
                           <h3 className="text-xl font-bold font-headline">Review Recording</h3>
                           <Input
-                          type="text"
-                          placeholder="Voice note title"
-                          value={title}
-                          onChange={(e) => setTitle(e.target.value)}
-                          className="text-center"
+                            type="text"
+                            placeholder="Voice note title"
+                            value={title}
+                            onChange={(e) => setTitle(e.target.value)}
+                            className="text-center"
                           />
-                          <audio src={audioUrl} controls className="w-full h-10" />
+                          
+                          <div className="w-full flex flex-col gap-2">
+                            <div className="w-full h-16 flex-grow">
+                              <InteractiveWaveform 
+                                duration={duration} 
+                                currentTime={currentTime} 
+                                onSeek={seekTo}
+                                isPlaying={isPlaying}
+                                isReady={isReady}
+                              />
+                            </div>
+                            <div className="w-full flex justify-between items-center text-xs text-muted-foreground font-mono px-1">
+                                <span>{formatTime(currentTime)}</span>
+                                <span>{formatTime(duration)}</span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-center gap-2">
+                              <Button size="icon" variant="ghost" className="w-12 h-12 rounded-full" onClick={() => seekRelative(-15)} disabled={!isReady}>
+                                  <Rewind className="w-6 h-6" />
+                              </Button>
+                              <motion.button
+                                  onClick={togglePlayPause}
+                                  className="w-16 h-16 bg-primary text-primary-foreground rounded-full flex items-center justify-center shadow-lg disabled:opacity-50 disabled:bg-muted"
+                                  disabled={!isReady}
+                                  whileTap={{ scale: 0.9 }}
+                                  transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+                              >
+                                  <AnimatePresence mode="wait" initial={false}>
+                                      <motion.div
+                                          key={isPlaying ? 'pause' : 'play'}
+                                          initial={{ opacity: 0, scale: 0.5 }}
+                                          animate={{ opacity: 1, scale: 1 }}
+                                          exit={{ opacity: 0, scale: 0.5 }}
+                                          transition={{duration: 0.2}}
+                                      >
+                                          {isPlaying ? <Pause className="w-8 h-8" /> : <Play className="w-8 h-8 fill-current" />}
+                                      </motion.div>
+                                  </AnimatePresence>
+                              </motion.button>
+                              <Button size="icon" variant="ghost" className="w-12 h-12 rounded-full" onClick={() => seekRelative(15)} disabled={!isReady}>
+                                  <FastForward className="w-6 h-6" />
+                              </Button>
+                          </div>
+
                           <div className="flex w-full gap-4 mt-2">
                               <Button onClick={handleDiscard} variant="outline" className="flex-1 gap-2">
                                   <Trash2 />
