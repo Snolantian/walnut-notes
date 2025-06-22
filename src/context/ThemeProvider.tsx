@@ -73,8 +73,17 @@ const cssColorToHsl = (colorString: string): string | null => {
   return `${Math.round(h * 360)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`;
 };
 
-function AppearanceManager() {
+// New context to provide theme-related state
+interface CustomThemeContextType {
+    isMaterialYouAvailable: boolean;
+}
+const CustomThemeContext = React.createContext<CustomThemeContextType>({ isMaterialYouAvailable: false });
+export const useCustomTheme = () => React.useContext(CustomThemeContext);
+
+
+function StyleManager() {
   const { theme, resolvedTheme } = useTheme();
+  const { isMaterialYouAvailable } = useCustomTheme();
 
   // Dynamic Icon & Manifest logic
   React.useEffect(() => {
@@ -118,7 +127,7 @@ function AppearanceManager() {
     const styleId = 'material-you-styles';
     let styleTag = document.getElementById(styleId) as HTMLStyleElement | null;
 
-    if (theme === 'material' && resolvedTheme) {
+    if (isMaterialYouAvailable && theme === 'material' && resolvedTheme) {
       if (!styleTag) {
         styleTag = document.createElement('style');
         styleTag.id = styleId;
@@ -146,7 +155,6 @@ function AppearanceManager() {
     }
     
     return () => {
-      // Clean up style tag if theme changes away from material
       if (theme !== 'material') {
         const styleTagToRemove = document.getElementById(styleId);
         if (styleTagToRemove) {
@@ -154,17 +162,31 @@ function AppearanceManager() {
         }
       }
     };
-  }, [theme, resolvedTheme]);
+  }, [theme, resolvedTheme, isMaterialYouAvailable]);
 
   return null;
 }
 
 
 export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
+  const [isMaterialYouAvailable, setIsMaterialYouAvailable] = React.useState(false);
+
+  React.useEffect(() => {
+    // Perform check after mount when CSS variables are available.
+    // A small delay ensures the browser has had time to apply system styles.
+    const timer = setTimeout(() => {
+        const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--sys-color-primary').trim();
+        setIsMaterialYouAvailable(!!primaryColor);
+    }, 100);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <NextThemesProvider {...props}>
-      <AppearanceManager />
-      {children}
+      <CustomThemeContext.Provider value={{ isMaterialYouAvailable }}>
+        <StyleManager />
+        {children}
+      </CustomThemeContext.Provider>
     </NextThemesProvider>
   )
 }

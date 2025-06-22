@@ -6,15 +6,17 @@ import { ArrowLeft, Check, Sun, Moon, Laptop, Paintbrush } from 'lucide-react';
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useHaptic } from '@/context/HapticContext';
+import { useCustomTheme } from '@/context/ThemeProvider';
 
-const themeOptions = [
+const baseThemeOptions = [
   { name: 'Light', theme: 'light', icon: Sun },
   { name: 'Dark', theme: 'dark', icon: Moon },
   { name: 'System', theme: 'system', icon: Laptop },
-  { name: 'Material You', theme: 'material', icon: Paintbrush },
 ];
+
+const materialYouOption = { name: 'Material You', theme: 'material', icon: Paintbrush };
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -42,11 +44,21 @@ const itemVariants = {
 export default function ThemePage() {
   const { theme, setTheme } = useTheme();
   const { triggerHaptic } = useHaptic();
+  const { isMaterialYouAvailable } = useCustomTheme();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  const themeOptions = useMemo(() => {
+    const options = [...baseThemeOptions];
+    if (isMaterialYouAvailable) {
+      options.push(materialYouOption);
+    }
+    return options;
+  }, [isMaterialYouAvailable]);
+
 
   const handleThemeChange = (newTheme: string) => {
     setTheme(newTheme);
@@ -116,9 +128,11 @@ export default function ThemePage() {
             </ul>
           </Card>
         </motion.div>
-        <motion.p variants={itemVariants} className="px-4 text-xs text-center text-muted-foreground">
-          &quot;Material You&quot; uses your device&apos;s system colors. This feature is only available on compatible devices like Android and Chrome OS.
-        </motion.p>
+        {isMaterialYouAvailable && (
+            <motion.p variants={itemVariants} className="px-4 text-xs text-center text-muted-foreground">
+            &quot;Material You&quot; uses your device&apos;s system colors. This feature is only available on compatible devices like Android and Chrome OS.
+            </motion.p>
+        )}
       </motion.main>
     </motion.div>
   );
