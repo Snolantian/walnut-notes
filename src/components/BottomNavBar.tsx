@@ -37,7 +37,16 @@ const navContainerVariants = {
 export default function BottomNavBar() {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { isNoteEditorOpen, setIsCreatingNote, setIsCreatingVoiceNote, setIsCreatingPhotoNote } = useUI();
+  const { 
+    isNoteEditorOpen, 
+    setIsCreatingNote, 
+    setIsCreatingVoiceNote, 
+    setIsCreatingPhotoNote,
+    isCreatingNote,
+    isCreatingVoiceNote,
+    isCreatingPhotoNote,
+    newNoteId
+  } = useUI();
   const { triggerHaptic } = useHaptic();
   
   const [shouldAnimate, setShouldAnimate] = useState(false);
@@ -108,45 +117,53 @@ export default function BottomNavBar() {
                 <div key={item.label} className="flex items-center justify-center">
                   <div className="relative flex items-center justify-center -top-6">
                     <AnimatePresence>
-                      {isMenuOpen && creationMenuItems.map((menuItem, index) => (
-                        <motion.div
-                          key={menuItem.id}
-                          className="absolute"
-                           initial={{ opacity: 0, scale: 0.5, y: 0, x: "-50%" }}
-                           animate={{
-                               opacity: 1,
-                               scale: 1,
-                               y: `-${7 + index * 5.5}rem`,
-                               x: "-50%",
-                               transition: { type: 'spring', stiffness: 400, damping: 20, delay: index * 0.05 }
-                           }}
-                           exit={{
-                               opacity: 0,
-                               scale: 0.5,
-                               y: 0,
-                               x: "-50%",
-                               transition: { type: 'spring', stiffness: 400, damping: 20, delay: (creationMenuItems.length - 1 - index) * 0.05 }
-                           }}
-                           style={{
-                             left: "50%",
-                           }}
-                        >
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button
-                                  aria-label={menuItem.label}
-                                  className="flex items-center justify-center w-14 h-14 rounded-lg bg-secondary text-secondary-foreground shadow-md transition-transform duration-200 hover:scale-110 active:scale-95"
-                                  onClick={() => handleCreateClick(menuItem.id)}
-                              >
-                                  <menuItem.icon className="w-7 h-7" />
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent side="right" sideOffset={10}>
-                              <p>{menuItem.label}</p>
-                            </TooltipContent>
-                          </Tooltip>
-                        </motion.div>
-                      ))}
+                      {isMenuOpen && creationMenuItems.map((menuItem, index) => {
+                        let isCreatingThisItem = false;
+                        if (menuItem.id === 'text') isCreatingThisItem = isCreatingNote;
+                        if (menuItem.id === 'voice') isCreatingThisItem = isCreatingVoiceNote;
+                        if (menuItem.id === 'photo') isCreatingThisItem = isCreatingPhotoNote;
+
+                        return (
+                          <motion.div
+                            key={menuItem.id}
+                            layoutId={isCreatingThisItem && newNoteId ? `note-card-${newNoteId}` : undefined}
+                            className="absolute"
+                             initial={{ opacity: 0, scale: 0.5, y: 0, x: "-50%" }}
+                             animate={{
+                                 opacity: 1,
+                                 scale: 1,
+                                 y: `-${7 + index * 5.5}rem`,
+                                 x: "-50%",
+                                 transition: { type: 'spring', stiffness: 400, damping: 20, delay: index * 0.05 }
+                             }}
+                             exit={{
+                                 opacity: 0,
+                                 scale: 0.5,
+                                 y: 0,
+                                 x: "-50%",
+                                 transition: { type: 'spring', stiffness: 400, damping: 20, delay: (creationMenuItems.length - 1 - index) * 0.05 }
+                             }}
+                             style={{
+                               left: "50%",
+                             }}
+                          >
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button
+                                    aria-label={menuItem.label}
+                                    className="flex items-center justify-center w-14 h-14 rounded-lg bg-secondary text-secondary-foreground shadow-md transition-transform duration-200 hover:scale-110 active:scale-95"
+                                    onClick={() => handleCreateClick(menuItem.id)}
+                                >
+                                    <menuItem.icon className="w-7 h-7" />
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent side="right" sideOffset={10}>
+                                <p>{menuItem.label}</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </motion.div>
+                        )
+                      })}
                     </AnimatePresence>
                     
                     <motion.button

@@ -11,6 +11,8 @@ type UIContextType = {
   setIsCreatingVoiceNote: (isCreating: boolean) => void;
   isCreatingPhotoNote: boolean;
   setIsCreatingPhotoNote: (isCreating: boolean) => void;
+  newNoteId: number | null;
+  setNewNoteId: (id: number | null) => void;
 };
 
 const UIContext = createContext<UIContextType | undefined>(undefined);
@@ -20,12 +22,22 @@ export const UIProvider = ({ children }: { children: ReactNode }) => {
   const [isCreatingNote, setIsCreatingNote] = useState(false);
   const [isCreatingVoiceNote, setIsCreatingVoiceNote] = useState(false);
   const [isCreatingPhotoNote, setIsCreatingPhotoNote] = useState(false);
+  const [newNoteId, setNewNoteId] = useState<number | null>(null);
 
-  return (
-    <UIContext.Provider value={{ isNoteEditorOpen, setIsNoteEditorOpen, isCreatingNote, setIsCreatingNote, isCreatingVoiceNote, setIsCreatingVoiceNote, isCreatingPhotoNote, setIsCreatingPhotoNote }}>
-      {children}
-    </UIContext.Provider>
-  );
+  const value = {
+    isNoteEditorOpen,
+    setIsNoteEditorOpen,
+    isCreatingNote,
+    setIsCreatingNote,
+    isCreatingVoiceNote,
+    setIsCreatingVoiceNote,
+    isCreatingPhotoNote,
+    setIsCreatingPhotoNote,
+    newNoteId,
+    setNewNoteId,
+  };
+
+  return <UIContext.Provider value={value}>{children}</UIContext.Provider>;
 };
 
 export const useUI = () => {

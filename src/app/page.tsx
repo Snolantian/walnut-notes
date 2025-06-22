@@ -53,11 +53,16 @@ export default function Home() {
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [isReady, setIsReady] = useState(false);
-  const [newNoteId, setNewNoteId] = useState<number | null>(null);
   const pressTimer = useRef<NodeJS.Timeout>();
   const isLongPress = useRef(false);
 
-  const { isNoteEditorOpen, setIsNoteEditorOpen, isCreatingNote, setIsCreatingNote, isCreatingVoiceNote, setIsCreatingVoiceNote, isCreatingPhotoNote, setIsCreatingPhotoNote } = useUI();
+  const { 
+    isNoteEditorOpen, setIsNoteEditorOpen, 
+    isCreatingNote, setIsCreatingNote, 
+    isCreatingVoiceNote, setIsCreatingVoiceNote, 
+    isCreatingPhotoNote, setIsCreatingPhotoNote,
+    newNoteId, setNewNoteId
+  } = useUI();
   const { notes, addNote, updateNote, deleteNote, isLoaded, setLastVisitedNoteId } = useContext(NoteContext);
   const { triggerHaptic } = useHaptic();
 
@@ -80,7 +85,7 @@ export default function Home() {
     } else if (!isCreating && newNoteId !== null) {
       setNewNoteId(null);
     }
-  }, [isCreatingNote, isCreatingVoiceNote, isCreatingPhotoNote, newNoteId]);
+  }, [isCreatingNote, isCreatingVoiceNote, isCreatingPhotoNote, newNoteId, setNewNoteId]);
 
   useEffect(() => {
     if (highlightedId) {
