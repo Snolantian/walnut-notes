@@ -1,0 +1,193 @@
+'use client';
+
+import { useState, useRef, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Mic, Pause, Play, Save, Trash2, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { useToast } from '@/hooks/use-toast';
+import type { Note } from '@/context/NoteContext';
+
+interface VoiceNoteRecorderProps {
+  onClose: () => void;
+  onSave: (noteData: Omit<Note, 'id' | 'date'>) => void;
+}
+
+type RecordingStatus = 'idle' | 'permission_denied' | 'recording' | 'paused' | 'stopped';
+
+const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
+  const { toast } = useToast();
+  const [recordingStatus, setRecordingStatus] = useState<RecordingStatus>('idle');
+  const [audioChunks, setAudioChunks] = useState<Blob[]>([]);
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  
+  useEffect(() => {
+    async function getMicPermission() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mediaRecorder = new MediaRecorder(stream);
+        mediaRecorderRef.current = mediaRecorder;
+
+        mediaRecorder.onstart = () => {
+            setAudioChunks([]);
+            setRecordingStatus('recording');
+        };
+
+        mediaRecorder.ondataavailable = (event) => {
+            setAudioChunks((prev) => [...prev, event.data]);
+        };
+        
+        mediaRecorder.onstop = () => {
+            setRecordingStatus('stopped');
+        };
+
+      } catch (err) {
+        console.error("Error accessing microphone:", err);
+        setRecordingStatus('permission_denied');
+        toast({
+            variant: 'destructive',
+            title: 'Microphone Access Denied',
+            description: 'Please enable microphone permissions in your browser settings.',
+        });
+      }
+    }
+    getMicPermission();
+  }, [toast]);
+
+  useEffect(() => {
+    if (recordingStatus === 'stopped' && audioChunks.length > 0) {
+      const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+      const url = URL.createObjectURL(audioBlob);
+      setAudioUrl(url);
+    }
+  }, [recordingStatus, audioChunks]);
+
+  const startRecording = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'inactive') {
+        mediaRecorderRef.current.start();
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+        mediaRecorderRef.current.stop();
+    }
+  };
+  
+  const handleSave = () => {
+    if (!audioUrl) return;
+    const noteData = {
+        title: `Voice Note ${new Date().toLocaleDateString()}`,
+        content: 'Audio Recording',
+        type: 'voice' as const,
+        audioSrc: audioUrl,
+    };
+    onSave(noteData);
+  };
+
+  const handleDiscard = () => {
+    setAudioUrl(null);
+    setAudioChunks([]);
+    setRecordingStatus('idle');
+  };
+
+  return (
+    <>
+      <motion.div
+        className="fixed inset-0 bg-background/50 z-50 backdrop-blur-sm"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.4, ease: 'circOut' }}
+        onClick={onClose}
+      />
+      
+      <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+        <motion.div 
+            className="relative"
+            initial={{scale: 0.5, opacity: 0}}
+            animate={{scale: 1, opacity: 1}}
+            exit={{scale: 0.5, opacity: 0}}
+            transition={{type: 'spring', stiffness: 300, damping: 30}}
+        >
+          {/* Ripple Effect */}
+          <motion.div
+            className="absolute inset-0 rounded-full bg-primary/20 -z-10"
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 2.5, opacity: [0.5, 0] }}
+            transition={{ duration: 1.5, ease: "circOut", repeat: Infinity, repeatDelay: 0.5 }}
+          />
+
+          <div className="w-64 h-64 rounded-full bg-card shadow-2xl flex flex-col items-center justify-center gap-4 p-6">
+            <AnimatePresence mode="wait">
+                {recordingStatus === 'recording' && (
+                    <motion.div
+                        key="recording"
+                        initial={{ opacity: 0, scale: 0.7 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.7 }}
+                        className="flex flex-col items-center gap-4 text-center"
+                    >
+                        <motion.div
+                            animate={{ scale: [1, 1.1, 1] }}
+                            transition={{ duration: 1, repeat: Infinity, ease: 'easeInOut' }}
+                        >
+                            <Mic className="w-16 h-16 text-destructive" />
+                        </motion.div>
+                        <p className="font-medium text-destructive">Recording...</p>
+                        <Button onClick={stopRecording} size="lg" variant="destructive" className="rounded-full w-24 h-24 text-lg">
+                            Stop
+                        </Button>
+                    </motion.div>
+                )}
+
+                {(recordingStatus === 'idle' || recordingStatus === 'permission_denied') && !audioUrl && (
+                     <motion.div
+                        key="idle"
+                        initial={{ opacity: 0, scale: 0.7 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.7 }}
+                        className="flex flex-col items-center gap-4 text-center"
+                    >
+                        <Mic className="w-16 h-16 text-primary" />
+                         {recordingStatus === 'permission_denied' ? (
+                           <p className="text-sm text-destructive text-center">Mic permission denied. Please check your browser settings.</p>
+                         ) : (
+                           <p className="font-medium">Ready to Record</p>
+                         )}
+
+                        <Button onClick={startRecording} size="lg" className="rounded-full w-24 h-24 text-lg" disabled={recordingStatus === 'permission_denied'}>
+                           Start
+                        </Button>
+                    </motion.div>
+                )}
+
+                {audioUrl && recordingStatus === 'stopped' && (
+                    <motion.div
+                        key="stopped"
+                        initial={{ opacity: 0, scale: 0.7 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.7 }}
+                        className="flex flex-col items-center gap-4 text-center"
+                    >
+                         <Play className="w-12 h-12 text-primary" />
+                         <p className="font-medium">Playback</p>
+                         <audio ref={audioRef} src={audioUrl} controls className="w-full h-10" />
+                         <div className="flex gap-2">
+                            <Button onClick={handleSave} size="icon" className="bg-green-600 hover:bg-green-700 rounded-full"><Save /></Button>
+                            <Button onClick={handleDiscard} size="icon" variant="destructive" className="rounded-full"><Trash2 /></Button>
+                         </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+          </div>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close" className="absolute -top-2 -right-2 bg-card rounded-full"><X /></Button>
+        </motion.div>
+      </div>
+    </>
+  );
+};
+
+export default VoiceNoteRecorder;

@@ -4,6 +4,7 @@ import { useState, useEffect, useContext } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import NoteCard from '@/components/NoteCard';
 import NoteEditor from '@/components/NoteEditor';
+import VoiceNoteRecorder from '@/components/VoiceNoteRecorder';
 import { useUI } from '@/context/UIContext';
 import { NoteContext, type Note } from '@/context/NoteContext';
 
@@ -40,22 +41,23 @@ const itemVariants = {
 
 export default function Home() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
-  const { isNoteEditorOpen, setIsNoteEditorOpen, isCreatingNote, setIsCreatingNote } = useUI();
+  const { isNoteEditorOpen, setIsNoteEditorOpen, isCreatingNote, setIsCreatingNote, isCreatingVoiceNote, setIsCreatingVoiceNote } = useUI();
   const { notes, addNote, updateNote } = useContext(NoteContext);
 
   useEffect(() => {
-    setIsNoteEditorOpen(selectedId !== null || isCreatingNote);
-  }, [selectedId, isCreatingNote, setIsNoteEditorOpen]);
+    setIsNoteEditorOpen(selectedId !== null || isCreatingNote || isCreatingVoiceNote);
+  }, [selectedId, isCreatingNote, isCreatingVoiceNote, setIsNoteEditorOpen]);
 
   const selectedNote = notes.find((note) => note.id === selectedId);
   
   const handleCloseEditor = () => {
     setSelectedId(null);
     setIsCreatingNote(false);
+    setIsCreatingVoiceNote(false);
   }
 
   const handleSaveNewNote = (noteData: { title: string; content: string }) => {
-    addNote(noteData);
+    addNote({ ...noteData, type: 'text' });
     handleCloseEditor();
   };
   
@@ -65,6 +67,12 @@ export default function Home() {
     }
     handleCloseEditor();
   }
+
+  const handleSaveNewVoiceNote = (noteData: Omit<Note, 'id' | 'date'>) => {
+    addNote(noteData);
+    handleCloseEditor();
+  }
+
 
   const temporaryNewNote: Note | null = isCreatingNote
     ? {
@@ -76,6 +84,7 @@ export default function Home() {
           month: 'long',
           day: 'numeric',
         }),
+        type: 'text',
       }
     : null;
 
@@ -105,11 +114,7 @@ export default function Home() {
               whileHover={{ y: -4, transition: { type: 'spring', stiffness: 400, damping: 25 } }}
               whileTap={{ scale: 0.97, transition: { type: 'spring', stiffness: 400, damping: 25 } }}
             >
-              <NoteCard
-                title={note.title}
-                content={note.content}
-                date={note.date}
-              />
+              <NoteCard {...note} />
             </motion.div>
           ))}
         </motion.div>
@@ -131,6 +136,12 @@ export default function Home() {
             note={temporaryNewNote}
             onClose={handleCloseEditor}
             onSave={handleSaveNewNote}
+          />
+        )}
+        {isCreatingVoiceNote && (
+          <VoiceNoteRecorder
+            onClose={handleCloseEditor}
+            onSave={handleSaveNewVoiceNote}
           />
         )}
       </AnimatePresence>

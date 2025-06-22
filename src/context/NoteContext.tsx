@@ -7,12 +7,14 @@ export interface Note {
   title: string;
   content: string;
   date: string;
+  type: 'text' | 'voice';
+  audioSrc?: string;
 }
 
 type NoteContextType = {
   notes: Note[];
   addNote: (note: Omit<Note, 'id' | 'date'>) => void;
-  updateNote: (id: number, updatedNote: Omit<Note, 'id' | 'date'>) => void;
+  updateNote: (id: number, updatedNote: Partial<Omit<Note, 'id' | 'date'>>) => void;
   getNoteById: (id: number) => Note | undefined;
 };
 
@@ -24,11 +26,11 @@ const NoteContext = createContext<NoteContextType>({
 });
 
 const initialNotes: Note[] = [
-  { id: 1, title: 'Grocery List', content: 'Milk, Bread, Cheese, Apples, Bananas, Coffee beans, Pasta, Olive oil', date: 'October 26, 2023' },
-  { id: 2, title: 'Meeting Notes', content: 'Q3 planning session. Key takeaways: focus on user retention, new feature rollout schedule, marketing budget allocation.', date: 'October 25, 2023' },
-  { id: 3, title: 'Book Recommendations', content: '"The Silent Patient" by Alex Michaelides\n"Educated" by Tara Westover\n"Project Hail Mary" by Andy Weir', date: 'October 24, 2023' },
-  { id: 4, title: 'Vacation Ideas', content: 'Kyoto, Japan - Cherry blossoms in spring. Temples, gardens, and traditional culture.', date: 'October 22, 2023' },
-  { id: 5, title: 'Recipe: Pesto Pasta', content: 'Ingredients: Basil, pine nuts, garlic, parmesan, olive oil, salt, pepper. Blend all ingredients until smooth. Toss with cooked pasta.', date: 'October 21, 2023' },
+  { id: 1, title: 'Grocery List', content: 'Milk, Bread, Cheese, Apples, Bananas, Coffee beans, Pasta, Olive oil', date: 'October 26, 2023', type: 'text' },
+  { id: 2, title: 'Meeting Notes', content: 'Q3 planning session. Key takeaways: focus on user retention, new feature rollout schedule, marketing budget allocation.', date: 'October 25, 2023', type: 'text' },
+  { id: 3, title: 'Book Recommendations', content: '"The Silent Patient" by Alex Michaelides\n"Educated" by Tara Westover\n"Project Hail Mary" by Andy Weir', date: 'October 24, 2023', type: 'text' },
+  { id: 4, title: 'Vacation Ideas', content: 'Kyoto, Japan - Cherry blossoms in spring. Temples, gardens, and traditional culture.', date: 'October 22, 2023', type: 'text' },
+  { id: 5, title: 'Recipe: Pesto Pasta', content: 'Ingredients: Basil, pine nuts, garlic, parmesan, olive oil, salt, pepper. Blend all ingredients until smooth. Toss with cooked pasta.', date: 'October 21, 2023', type: 'text' },
 ];
 
 export const NoteProvider = ({ children }: { children: ReactNode }) => {
@@ -51,9 +53,9 @@ export const NoteProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [notes, isLoaded]);
 
-  const addNote = (note: Omit<Note, 'id' | 'date'>) => {
+  const addNote = (noteData: Omit<Note, 'id' | 'date'>) => {
     const newNote: Note = {
-      ...note,
+      ...noteData,
       id: Date.now(),
       date: new Date().toLocaleDateString('en-US', {
         year: 'numeric',
@@ -64,7 +66,7 @@ export const NoteProvider = ({ children }: { children: ReactNode }) => {
     setNotes((prevNotes) => [newNote, ...prevNotes]);
   };
 
-  const updateNote = (id: number, updatedNote: Omit<Note, 'id' | 'date'>) => {
+  const updateNote = (id: number, updatedNote: Partial<Omit<Note, 'id' | 'date'>>) => {
     setNotes((prevNotes) =>
       prevNotes.map((note) =>
         note.id === id ? { ...note, ...updatedNote } : note

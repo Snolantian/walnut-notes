@@ -37,7 +37,7 @@ const navContainerVariants = {
 export default function BottomNavBar() {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { isNoteEditorOpen, setIsNoteEditorOpen, setIsCreatingNote } = useUI();
+  const { isNoteEditorOpen, setIsNoteEditorOpen, setIsCreatingNote, setIsCreatingVoiceNote } = useUI();
   
   const [shouldAnimate, setShouldAnimate] = useState(false);
 
@@ -64,6 +64,9 @@ export default function BottomNavBar() {
   const handleCreateClick = (id: string) => {
     if (id === 'text') {
       setIsCreatingNote(true);
+    }
+    if (id === 'voice') {
+      setIsCreatingVoiceNote(true);
     }
     setIsMenuOpen(false);
   }
@@ -100,7 +103,10 @@ export default function BottomNavBar() {
                       {isMenuOpen && creationMenuItems.map((menuItem, index) => (
                         <motion.div
                           key={menuItem.id}
-                          className="absolute left-1/2"
+                          className="absolute"
+                          style={{
+                            left: '50%',
+                          }}
                           initial={{ y: 0, x: "-50%", opacity: 0, scale: 0.5 }}
                           animate={{
                             y: `-${6 + index * 5.5}rem`,
@@ -129,7 +135,7 @@ export default function BottomNavBar() {
                         >
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              {menuItem.id === 'text' ? (
+                              {menuItem.id === 'text' || menuItem.id === 'voice' ? (
                                 <Button
                                     aria-label={menuItem.label}
                                     className="flex items-center justify-center w-14 h-14 rounded-lg bg-secondary text-secondary-foreground shadow-md transition-transform duration-200 hover:scale-110 active:scale-95"
