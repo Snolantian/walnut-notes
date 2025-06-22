@@ -9,6 +9,7 @@ import PhotoNoteCreator from '@/components/PhotoNoteCreator';
 import { useUI } from '@/context/UIContext';
 import { NoteContext, type Note } from '@/context/NoteContext';
 import { useHaptic } from '@/context/HapticContext';
+import EmptyState from '@/components/EmptyState';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -16,7 +17,6 @@ const containerVariants = {
     opacity: 1,
     transition: {
       staggerChildren: 0.07,
-      delayChildren: 0.1,
     },
   },
 };
@@ -117,6 +117,10 @@ export default function Home() {
   
   const handleCardClick = (noteId: number) => {
     if (isLongPress.current) {
+        // After a long press, the next tap should deselect, not open.
+        // We set isLongPress back to false so the *next* tap works normally.
+        isLongPress.current = false;
+        setDeletingId(null);
         return;
     }
     
@@ -166,41 +170,54 @@ export default function Home() {
         transition={{ type: 'spring', stiffness: 500, damping: 40, mass: 1 }}
       >
         <h1 className="mb-8 text-4xl font-bold text-primary font-headline">Your Notes</h1>
-        {isLoaded && (
-          <motion.div
-            className="columns-1 sm:columns-2 lg:columns-3 gap-4 space-y-4"
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-          >
-            <AnimatePresence>
-              {notes.map((note) => (
-                <motion.div
-                  key={note.id}
-                  layout
-                  variants={itemVariants}
-                  exit="exit"
-                  onPointerDown={() => handlePointerDown(note.id)}
-                  onPointerUp={handlePointerUp}
-                  onPointerLeave={handlePointerUp}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleCardClick(note.id);
-                  }}
-                  className="cursor-pointer break-inside-avoid"
-                  aria-label={`View note: ${note.title}`}
-                >
-                  <NoteCard
-                    {...note}
-                    isHighlighted={note.id === highlightedId}
-                    isDeleting={note.id === deletingId}
-                    onDeleteClick={() => handleDelete(note.id)}
-                  />
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
-        )}
+        
+        <AnimatePresence mode="wait">
+          {isLoaded && notes.length > 0 && (
+              <motion.div
+                key="notes-grid"
+                className="columns-1 sm:columns-2 lg:columns-3 gap-4 space-y-4"
+                variants={containerVariants}
+                initial="hidden"
+                animate="visible"
+                exit={{ opacity: 0 }}
+              >
+                <AnimatePresence>
+                  {notes.map((note) => (
+                    <motion.div
+                      key={note.id}
+                      layout
+                      variants={itemVariants}
+                      exit="exit"
+                      onPointerDown={() => handlePointerDown(note.id)}
+                      onPointerUp={handlePointerUp}
+                      onPointerLeave={handlePointerUp}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleCardClick(note.id);
+                      }}
+                      className="cursor-pointer break-inside-avoid"
+                      aria-label={`View note: ${note.title}`}
+                    >
+                      <NoteCard
+                        {...note}
+                        isHighlighted={note.id === highlightedId}
+                        isDeleting={note.id === deletingId}
+                        onDeleteClick={() => handleDelete(note.id)}
+                        layoutId={`note-card-${note.id}`}
+                      />
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </motion.div>
+          )}
+
+          {isLoaded && notes.length === 0 && (
+            <motion.div key="empty-state">
+              <EmptyState />
+            </motion.div>
+          )}
+        </AnimatePresence>
+
       </motion.div>
 
       <AnimatePresence>
