@@ -52,7 +52,7 @@ export default function NoteCard({ id, title, content, date, type, audioSrc, ima
               src={imageSrc}
               alt={title}
               fill
-              className="object-contain"
+              className="object-cover"
               data-ai-hint="photo note"
             />
           </motion.div>

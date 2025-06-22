@@ -238,7 +238,7 @@ export default function Home() {
                   {notes.map((note) => (
                     <motion.div
                       key={note.id}
-                      layoutId={note.type === 'photo' ? undefined : `note-card-${note.id}`}
+                      layoutId={`note-card-${note.id}`}
                       variants={itemVariants}
                       exit="exit"
                       onPointerDown={() => handlePointerDown(note.id)}
@@ -279,7 +279,7 @@ export default function Home() {
           <NoteEditor
             key={selectedNote.id}
             note={selectedNote}
-            layoutId={selectedNote.type === 'photo' ? undefined : `note-card-${selectedNote.id}`}
+            layoutId={`note-card-${selectedNote.id}`}
             onClose={() => handleCloseAndHighlight(selectedNote.id)}
             onSave={handleUpdateNote}
           />
