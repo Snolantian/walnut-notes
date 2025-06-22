@@ -99,47 +99,39 @@ export default function NoteEditor({ note, layoutId, onClose, onSave, isCreating
       <div className="fixed inset-0 flex items-center justify-center p-4 z-[60] pointer-events-none">
         <motion.div
           {...editorAnimationProps}
-          className="relative flex flex-col h-full max-h-[95vh] w-full max-w-2xl bg-card rounded-lg shadow-2xl pointer-events-auto"
+          className="relative flex flex-col h-full max-h-[95vh] w-full max-w-2xl bg-card rounded-lg shadow-2xl pointer-events-auto overflow-hidden"
         >
-          <motion.div 
-            className="flex flex-col h-full w-full overflow-hidden"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1, transition: { delay: 0.1, duration: 0.2 } }}
-            exit={{ opacity: 0, transition: { duration: 0.1 } }}
-          >
-            <div className="flex items-center p-4 border-b flex-shrink-0">
-              <Button variant="ghost" size="icon" onClick={handleBack} aria-label="Go back">
-                <ArrowLeft />
-              </Button>
-              <Input
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Note Title"
-                className="text-3xl sm:text-4xl lg:text-5xl font-bold border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 h-auto p-0 ml-4 flex-1 font-headline bg-transparent"
-                aria-label="Note title"
+          <header className="flex items-center p-4 border-b flex-shrink-0">
+            <Button variant="ghost" size="icon" onClick={handleBack} aria-label="Go back">
+              <ArrowLeft />
+            </Button>
+            <Input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Note Title"
+              className="text-3xl sm:text-4xl lg:text-5xl font-bold border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 h-auto p-0 ml-4 flex-1 font-headline bg-transparent"
+              aria-label="Note title"
+            />
+          </header>
+
+          <main className="flex-grow flex flex-col p-6 overflow-y-auto">
+            {note.type === 'photo' && note.imageSrc && (
+                <div className="relative w-full aspect-video mb-4 rounded-md overflow-hidden shadow-md flex-shrink-0 bg-muted">
+                    <Image src={note.imageSrc} alt={note.title} fill className="object-contain" data-ai-hint="photo note" />
+                </div>
+            )}
+            <div className="relative flex-grow">
+              <Textarea
+                ref={textareaRef}
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                placeholder={note.type === 'photo' ? "Add a description..." : "Start writing..."}
+                className="absolute inset-0 w-full h-full text-base sm:text-lg border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 resize-none p-0 leading-relaxed bg-transparent"
+                aria-label="Note content"
+                style={{ caretColor: showCaret ? 'auto' : 'transparent' }}
               />
             </div>
-
-            <main className="flex-grow flex flex-col p-6 overflow-y-auto">
-              {note.type === 'photo' && note.imageSrc && (
-                  <div className="relative w-full aspect-video mb-4 rounded-md overflow-hidden shadow-md flex-shrink-0 bg-muted">
-                      <Image src={note.imageSrc} alt={note.title} fill className="object-contain" data-ai-hint="photo note" />
-                  </div>
-              )}
-              <div className="relative flex-grow">
-                <Textarea
-                  ref={textareaRef}
-                  value={content}
-                  onChange={(e) => setContent(e.target.value)}
-                  placeholder={note.type === 'photo' ? "Add a description..." : "Start writing..."}
-                  className="absolute inset-0 w-full h-full text-base sm:text-lg border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 resize-none p-0 leading-relaxed bg-transparent"
-                  aria-label="Note content"
-                  style={{ caretColor: showCaret ? 'auto' : 'transparent' }}
-                />
-              </div>
-            </main>
-
-          </motion.div>
+          </main>
         </motion.div>
       </div>
     </>
