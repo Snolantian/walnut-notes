@@ -4,9 +4,10 @@ import { motion } from 'framer-motion';
 import { ArrowLeft, AlertCircle, Download } from 'lucide-react';
 import type { Note } from '@/context/NoteContext';
 import { Button } from './ui/button';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Input } from './ui/input';
+import CustomAudioPlayer from './CustomAudioPlayer';
 
 interface VoiceNotePlayerProps {
   note: Note;
@@ -17,20 +18,6 @@ interface VoiceNotePlayerProps {
 
 export default function VoiceNotePlayer({ note, layoutId, onClose, onSave }: VoiceNotePlayerProps) {
     const [title, setTitle] = useState(note.title);
-    const audioRef = useRef<HTMLAudioElement>(null);
-
-    // Auto-play on open
-    useEffect(() => {
-        const audio = audioRef.current;
-        if (audio) {
-            // A short delay can help ensure the element is ready.
-            const playTimer = setTimeout(() => {
-              audio.play().catch(e => console.error("Autoplay was prevented:", e))
-            }, 300);
-            return () => clearTimeout(playTimer);
-        }
-    }, []);
-
 
     const handleClose = () => {
         const hasChanges = title.trim() && title.trim() !== note.title;
@@ -80,13 +67,13 @@ export default function VoiceNotePlayer({ note, layoutId, onClose, onSave }: Voi
             <main className="flex-grow flex flex-col items-center justify-center p-6 space-y-6">
               {note.audioSrc ? (
                 <>
-                  <audio ref={audioRef} src={note.audioSrc} controls className="w-full" />
+                  <CustomAudioPlayer src={note.audioSrc} autoPlay className="w-full" />
                   <div className="flex flex-col items-center gap-4 w-full">
                     <p className="text-sm text-muted-foreground">{note.date}</p>
                     <Button asChild variant="outline" className="w-full">
                        <a href={note.audioSrc} download={getFileName()}>
                            <Download className="mr-2" />
-                           Download
+                           Download Recording
                        </a>
                     </Button>
                   </div>

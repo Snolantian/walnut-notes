@@ -1,0 +1,102 @@
+'use client';
+
+import { useState, useRef, useEffect } from 'react';
+import { Play, Pause } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Slider } from '@/components/ui/slider';
+import { cn } from '@/lib/utils';
+
+interface CustomAudioPlayerProps {
+  src: string;
+  className?: string;
+  autoPlay?: boolean;
+}
+
+const formatTime = (seconds: number) => {
+  if (isNaN(seconds)) return '0:00';
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = Math.floor(seconds % 60);
+  return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+};
+
+export default function CustomAudioPlayer({ src, className, autoPlay = false }: CustomAudioPlayerProps) {
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [duration, setDuration] = useState(0);
+  const [currentTime, setCurrentTime] = useState(0);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    const setAudioData = () => {
+      setDuration(audio.duration);
+      setCurrentTime(audio.currentTime);
+    };
+
+    const setAudioTime = () => setCurrentTime(audio.currentTime);
+
+    const handlePlay = () => setIsPlaying(true);
+    const handlePause = () => setIsPlaying(false);
+
+    audio.addEventListener('loadedmetadata', setAudioData);
+    audio.addEventListener('timeupdate', setAudioTime);
+    audio.addEventListener('play', handlePlay);
+    audio.addEventListener('pause', handlePause);
+    audio.addEventListener('ended', handlePause);
+
+    if (autoPlay) {
+      const playTimer = setTimeout(() => {
+        audio.play().catch(e => console.error("Autoplay was prevented:", e));
+      }, 300);
+      return () => clearTimeout(playTimer);
+    }
+
+    return () => {
+      audio.removeEventListener('loadedmetadata', setAudioData);
+      audio.removeEventListener('timeupdate', setAudioTime);
+      audio.removeEventListener('play', handlePlay);
+      audio.removeEventListener('pause', handlePause);
+      audio.removeEventListener('ended', handlePause);
+    };
+  }, [autoPlay, src]);
+
+  const togglePlayPause = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (isPlaying) {
+      audio.pause();
+    } else {
+      audio.play();
+    }
+  };
+
+  const handleSliderChange = (value: number[]) => {
+    const audio = audioRef.current;
+    if (audio) {
+      audio.currentTime = value[0];
+      setCurrentTime(value[0]);
+    }
+  };
+
+  return (
+    <div className={cn('flex items-center gap-4 w-full', className)}>
+      <audio ref={audioRef} src={src} preload="metadata" className="hidden" />
+      <Button onClick={togglePlayPause} size="icon" variant="ghost">
+        {isPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6" />}
+      </Button>
+      <div className="flex items-center gap-2 flex-grow">
+        <span className="text-sm text-muted-foreground w-12 text-center">{formatTime(currentTime)}</span>
+        <Slider
+          value={[currentTime]}
+          max={duration || 100}
+          step={1}
+          onValueChange={handleSliderChange}
+          disabled={!duration}
+        />
+        <span className="text-sm text-muted-foreground w-12 text-center">{formatTime(duration)}</span>
+      </div>
+    </div>
+  );
+}
