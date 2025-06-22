@@ -3,15 +3,11 @@
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Bold, Italic, ListTodo, Sparkles, Loader2 } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Card } from '@/components/ui/card';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { enhanceNote } from '@/ai/flows/note-enhancer-flow';
-import { useToast } from '@/hooks/use-toast';
 import type { Note } from '@/context/NoteContext';
 
 type NoteForSaving = {
@@ -28,12 +24,9 @@ interface NoteEditorProps {
 
 export default function NoteEditor({ note, layoutId, onClose, onSave }: NoteEditorProps) {
   const router = useRouter();
-  const { toast } = useToast();
   
   const [title, setTitle] = useState(note.title);
   const [content, setContent] = useState(note.content);
-  const [isAiSheetOpen, setIsAiSheetOpen] = useState(false);
-  const [isProcessing, setIsProcessing] = useState(false);
   const [showCaret, setShowCaret] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -69,21 +62,6 @@ export default function NoteEditor({ note, layoutId, onClose, onSave }: NoteEdit
       onClose();
     } else {
       router.back();
-    }
-  };
-
-  const handleAiAction = async (action: 'summarize' | 'rewrite') => {
-    setIsProcessing(true);
-    try {
-      const result = await enhanceNote({ content, action });
-      setContent(result.enhancedContent);
-      toast({ title: 'Note Enhanced', description: `Your note has been successfully ${action === 'rewrite' ? 'rewritten' : 'summarized'}.` });
-    } catch (error) {
-      console.error('AI action failed:', error);
-      toast({ variant: 'destructive', title: 'Error', description: 'Failed to enhance note. Please try again.' });
-    } finally {
-      setIsProcessing(false);
-      setIsAiSheetOpen(false);
     }
   };
   
@@ -144,38 +122,6 @@ export default function NoteEditor({ note, layoutId, onClose, onSave }: NoteEdit
               </div>
             </main>
 
-            <footer className="flex items-center justify-center p-4">
-               <Card className="p-2 shadow-lg">
-                <div className="flex items-center gap-2">
-                  <Button variant="ghost" size="icon" disabled><Bold /></Button>
-                  <Button variant="ghost" size="icon" disabled><Italic /></Button>
-                  <Button variant="ghost" size="icon" disabled><ListTodo /></Button>
-                  <Sheet open={isAiSheetOpen} onOpenChange={setIsAiSheetOpen}>
-                    <SheetTrigger asChild>
-                      <Button variant="ghost" size="icon" className="text-primary hover:text-primary">
-                        <Sparkles />
-                      </Button>
-                    </SheetTrigger>
-                    <SheetContent side="bottom">
-                      <SheetHeader>
-                        <SheetTitle>AI Writing Assistant</SheetTitle>
-                        <SheetDescription>Enhance your note with a single tap.</SheetDescription>
-                      </SheetHeader>
-                      <div className="grid grid-cols-2 gap-4 py-4">
-                        <Button size="lg" variant="outline" onClick={() => handleAiAction('summarize')} disabled={isProcessing}>
-                          {isProcessing && <Loader2 className="mr-2 animate-spin" />}
-                          Summarize
-                        </Button>
-                        <Button size="lg" variant="outline" onClick={() => handleAiAction('rewrite')} disabled={isProcessing}>
-                          {isProcessing && <Loader2 className="mr-2 animate-spin" />}
-                          Rewrite
-                        </Button>
-                      </div>
-                    </SheetContent>
-                  </Sheet>
-                </div>
-              </Card>
-            </footer>
           </div>
         </motion.div>
       </div>
