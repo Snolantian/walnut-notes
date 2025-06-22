@@ -38,29 +38,6 @@ const colorMap: { [key: string]: string } = {
   '--ring': '--sys-color-primary',
 };
 
-
-function rgbToHsl(r: number, g: number, b: number): string {
-  r /= 255;
-  g /= 255;
-  b /= 255;
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  let h = 0, s = 0, l = (max + min) / 2;
-
-  if (max !== min) {
-    const d = max - min;
-    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-    switch (max) {
-      case r: h = (g - b) / d + (g < b ? 6 : 0); break;
-      case g: h = (b - r) / d + 2; break;
-      case b: h = (r - g) / d + 4; break;
-    }
-    h /= 6;
-  }
-  
-  return `${Math.round(h * 360)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`;
-}
-
 function AppearanceManager() {
   const { theme, resolvedTheme } = useTheme();
 
@@ -103,8 +80,48 @@ function AppearanceManager() {
 
   // Material You theme logic
   React.useEffect(() => {
+    const getHslFromCssVar = (varName: string): string | null => {
+      const systemColorValue = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+      
+      if (!systemColorValue) return null;
+
+      const tempDiv = document.createElement('div');
+      tempDiv.style.color = systemColorValue;
+      document.body.appendChild(tempDiv);
+      const rgbColor = getComputedStyle(tempDiv).color;
+      document.body.removeChild(tempDiv);
+
+      const match = rgbColor.match(/rgb\((\d+), (\d+), (\d+)\)/);
+      if (match) {
+        let r = parseInt(match[1]);
+        let g = parseInt(match[2]);
+        let b = parseInt(match[3]);
+
+        r /= 255;
+        g /= 255;
+        b /= 255;
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        let h = 0, s = 0, l = (max + min) / 2;
+
+        if (max !== min) {
+          const d = max - min;
+          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+          switch (max) {
+            case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+            case g: h = (b - r) / d + 2; break;
+            case b: h = (r - g) / d + 4; break;
+          }
+          h /= 6;
+        }
+        
+        return `${Math.round(h * 360)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`;
+      }
+      return null;
+    };
+
     const styleId = 'material-you-styles';
-    let styleTag = document.getElementById(styleId);
+    let styleTag = document.getElementById(styleId) as HTMLStyleElement | null;
 
     if (theme === 'material' && resolvedTheme) {
       if (!styleTag) {
@@ -113,17 +130,12 @@ function AppearanceManager() {
         document.head.appendChild(styleTag);
       }
 
-      const computedStyle = getComputedStyle(document.documentElement);
-      let cssText = resolvedTheme === 'dark' ? '.dark {' : ':root {';
+      let cssText = resolvedTheme === 'dark' ? '.dark {\n' : ':root {\n';
       
-      for (const [key, value] of Object.entries(colorMap)) {
-        const systemColor = computedStyle.getPropertyValue(value).trim();
-        if (systemColor) {
-          const match = systemColor.match(/rgb\((\d+), (\d+), (\d+)\)/);
-          if (match) {
-            const hsl = rgbToHsl(parseInt(match[1]), parseInt(match[2]), parseInt(match[3]));
-            cssText += `${key}: ${hsl}; `;
-          }
+      for (const [appVar, sysVar] of Object.entries(colorMap)) {
+        const hslValue = getHslFromCssVar(sysVar);
+        if (hslValue) {
+          cssText += `  ${appVar}: ${hslValue};\n`;
         }
       }
       cssText += '}';
@@ -136,10 +148,12 @@ function AppearanceManager() {
     }
     
     return () => {
-        const styleTag = document.getElementById(styleId);
-        if (styleTag && theme !== 'material') {
-            styleTag.remove();
+      if (theme !== 'material') {
+        const styleTagToRemove = document.getElementById(styleId);
+        if (styleTagToRemove) {
+          styleTagToRemove.remove();
         }
+      }
     };
   }, [theme, resolvedTheme]);
 
