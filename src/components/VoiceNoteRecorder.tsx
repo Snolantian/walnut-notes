@@ -11,6 +11,8 @@ import { Input } from '@/components/ui/input';
 interface VoiceNoteRecorderProps {
   onClose: () => void;
   onSave: (noteData: Omit<Note, 'id' | 'date'>) => void;
+  layoutId?: string;
+  isCreating?: boolean;
 }
 
 type RecordingStatus = 'idle' | 'permission_denied' | 'recording' | 'stopped';
@@ -21,7 +23,7 @@ const recorderVariants = {
     exit: { opacity: 0, scale: 0.8, transition: { duration: 0.2 } },
 };
 
-const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
+const VoiceNoteRecorder = ({ onClose, onSave, layoutId, isCreating }: VoiceNoteRecorderProps) => {
   const { toast } = useToast();
   const [recordingStatus, setRecordingStatus] = useState<RecordingStatus>('idle');
   const [audioChunks, setAudioChunks] = useState<Blob[]>([]);
@@ -129,12 +131,15 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
     setTitle('');
   };
 
-  const animationProps = {
-    initial: { opacity: 0, scale: 0.3, y: '60%' },
-    animate: { opacity: 1, scale: 1, y: 0 },
-    exit: { opacity: 0, scale: 0.3, y: '60%', transition: { duration: 0.2, ease: 'easeOut' } },
-    transition: { type: 'spring', stiffness: 400, damping: 35 }
-  };
+  const animationProps = isCreating
+    ? {
+        layoutId: layoutId,
+        initial: { opacity: 0, scale: 0.3, y: '60%' },
+        animate: { opacity: 1, scale: 1, y: 0 },
+        exit: { opacity: 0, scale: 0.3, y: '60%', transition: { duration: 0.2, ease: 'easeOut' } },
+        transition: { type: 'spring', stiffness: 400, damping: 35 }
+      }
+    : {};
 
   return (
     <>
@@ -151,7 +156,7 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
       <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 pointer-events-none">
          <motion.div
             {...animationProps}
-            className="relative flex flex-col items-center justify-center pointer-events-auto overflow-hidden"
+            className="relative flex flex-col items-center justify-center pointer-events-auto"
         >
           <motion.div
             className="w-full h-full flex items-center justify-center"
@@ -167,7 +172,7 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
                         initial="initial"
                         animate="animate"
                         exit="exit"
-                        className="bg-card shadow-2xl flex flex-col items-center justify-center gap-4 origin-center w-64 h-64 rounded-full p-4 sm:w-72 sm:h-72"
+                        className="bg-card shadow-2xl flex flex-col items-center justify-center gap-4 origin-center w-64 h-64 rounded-full p-4 sm:w-72 sm:h-72 overflow-hidden"
                     >
                         {recordingStatus === 'recording' ? (
                             <div className="flex flex-col items-center gap-4 text-center">
@@ -204,7 +209,7 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
                         initial="initial"
                         animate="animate"
                         exit="exit"
-                        className="bg-card shadow-2xl flex flex-col items-center gap-4 origin-center w-[24rem] max-w-[90vw] p-6 rounded-lg"
+                        className="bg-card shadow-2xl flex flex-col items-center gap-4 origin-center w-[24rem] max-w-[90vw] p-6 rounded-lg overflow-hidden"
                     >
                         <h3 className="text-xl font-bold font-headline">Review Recording</h3>
                         <Input
