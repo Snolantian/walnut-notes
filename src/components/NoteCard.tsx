@@ -44,6 +44,17 @@ export default function NoteCard({ id, title, content, date, type, audioSrc, ima
       </AnimatePresence>
 
       <Card className="h-full transition-shadow duration-300 shadow-md hover:shadow-xl overflow-hidden group">
+        {type === 'photo' && imageSrc && (
+           <div className="relative aspect-[4/3] bg-muted">
+             <Image
+               src={imageSrc}
+               alt={title}
+               fill
+               className="object-contain transition-transform duration-300 group-hover:scale-105"
+               data-ai-hint="photo note"
+             />
+          </div>
+        )}
         <CardHeader>
           <CardTitle className="font-headline text-card-foreground">{title}</CardTitle>
           <CardDescription>{date}</CardDescription>
@@ -51,22 +62,9 @@ export default function NoteCard({ id, title, content, date, type, audioSrc, ima
         <CardContent>
           {type === 'voice' && audioSrc ? (
             <VoiceWaveform className="w-full h-16 text-primary/70" />
-          ) : type === 'photo' && imageSrc ? (
-             <motion.div 
-                layoutId={`note-image-${id}`}
-                className="relative aspect-[4/3] rounded-md bg-muted overflow-hidden"
-             >
-               <Image
-                 src={imageSrc}
-                 alt={title}
-                 fill
-                 className="object-contain transition-transform duration-300 group-hover:scale-105"
-                 data-ai-hint="photo note"
-               />
-            </motion.div>
-          ) : (
+          ) : type === 'text' ? (
             <p className="text-card-foreground/80 whitespace-pre-wrap line-clamp-6">{content}</p>
-          )}
+          ) : null}
         </CardContent>
       </Card>
     </article>
