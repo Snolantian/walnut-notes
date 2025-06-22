@@ -54,8 +54,16 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
-  // Effect 1: Manage the camera stream lifecycle based on imageSrc and facingMode
   useEffect(() => {
+    // If an image is already set (e.g., uploaded), we don't need the camera.
+    if (imageSrc) {
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
+      }
+      return;
+    }
+
     let isCancelled = false;
 
     const setupCamera = async () => {
@@ -63,48 +71,52 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
         setHasCameraPermission(false);
         return;
       }
-      
-      try {
-        if (!isCancelled) {
-            const devices = await navigator.mediaDevices.enumerateDevices();
-            const videoInputs = devices.filter(device => device.kind === 'videoinput');
-            setHasMultipleCameras(videoInputs.length > 1);
-        }
 
+      // Stop any existing stream before starting a new one
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((track) => track.stop());
+      }
+
+      try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode } });
         if (isCancelled) {
-          stream.getTracks().forEach(track => track.stop());
+          stream.getTracks().forEach((track) => track.stop());
           return;
         }
+        
+        if (!isCancelled) {
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          const videoInputs = devices.filter(device => device.kind === 'videoinput');
+          setHasMultipleCameras(videoInputs.length > 1);
+        }
+
         streamRef.current = stream;
         setHasCameraPermission(true);
+
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
       } catch (error) {
         console.error('Error accessing camera:', error);
         setHasCameraPermission(false);
+        toast({
+          variant: 'destructive',
+          title: 'Camera Access Denied',
+          description: 'Please enable camera permissions in your browser settings.',
+        });
       }
     };
 
-    if (!imageSrc) {
-        setHasCameraPermission(null);
-        setupCamera();
-    }
+    setupCamera();
 
     return () => {
       isCancelled = true;
       if (streamRef.current) {
-        streamRef.current.getTracks().forEach(track => track.stop());
+        streamRef.current.getTracks().forEach((track) => track.stop());
         streamRef.current = null;
       }
-    }
-  }, [imageSrc, facingMode]);
-
-  // Effect 2: Attach the stream to the video element when both are ready
-  useEffect(() => {
-    if (videoRef.current && streamRef.current && hasCameraPermission) {
-        videoRef.current.srcObject = streamRef.current;
-    }
-  }, [hasCameraPermission]);
-
+    };
+  }, [imageSrc, facingMode, toast]);
 
   const handleCapture = () => {
     if (videoRef.current && canvasRef.current && !isTakingPhoto) {
