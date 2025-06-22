@@ -36,14 +36,15 @@ const navContainerVariants = {
 
 export default function BottomNavBar() {
   const pathname = usePathname();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { 
     isNoteEditorOpen, 
     startCreatingNote,
     isCreatingNote,
     isCreatingVoiceNote,
     isCreatingPhotoNote,
-    newNoteId
+    newNoteId,
+    isCreateMenuOpen,
+    setIsCreateMenuOpen,
   } = useUI();
   const { triggerHaptic } = useHaptic();
   
@@ -60,16 +61,15 @@ export default function BottomNavBar() {
 
   const toggleMenu = () => {
     triggerHaptic(50);
-    setIsMenuOpen(!isMenuOpen);
+    setIsCreateMenuOpen(!isCreateMenuOpen);
   };
   
   useEffect(() => {
-    setIsMenuOpen(false);
-  }, [pathname]);
+    setIsCreateMenuOpen(false);
+  }, [pathname, setIsCreateMenuOpen]);
 
   const handleCreateClick = (id: 'text' | 'voice' | 'photo') => {
     startCreatingNote(id);
-    setIsMenuOpen(false);
   }
 
   const handleNavClick = (href: string) => {
@@ -81,7 +81,7 @@ export default function BottomNavBar() {
   return (
     <TooltipProvider delayDuration={200}>
       <AnimatePresence>
-        {isMenuOpen && (
+        {isCreateMenuOpen && (
           <motion.div
             aria-hidden="true"
             initial={{ opacity: 0 }}
@@ -89,7 +89,7 @@ export default function BottomNavBar() {
             exit={{ opacity: 0, backdropFilter: 'blur(0px)' }}
             transition={{ duration: 0.3, ease: 'easeInOut' }}
             className="fixed inset-0 z-40 bg-background/30"
-            onClick={() => setIsMenuOpen(false)}
+            onClick={() => setIsCreateMenuOpen(false)}
           />
         )}
       </AnimatePresence>
@@ -107,7 +107,7 @@ export default function BottomNavBar() {
                 <div key={item.label} className="flex items-center justify-center">
                   <div className="relative flex items-center justify-center -top-6">
                     <AnimatePresence>
-                      {isMenuOpen && creationMenuItems.map((menuItem, index) => {
+                      {isCreateMenuOpen && creationMenuItems.map((menuItem, index) => {
                         let isCreatingThisItem = false;
                         if (menuItem.id === 'text') isCreatingThisItem = isCreatingNote;
                         if (menuItem.id === 'voice') isCreatingThisItem = isCreatingVoiceNote;
@@ -158,10 +158,10 @@ export default function BottomNavBar() {
                     
                     <motion.button
                       onClick={toggleMenu}
-                      aria-label={isMenuOpen ? "Close menu" : "Create new note"}
-                      aria-expanded={isMenuOpen}
+                      aria-label={isCreateMenuOpen ? "Close menu" : "Create new note"}
+                      aria-expanded={isCreateMenuOpen}
                       className="relative z-10 flex items-center justify-center w-16 h-16 rounded-full bg-primary text-primary-foreground shadow-lg hover:scale-110 active:scale-95"
-                      animate={{ scale: isMenuOpen ? 1.05 : 1, rotate: isMenuOpen ? 225 : 0 }}
+                      animate={{ scale: isCreateMenuOpen ? 1.05 : 1, rotate: isCreateMenuOpen ? 225 : 0 }}
                       transition={{ type: 'spring', stiffness: 300, damping: 20 }}
                     >
                       <Plus className="w-8 h-8" />
