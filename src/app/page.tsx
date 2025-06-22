@@ -58,7 +58,7 @@ export default function Home() {
     if (highlightedId) {
       const timer = setTimeout(() => {
         setHighlightedId(null);
-      }, 1200); // Glow animation is 1s, so this gives it time to finish.
+      }, 1200);
       return () => clearTimeout(timer);
     }
   }, [highlightedId]);
@@ -99,42 +99,34 @@ export default function Home() {
 
   const handlePointerDown = (noteId: number) => {
     pressTimer.current = setTimeout(() => {
-      if (isNoteEditorOpen || selectedId) return;
-      if (typeof window !== 'undefined' && navigator.vibrate) {
-        navigator.vibrate(50);
-      }
       setDeletingId(noteId);
-      setHighlightedId(null);
-      setSelectedId(null);
     }, 500);
   };
 
   const handlePointerUp = () => {
     clearTimeout(pressTimer.current);
   };
-
+  
   const handleCardClick = (noteId: number) => {
-    if (deletingId) {
-      if (deletingId !== noteId) {
+    // If we're in delete mode, tapping the card being deleted will cancel the mode.
+    if (deletingId && deletingId === noteId) {
         setDeletingId(null);
-      }
-      return;
+        return;
     }
+    // If we're in delete mode and tap another card, also cancel.
+    if (deletingId && deletingId !== noteId) {
+        setDeletingId(null);
+        return;
+    }
+
+    // If not in delete mode, open the editor.
     setSelectedId(noteId);
   };
 
   const handleDelete = (noteId: number) => {
-    if (typeof window !== 'undefined' && navigator.vibrate) {
-      navigator.vibrate(100);
-    }
     deleteNote(noteId);
     setDeletingId(null);
   };
-  
-  const cancelDeleteMode = () => {
-    setDeletingId(null);
-  }
-
 
   const temporaryNewNote: Note | null = isCreatingNote
     ? {
@@ -153,52 +145,30 @@ export default function Home() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <AnimatePresence>
-        {deletingId !== null && (
-          <motion.div
-            className="fixed inset-0 bg-background/30 z-10"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={cancelDeleteMode}
-            aria-hidden="true"
-          />
-        )}
-      </AnimatePresence>
-
-      <h1 className="mb-8 text-4xl font-bold text-primary font-headline">Pinned Notes</h1>
       <motion.div
         animate={{ filter: isNoteEditorOpen ? 'blur(10px)' : 'blur(0px)' }}
         transition={{ type: 'spring', stiffness: 500, damping: 40, mass: 1 }}
       >
+        <h1 className="mb-8 text-4xl font-bold text-primary font-headline">Pinned Notes</h1>
         <motion.div
           className="gap-4 space-y-4 sm:columns-2 lg:columns-3"
           variants={containerVariants}
           initial="hidden"
           animate="visible"
-          layout
         >
           <AnimatePresence>
             {notes.map((note) => (
               <motion.div
                 key={note.id}
                 layout
-                transition={{ type: "spring", stiffness: 400, damping: 30, mass: 0.8 }}
+                variants={itemVariants}
+                exit="exit"
                 onPointerDown={() => handlePointerDown(note.id)}
                 onPointerUp={handlePointerUp}
                 onPointerLeave={handlePointerUp}
                 onClick={() => handleCardClick(note.id)}
-                className="break-inside-avoid cursor-pointer relative"
+                className="break-inside-avoid cursor-pointer"
                 aria-label={`View note: ${note.title}`}
-                variants={itemVariants}
-                exit="exit"
-                animate={{
-                  scale: deletingId === note.id ? 1.05 : 1,
-                  zIndex: deletingId === note.id ? 30 : 20,
-                  transition: { type: 'spring', stiffness: 300, damping: 20 }
-                }}
-                whileHover={!deletingId ? { y: -4, transition: { type: 'spring', stiffness: 400, damping: 25 } } : {}}
-                whileTap={!deletingId ? { scale: 0.97, transition: { type: 'spring', stiffness: 400, damping: 25 } } : { scale: 1.05 }}
               >
                 <NoteCard
                   {...note}

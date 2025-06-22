@@ -17,9 +17,8 @@ export default function NoteCard({ title, content, date, type, audioSrc, imageSr
   return (
     <article 
       className={cn(
-        "w-full h-full group relative",
+        "w-full h-full relative",
         isHighlighted && "animate-glow rounded-lg",
-        isDeleting && "shadow-2xl",
         className
       )}
       {...props}
@@ -32,11 +31,11 @@ export default function NoteCard({ title, content, date, type, audioSrc, imageSr
               onDeleteClick?.();
             }}
             className="absolute -top-3 -right-3 z-10 w-8 h-8 bg-destructive rounded-full flex items-center justify-center text-destructive-foreground shadow-lg"
-            initial={{ opacity: 0, scale: 0 }}
-            animate={{ opacity: 1, scale: 1, transition: { type: 'spring', stiffness: 500, damping: 20 } }}
-            exit={{ opacity: 0, scale: 0, transition: { duration: 0.2 } }}
-            whileHover={{ scale: 1.15 }}
-            whileTap={{ scale: 0.95 }}
+            initial={{ opacity: 0, scale: 0.5 }}
+            animate={{ opacity: 1, scale: 1, transition: { type: 'spring', stiffness: 400, damping: 20 } }}
+            exit={{ opacity: 0, scale: 0.5, transition: { duration: 0.2 } }}
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
             aria-label="Delete note"
           >
             <X size={20} />
@@ -44,7 +43,7 @@ export default function NoteCard({ title, content, date, type, audioSrc, imageSr
         )}
       </AnimatePresence>
 
-      <Card className="h-full transition-shadow duration-300 shadow-md hover:shadow-xl overflow-hidden">
+      <Card className="h-full transition-shadow duration-300 shadow-md hover:shadow-xl overflow-hidden group">
         <CardHeader>
           <CardTitle className="font-headline text-card-foreground">{title}</CardTitle>
           <CardDescription>{date}</CardDescription>
