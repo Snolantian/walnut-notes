@@ -11,16 +11,16 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import type { Note } from '@/context/NoteContext';
 
-interface PhotoNoteCreatorProps {
-  onClose: () => void;
-  onSave: (noteData: Omit<Note, 'id' | 'date'>) => void;
-}
+const IrisShutter = ({ onAnimationComplete }: { onAnimationComplete: () => void }) => (
+    <motion.div
+        className="absolute inset-0 z-20 bg-black"
+        initial={{ clipPath: 'circle(150% at 50% 50%)' }}
+        animate={{ clipPath: ['circle(150% at 50% 50%)', 'circle(0% at 50% 50%)', 'circle(150% at 50% 50%)'] }}
+        transition={{ duration: 0.6, times: [0, 0.5, 1], ease: 'circOut' }}
+        onAnimationComplete={onAnimationComplete}
+    />
+);
 
-const shutterVariants = {
-  initial: { scaleY: 0 },
-  animate: { scaleY: 1, transition: { duration: 0.2, ease: 'circOut' } },
-  exit: { scaleY: 0, transition: { duration: 0.3, ease: 'circIn', delay: 0.1 } },
-}
 
 export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorProps) {
   const { toast } = useToast();
@@ -28,7 +28,7 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
   const [content, setContent] = useState('');
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
-  const [isCapturing, setIsCapturing] = useState(false);
+  const [isTakingPhoto, setIsTakingPhoto] = useState(false);
   
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -67,20 +67,22 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
   }, [imageSrc]);
 
   const handleCapture = () => {
-    if (videoRef.current && canvasRef.current && !isCapturing) {
-      setIsCapturing(true);
-      setTimeout(() => {
-          const video = videoRef.current;
-          const canvas = canvasRef.current;
-          canvas.width = video.videoWidth;
-          canvas.height = video.videoHeight;
-          const context = canvas.getContext('2d');
-          if (context) {
-            context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
-            const dataUrl = canvas.toDataURL('image/jpeg');
+    if (videoRef.current && canvasRef.current && !isTakingPhoto) {
+      const video = videoRef.current;
+      const canvas = canvasRef.current;
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const context = canvas.getContext('2d');
+      if (context) {
+        context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
+        const dataUrl = canvas.toDataURL('image/jpeg');
+        
+        setIsTakingPhoto(true);
+
+        setTimeout(() => {
             setImageSrc(dataUrl);
-          }
-      }, 400); // Wait for shutter animation
+        }, 300);
+      }
     }
   };
   
@@ -110,7 +112,6 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
 
   const handleDiscardImage = () => {
     setImageSrc(null);
-    setIsCapturing(false);
     setTitle('');
     setContent('');
     if (fileInputRef.current) {
@@ -172,7 +173,7 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
                       key="form"
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
+                      exit={{ opacity: 0, transition: { duration: 0.2 } }}
                       className="p-6 space-y-4"
                     >
                       <motion.div 
@@ -180,11 +181,20 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
                         transition={{ type: 'spring', stiffness: 400, damping: 35 }}
                         className="relative w-full overflow-hidden rounded-md aspect-video shadow-md"
                       >
-                        <img src={imageSrc} alt="Note preview" className="object-cover w-full h-full" />
+                        <motion.img 
+                            src={imageSrc} 
+                            alt="Note preview" 
+                            className="object-cover w-full h-full"
+                            initial={{ opacity: 0, scale: 1.1 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.3 }}
+                         />
                       </motion.div>
                       <motion.div
                         initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0, transition: { delay: 0.2, duration: 0.3 } }}
+                        animate={{ opacity: 1, y: 0, transition: { delay: 0.1 } }}
+                        exit={{ opacity: 0, y: 10, transition: { duration: 0.2 } }}
                         className="space-y-4"
                       >
                           <Input
@@ -208,7 +218,7 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
                       key="capture"
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
+                      exit={{ opacity: 0, transition: { duration: 0.2 } }}
                       className="flex flex-col items-center justify-center h-full p-6 space-y-4"
                     >
                       <motion.div 
@@ -217,17 +227,20 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
                         className="relative flex items-center justify-center w-full overflow-hidden rounded-md aspect-video bg-muted shadow-inner"
                       >
                         {hasCameraPermission === false && <p className="p-4 text-center text-muted-foreground">Camera access is disabled. Please enable it or upload an image.</p>}
-                        <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
+                        <motion.video 
+                            ref={videoRef} 
+                            className="w-full h-full object-cover" 
+                            autoPlay 
+                            muted 
+                            playsInline 
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1, transition: { delay: 0.2 } }}
+                        />
                         <canvas ref={canvasRef} className="hidden" />
 
                         <AnimatePresence>
-                        {isCapturing && (
-                          <motion.div className="absolute inset-0 z-10 pointer-events-none">
-                              <motion.div className="absolute top-0 left-0 w-full h-1/2 bg-black origin-bottom" variants={shutterVariants} initial="initial" animate="animate" exit="exit" />
-                              <motion.div className="absolute bottom-0 left-0 w-full h-1/2 bg-black origin-top" variants={shutterVariants} initial="initial" animate="animate" exit="exit" />
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
+                            {isTakingPhoto && <IrisShutter onAnimationComplete={() => setIsTakingPhoto(false)} />}
+                        </AnimatePresence>
                       </motion.div>
                       {hasCameraPermission === null && (
                         <Alert>
@@ -248,11 +261,11 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
                     </Button>
                 ) : (
                     <>
-                        <Button size="lg" className="flex-1" onClick={handleCapture} disabled={!hasCameraPermission || isCapturing}>
+                        <Button size="lg" className="flex-1" onClick={handleCapture} disabled={!hasCameraPermission || isTakingPhoto}>
                             <Camera className="mr-2" />
-                            {isCapturing ? '...' : 'Take Photo'}
+                            {isTakingPhoto ? '...' : 'Take Photo'}
                         </Button>
-                        <Button size="lg" variant="secondary" className="flex-1" onClick={() => fileInputRef.current?.click()} disabled={isCapturing}>
+                        <Button size="lg" variant="secondary" className="flex-1" onClick={() => fileInputRef.current?.click()} disabled={isTakingPhoto}>
                             <Upload className="mr-2" />
                             Upload
                         </Button>
