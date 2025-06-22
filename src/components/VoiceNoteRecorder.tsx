@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 interface VoiceNoteRecorderProps {
   onClose: () => void;
   onSave: (noteData: Omit<Note, 'id' | 'date'>) => void;
+  layoutId?: string;
 }
 
 type RecordingStatus = 'idle' | 'permission_denied' | 'recording' | 'stopped';
@@ -21,7 +22,7 @@ const recorderVariants = {
     exit: { opacity: 0, scale: 0.8, transition: { duration: 0.2 } },
 };
 
-const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
+const VoiceNoteRecorder = ({ onClose, onSave, layoutId }: VoiceNoteRecorderProps) => {
   const { toast } = useToast();
   const [recordingStatus, setRecordingStatus] = useState<RecordingStatus>('idle');
   const [audioChunks, setAudioChunks] = useState<Blob[]>([]);
@@ -132,6 +133,18 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
     setTitle('');
   };
 
+  const animationProps = layoutId
+    ? {
+        layoutId: layoutId,
+        transition: { type: 'spring', stiffness: 500, damping: 40, mass: 1 }
+      }
+    : {
+        initial: { opacity: 0, scale: 0.9 },
+        animate: { opacity: 1, scale: 1 },
+        exit: { opacity: 0, scale: 0.95, transition: { duration: 0.2, ease: 'easeOut' } },
+        transition: { type: 'spring', stiffness: 400, damping: 35 }
+      };
+
   return (
     <>
       <motion.div
@@ -146,11 +159,8 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
       
       <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 pointer-events-none">
          <motion.div
+            {...animationProps}
             className="relative flex flex-col items-center justify-center pointer-events-auto"
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.2, ease: 'easeOut' } }}
-            transition={{ type: 'spring', stiffness: 400, damping: 35 }}
         >
             <AnimatePresence mode="wait">
                 {!audioUrl ? (

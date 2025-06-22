@@ -16,7 +16,7 @@ export interface Note {
 type NoteContextType = {
   notes: Note[];
   isLoaded: boolean;
-  addNote: (note: Omit<Note, 'id' | 'date'>) => number;
+  addNote: (note: Omit<Note, 'id' | 'date'>, id: number) => number;
   updateNote: (id: number, updatedNote: Partial<Omit<Note, 'id' | 'date'>>) => void;
   getNoteById: (id: number) => Note | undefined;
   deleteNote: (id: number) => void;
@@ -80,10 +80,10 @@ export const NoteProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const addNote = (noteData: Omit<Note, 'id' | 'date'>): number => {
+  const addNote = (noteData: Omit<Note, 'id' | 'date'>, id: number): number => {
     const newNote: Note = {
       ...noteData,
-      id: Date.now(),
+      id: id,
       date: new Date().toLocaleDateString('en-US', {
         year: 'numeric',
         month: 'long',

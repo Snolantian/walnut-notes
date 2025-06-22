@@ -53,6 +53,7 @@ export default function Home() {
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [isReady, setIsReady] = useState(false);
+  const [newNoteId, setNewNoteId] = useState<number | null>(null);
   const pressTimer = useRef<NodeJS.Timeout>();
   const isLongPress = useRef(false);
 
@@ -71,6 +72,15 @@ export default function Home() {
   useEffect(() => {
     setIsNoteEditorOpen(selectedId !== null || selectedVoiceNoteId !== null || isCreatingNote || isCreatingVoiceNote || isCreatingPhotoNote);
   }, [selectedId, selectedVoiceNoteId, isCreatingNote, isCreatingVoiceNote, isCreatingPhotoNote, setIsNoteEditorOpen]);
+
+  useEffect(() => {
+    const isCreating = isCreatingNote || isCreatingVoiceNote || isCreatingPhotoNote;
+    if (isCreating && newNoteId === null) {
+      setNewNoteId(Date.now());
+    } else if (!isCreating && newNoteId !== null) {
+      setNewNoteId(null);
+    }
+  }, [isCreatingNote, isCreatingVoiceNote, isCreatingPhotoNote, newNoteId]);
 
   useEffect(() => {
     if (highlightedId) {
@@ -96,10 +106,12 @@ export default function Home() {
   };
 
   const handleSaveNewNote = (noteData: { title: string; content: string }) => {
-    const newId = addNote({ ...noteData, type: 'text' });
-    if (newId !== -1) {
-      setLastVisitedNoteId(newId);
-      handleCloseAndHighlight(newId);
+    if (newNoteId) {
+      const resultId = addNote({ ...noteData, type: 'text' }, newNoteId);
+      if (resultId !== -1) {
+        setLastVisitedNoteId(resultId);
+        handleCloseAndHighlight(resultId);
+      }
     }
   };
   
@@ -120,18 +132,22 @@ export default function Home() {
   };
 
   const handleSaveNewVoiceNote = (noteData: Omit<Note, 'id' | 'date'>) => {
-    const newId = addNote(noteData);
-    if (newId !== -1) {
-      setLastVisitedNoteId(newId);
-      handleCloseAndHighlight(newId);
+    if (newNoteId) {
+      const resultId = addNote(noteData, newNoteId);
+      if (resultId !== -1) {
+        setLastVisitedNoteId(resultId);
+        handleCloseAndHighlight(resultId);
+      }
     }
   }
 
   const handleSaveNewPhotoNote = (noteData: Omit<Note, 'id' | 'date'>) => {
-    const newId = addNote(noteData);
-    if (newId !== -1) {
-      setLastVisitedNoteId(newId);
-      handleCloseAndHighlight(newId);
+    if (newNoteId) {
+      const resultId = addNote(noteData, newNoteId);
+      if (resultId !== -1) {
+        setLastVisitedNoteId(resultId);
+        handleCloseAndHighlight(resultId);
+      }
     }
   }
 
@@ -178,9 +194,9 @@ export default function Home() {
     setDeletingId(null);
   };
 
-  const temporaryNewNote: Note | null = isCreatingNote
+  const temporaryNewNote: Note | null = isCreatingNote && newNoteId
     ? {
-        id: -1, // Temporary ID for new notes
+        id: newNoteId,
         title: '',
         content: '',
         date: new Date().toLocaleDateString('en-US', {
@@ -284,18 +300,21 @@ export default function Home() {
            <NoteEditor
             key={temporaryNewNote.id}
             note={temporaryNewNote}
+            layoutId={`note-card-${temporaryNewNote.id}`}
             onClose={() => handleCloseAndHighlight(null)}
             onSave={handleSaveNewNote}
           />
         )}
-        {isCreatingVoiceNote && (
+        {isCreatingVoiceNote && newNoteId && (
           <VoiceNoteRecorder
+            layoutId={`note-card-${newNoteId}`}
             onClose={() => handleCloseAndHighlight(null)}
             onSave={handleSaveNewVoiceNote}
           />
         )}
-        {isCreatingPhotoNote && (
+        {isCreatingPhotoNote && newNoteId && (
           <PhotoNoteCreator
+            layoutId={`note-card-${newNoteId}`}
             onClose={() => handleCloseAndHighlight(null)}
             onSave={handleSaveNewPhotoNote}
           />

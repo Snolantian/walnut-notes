@@ -14,9 +14,10 @@ import type { Note } from '@/context/NoteContext';
 interface PhotoNoteCreatorProps {
   onClose: () => void;
   onSave: (noteData: Omit<Note, 'id' | 'date'>) => void;
+  layoutId?: string;
 }
 
-export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorProps) {
+export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNoteCreatorProps) {
   const { toast } = useToast();
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
@@ -108,12 +109,17 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
     }
   }
 
-  const editorAnimationProps = {
-    initial: { opacity: 0, scale: 0.9, y: 0 },
-    animate: { opacity: 1, scale: 1, y: 0 },
-    exit: { opacity: 0, scale: 0.95, transition: { duration: 0.2, ease: 'easeOut' } },
-    transition: { type: 'spring', stiffness: 400, damping: 35 }
-  };
+  const animationProps = layoutId
+    ? { 
+        layoutId: layoutId,
+        transition: { type: 'spring', stiffness: 500, damping: 40, mass: 1 } 
+      }
+    : {
+        initial: { opacity: 0, scale: 0.9, y: 0 },
+        animate: { opacity: 1, scale: 1, y: 0 },
+        exit: { opacity: 0, scale: 0.95, transition: { duration: 0.2, ease: 'easeOut' } },
+        transition: { type: 'spring', stiffness: 400, damping: 35 }
+      };
 
   return (
     <>
@@ -129,7 +135,7 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
 
       <div className="fixed inset-0 flex items-center justify-center p-4 z-[60] pointer-events-none">
         <motion.div
-          {...editorAnimationProps}
+          {...animationProps}
           className="relative flex flex-col h-full max-h-[95vh] w-full max-w-sm sm:max-w-md bg-card rounded-lg shadow-2xl pointer-events-auto overflow-hidden"
         >
           <header className="flex items-center justify-between p-4 border-b shrink-0">
