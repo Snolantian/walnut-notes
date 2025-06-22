@@ -13,7 +13,7 @@ type NoteCardProps = Note & HTMLAttributes<HTMLElement> & {
   onDeleteClick?: () => void;
 };
 
-export default function NoteCard({ title, content, date, type, audioSrc, imageSrc, className, isHighlighted, isDeleting, onDeleteClick, ...props }: NoteCardProps) {
+export default function NoteCard({ id, title, content, date, type, audioSrc, imageSrc, className, isHighlighted, isDeleting, onDeleteClick, ...props }: NoteCardProps) {
   return (
     <article 
       className={cn(
@@ -52,7 +52,7 @@ export default function NoteCard({ title, content, date, type, audioSrc, imageSr
           {type === 'voice' && audioSrc ? (
             <VoiceWaveform className="w-full h-16 text-primary/70" />
           ) : type === 'photo' && imageSrc ? (
-             <div className="relative aspect-[4/3] w-full -mx-6 mb-[-24px] mt-[-10px] ">
+             <motion.div layoutId={`photo-container-${id}`} className="relative aspect-[4/3] w-full -mx-6 mb-[-24px] mt-[-10px] ">
                <Image
                  src={imageSrc}
                  alt={title}
@@ -60,7 +60,7 @@ export default function NoteCard({ title, content, date, type, audioSrc, imageSr
                  className="object-cover transition-transform duration-300 group-hover:scale-105"
                  data-ai-hint="photo note"
                />
-            </div>
+            </motion.div>
           ) : (
             <p className="text-card-foreground/80 whitespace-pre-wrap line-clamp-6">{content}</p>
           )}

@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
+import Image from 'next/image';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -33,23 +34,25 @@ export default function NoteEditor({ note, layoutId, onClose, onSave, isCreating
 
   useEffect(() => {
     const focusTimer = setTimeout(() => {
-      if (textareaRef.current) {
-        textareaRef.current.focus();
-        const textLength = textareaRef.current.value.length;
-        textareaRef.current.setSelectionRange(textLength, textLength);
-        setShowCaret(true);
+      if (isCreating || note.type === 'text') {
+        if (textareaRef.current) {
+            textareaRef.current.focus();
+            const textLength = textareaRef.current.value.length;
+            textareaRef.current.setSelectionRange(textLength, textLength);
+            setShowCaret(true);
+        }
       }
     }, 300);
 
     return () => {
       clearTimeout(focusTimer);
     };
-  }, []);
+  }, [isCreating, note.type]);
 
 
   const handleBack = () => {
     const hasChanges = title !== note.title || content !== note.content;
-    const isNewNoteWithContent = isCreating && (title.trim() || content.trim());
+    const isNewNoteWithContent = isCreating && (title.trim() || (content && content.trim()));
 
     if (onSave && (isNewNoteWithContent || (!isCreating && hasChanges))) {
       onSave({ title, content });
@@ -96,15 +99,15 @@ export default function NoteEditor({ note, layoutId, onClose, onSave, isCreating
       <div className="fixed inset-0 flex items-center justify-center p-4 z-[60] pointer-events-none">
         <motion.div
           {...editorAnimationProps}
-          className="relative flex flex-col h-full max-h-[95vh] w-full max-w-2xl bg-card rounded-lg shadow-2xl pointer-events-auto overflow-hidden"
+          className="relative flex flex-col h-full max-h-[95vh] w-full max-w-2xl bg-card rounded-lg shadow-2xl pointer-events-auto"
         >
           <motion.div 
-            className="flex flex-col h-full w-full"
+            className="flex flex-col h-full w-full overflow-hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1, transition: { delay: 0.1, duration: 0.2 } }}
             exit={{ opacity: 0, transition: { duration: 0.1 } }}
           >
-            <div className="flex items-center p-4 border-b">
+            <div className="flex items-center p-4 border-b flex-shrink-0">
               <Button variant="ghost" size="icon" onClick={handleBack} aria-label="Go back">
                 <ArrowLeft />
               </Button>
@@ -117,14 +120,19 @@ export default function NoteEditor({ note, layoutId, onClose, onSave, isCreating
               />
             </div>
 
-            <main className="flex-grow px-6 py-4 overflow-y-auto">
-              <div className="h-full">
+            <main className="flex-grow flex flex-col p-6 overflow-y-auto">
+              {note.type === 'photo' && note.imageSrc && (
+                  <motion.div layoutId={`photo-container-${note.id}`} className="relative w-full aspect-video mb-4 rounded-md overflow-hidden shadow-md flex-shrink-0">
+                      <Image src={note.imageSrc} alt={note.title} fill className="object-cover" data-ai-hint="photo note" />
+                  </motion.div>
+              )}
+              <div className="relative flex-grow">
                 <Textarea
                   ref={textareaRef}
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
-                  placeholder="Start writing..."
-                  className="w-full h-full text-base sm:text-lg border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 resize-none p-0 leading-relaxed bg-transparent"
+                  placeholder={note.type === 'photo' ? "Add a description..." : "Start writing..."}
+                  className="absolute inset-0 w-full h-full text-base sm:text-lg border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 resize-none p-0 leading-relaxed bg-transparent"
                   aria-label="Note content"
                   style={{ caretColor: showCaret ? 'auto' : 'transparent' }}
                 />
