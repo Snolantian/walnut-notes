@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, type ChangeEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Camera, Upload, Save, X, RefreshCw } from 'lucide-react';
+import { Camera, Upload, Save, X, RefreshCw, CameraReverse } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,6 +35,8 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [isTakingPhoto, setIsTakingPhoto] = useState(false);
+  const [facingMode, setFacingMode] = useState<'user' | 'environment'>('environment');
+  const [hasMultipleCameras, setHasMultipleCameras] = useState(false);
   
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -42,23 +44,30 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
   const streamRef = useRef<MediaStream | null>(null);
   const imageDataUrl = useRef<string | null>(null);
 
-  // Effect 1: Manage the camera stream lifecycle based on imageSrc
+  // Effect 1: Manage the camera stream lifecycle based on imageSrc and facingMode
   useEffect(() => {
     let isCancelled = false;
 
-    const getCameraPermission = async () => {
+    const setupCamera = async () => {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         setHasCameraPermission(false);
         return;
       }
+      
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        if (!isCancelled) {
+            const devices = await navigator.mediaDevices.enumerateDevices();
+            const videoInputs = devices.filter(device => device.kind === 'videoinput');
+            setHasMultipleCameras(videoInputs.length > 1);
+        }
+
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode } });
         if (isCancelled) {
           stream.getTracks().forEach(track => track.stop());
           return;
         }
         streamRef.current = stream;
-        setHasCameraPermission(true); // This triggers the second effect
+        setHasCameraPermission(true);
       } catch (error) {
         console.error('Error accessing camera:', error);
         setHasCameraPermission(false);
@@ -66,8 +75,8 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
     };
 
     if (!imageSrc) {
-        setHasCameraPermission(null); // Show "requesting" state
-        getCameraPermission();
+        setHasCameraPermission(null);
+        setupCamera();
     }
 
     return () => {
@@ -77,14 +86,14 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
         streamRef.current = null;
       }
     }
-  }, [imageSrc]);
+  }, [imageSrc, facingMode]);
 
   // Effect 2: Attach the stream to the video element when both are ready
   useEffect(() => {
     if (videoRef.current && streamRef.current && hasCameraPermission) {
         videoRef.current.srcObject = streamRef.current;
     }
-  }, [hasCameraPermission, videoRef.current]); // Re-run when permission is granted/videoRef is available
+  }, [hasCameraPermission]);
 
 
   const handleCapture = () => {
@@ -95,6 +104,10 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
       canvas.height = video.videoHeight;
       const context = canvas.getContext('2d');
       if (context) {
+        if (facingMode === 'user') {
+          context.translate(video.videoWidth, 0);
+          context.scale(-1, 1);
+        }
         context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
         imageDataUrl.current = canvas.toDataURL('image/jpeg');
         setIsTakingPhoto(true);
@@ -108,6 +121,11 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
     }
     setIsTakingPhoto(false);
   }
+
+  const handleSwitchCamera = () => {
+    if (isTakingPhoto) return;
+    setFacingMode(prev => (prev === 'user' ? 'environment' : 'user'));
+  };
   
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -199,7 +217,7 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
               </header>
 
               <main className="flex-grow overflow-y-auto">
-                <AnimatePresence mode="wait">
+                <AnimatePresence mode="wait" onExitComplete={() => setIsTakingPhoto(false)}>
                   {imageSrc ? (
                     <motion.div
                       key="form"
@@ -258,9 +276,23 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
                             autoPlay 
                             muted 
                             playsInline
+                            style={{ transform: facingMode === 'user' ? 'scaleX(-1)' : 'scaleX(1)' }}
                         />
                         <canvas ref={canvasRef} className="hidden" />
                         {isTakingPhoto && <IrisShutter onAnimationComplete={handleShutterComplete} />}
+                        
+                        {hasMultipleCameras && hasCameraPermission && (
+                            <motion.div
+                                className="absolute bottom-4 right-4 z-10"
+                                initial={{ opacity: 0, scale: 0.5 }}
+                                animate={{ opacity: 1, scale: 1, transition: { delay: 0.3 } }}
+                                exit={{ opacity: 0, scale: 0.5 }}
+                            >
+                                <Button variant="secondary" size="icon" onClick={handleSwitchCamera} className="rounded-full shadow-lg" aria-label="Switch camera" disabled={isTakingPhoto}>
+                                    <CameraReverse className="w-5 h-5" />
+                                </Button>
+                            </motion.div>
+                        )}
                       </motion.div>
                       {hasCameraPermission === null && (
                         <Alert>
@@ -283,7 +315,7 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
                     <>
                         <Button size="lg" className="flex-1" onClick={handleCapture} disabled={!hasCameraPermission || isTakingPhoto}>
                             <Camera className="mr-2" />
-                            {isTakingPhoto ? '...' : 'Taking...'}
+                            {isTakingPhoto ? '...' : 'Take Photo'}
                         </Button>
                         <Button size="lg" variant="secondary" className="flex-1" onClick={() => fileInputRef.current?.click()} disabled={isTakingPhoto}>
                             <Upload className="mr-2" />
