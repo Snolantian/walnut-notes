@@ -4,6 +4,7 @@ import { Toaster } from '@/components/ui/toaster';
 import BottomNavBar from '@/components/BottomNavBar';
 import { UIProvider } from '@/context/UIContext';
 import { NoteProvider } from '@/context/NoteContext';
+import AnimatePages from '@/components/AnimatePages';
 
 export const metadata: Metadata = {
   title: 'Walnut Notes',
@@ -26,7 +27,9 @@ export default function RootLayout({
         <UIProvider>
           <NoteProvider>
             <div className="relative flex min-h-screen flex-col">
-              <main className="flex-grow pb-24">{children}</main>
+              <main className="flex-grow pb-24">
+                <AnimatePages>{children}</AnimatePages>
+              </main>
               <BottomNavBar />
             </div>
             <Toaster />

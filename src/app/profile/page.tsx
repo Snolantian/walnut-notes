@@ -21,7 +21,14 @@ const containerVariants = {
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.08, // Stagger animation for each section
+      staggerChildren: 0.08,
+    },
+  },
+  exit: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.05,
+      staggerDirection: -1,
     },
   },
 };
@@ -35,6 +42,14 @@ const sectionVariants = {
       type: 'spring',
       damping: 20,
       stiffness: 200,
+    },
+  },
+  exit: {
+    opacity: 0,
+    y: 20,
+    transition: {
+      ease: 'easeInOut',
+      duration: 0.25,
     },
   },
 };
@@ -97,6 +112,7 @@ export default function SettingsPage() {
       <motion.header
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -20, transition: { ease: 'easeInOut' } }}
         transition={{ type: 'spring', stiffness: 300, damping: 30 }}
         className="sticky top-0 z-10 flex items-center p-4 border-b bg-background/80 backdrop-blur-sm"
       >
@@ -115,6 +131,7 @@ export default function SettingsPage() {
         variants={containerVariants}
         initial="hidden"
         animate="visible"
+        exit="exit"
       >
         {settingsSections.map((section) => (
           <motion.section key={section.title} variants={sectionVariants} className="space-y-3">
