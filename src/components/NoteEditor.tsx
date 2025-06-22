@@ -122,9 +122,9 @@ export default function NoteEditor({ note, layoutId, onClose, onSave, isCreating
 
             <main className="flex-grow flex flex-col p-6 overflow-y-auto">
               {note.type === 'photo' && note.imageSrc && (
-                  <motion.div layoutId={`photo-container-${note.id}`} className="relative w-full aspect-video mb-4 rounded-md overflow-hidden shadow-md flex-shrink-0">
-                      <Image src={note.imageSrc} alt={note.title} fill className="object-cover" data-ai-hint="photo note" />
-                  </motion.div>
+                  <div className="relative w-full aspect-video mb-4 rounded-md overflow-hidden shadow-md flex-shrink-0 bg-muted">
+                      <Image src={note.imageSrc} alt={note.title} fill className="object-contain" data-ai-hint="photo note" />
+                  </div>
               )}
               <div className="relative flex-grow">
                 <Textarea
