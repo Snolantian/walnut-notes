@@ -61,7 +61,9 @@ export default function NoteCard({ id, title, content, date, type, audioSrc, ima
         </CardHeader>
         <CardContent>
           {type === 'voice' && audioSrc ? (
-            <VoiceWaveform className="w-full h-16 text-primary/70" />
+            <div className="w-full h-16">
+              <VoiceWaveform />
+            </div>
           ) : type === 'text' || type === 'photo' ? (
             <p className="text-card-foreground/80 whitespace-pre-wrap line-clamp-6">{content}</p>
           ) : null}
