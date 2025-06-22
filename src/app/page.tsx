@@ -6,6 +6,7 @@ import NoteCard from '@/components/NoteCard';
 import NoteEditor from '@/components/NoteEditor';
 import VoiceNoteRecorder from '@/components/VoiceNoteRecorder';
 import PhotoNoteCreator from '@/components/PhotoNoteCreator';
+import VoiceNotePlayer from '@/components/VoiceNotePlayer';
 import { useUI } from '@/context/UIContext';
 import { NoteContext, type Note } from '@/context/NoteContext';
 import { useHaptic } from '@/context/HapticContext';
@@ -46,6 +47,7 @@ const itemVariants = {
 
 export default function Home() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [selectedVoiceNoteId, setSelectedVoiceNoteId] = useState<number | null>(null);
   const [highlightedId, setHighlightedId] = useState<number | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const pressTimer = useRef<NodeJS.Timeout>();
@@ -56,8 +58,8 @@ export default function Home() {
   const { triggerHaptic } = useHaptic();
 
   useEffect(() => {
-    setIsNoteEditorOpen(selectedId !== null || isCreatingNote || isCreatingVoiceNote || isCreatingPhotoNote);
-  }, [selectedId, isCreatingNote, isCreatingVoiceNote, isCreatingPhotoNote, setIsNoteEditorOpen]);
+    setIsNoteEditorOpen(selectedId !== null || selectedVoiceNoteId !== null || isCreatingNote || isCreatingVoiceNote || isCreatingPhotoNote);
+  }, [selectedId, selectedVoiceNoteId, isCreatingNote, isCreatingVoiceNote, isCreatingPhotoNote, setIsNoteEditorOpen]);
 
   useEffect(() => {
     if (highlightedId) {
@@ -69,12 +71,14 @@ export default function Home() {
   }, [highlightedId]);
 
   const selectedNote = notes.find((note) => note.id === selectedId);
+  const selectedVoiceNote = notes.find((note) => note.id === selectedVoiceNoteId);
   
   const handleCloseAndHighlight = (noteIdToHighlight: number | null) => {
     if (noteIdToHighlight) {
       setHighlightedId(noteIdToHighlight);
     }
     setSelectedId(null);
+    setSelectedVoiceNoteId(null);
     setIsCreatingNote(false);
     setIsCreatingVoiceNote(false);
     setIsCreatingPhotoNote(false);
@@ -119,24 +123,28 @@ export default function Home() {
     clearTimeout(pressTimer.current);
   };
   
-  const handleCardClick = (noteId: number) => {
+  const handleCardClick = (note: Note) => {
     if (isLongPress.current) {
         isLongPress.current = false;
         return;
     }
     
-    if (deletingId && deletingId === noteId) {
+    if (deletingId && deletingId === note.id) {
         setDeletingId(null);
         return;
     }
 
-    if (deletingId && deletingId !== noteId) {
+    if (deletingId && deletingId !== note.id) {
         setDeletingId(null);
         return;
     }
 
-    setLastVisitedNoteId(noteId);
-    setSelectedId(noteId);
+    setLastVisitedNoteId(note.id);
+    if (note.type === 'voice') {
+      setSelectedVoiceNoteId(note.id);
+    } else {
+      setSelectedId(note.id);
+    }
   };
 
   const handleDelete = (noteId: number) => {
@@ -187,7 +195,6 @@ export default function Home() {
                   {notes.map((note) => (
                     <motion.div
                       key={note.id}
-                      layout
                       layoutId={`note-card-${note.id}`}
                       variants={itemVariants}
                       exit="exit"
@@ -196,7 +203,7 @@ export default function Home() {
                       onPointerLeave={handlePointerUp}
                       onClick={(e) => {
                         e.stopPropagation();
-                        handleCardClick(note.id);
+                        handleCardClick(note);
                       }}
                       className="cursor-pointer break-inside-avoid"
                       aria-label={`View note: ${note.title}`}
@@ -230,6 +237,14 @@ export default function Home() {
             layoutId={`note-card-${selectedNote.id}`}
             onClose={() => handleCloseAndHighlight(selectedNote.id)}
             onSave={handleUpdateNote}
+          />
+        )}
+        {selectedVoiceNote && (
+          <VoiceNotePlayer
+            key={selectedVoiceNote.id}
+            note={selectedVoiceNote}
+            layoutId={`note-card-${selectedVoiceNote.id}`}
+            onClose={() => handleCloseAndHighlight(selectedVoiceNote.id)}
           />
         )}
         {isCreatingNote && temporaryNewNote && (

@@ -1,0 +1,108 @@
+'use client';
+
+import { motion } from 'framer-motion';
+import { ArrowLeft, Play, Pause } from 'lucide-react';
+import type { Note } from '@/context/NoteContext';
+import { Button } from './ui/button';
+import VoiceWaveform from './VoiceWaveform';
+import { useEffect, useRef, useState } from 'react';
+
+interface VoiceNotePlayerProps {
+  note: Note;
+  layoutId: string;
+  onClose: () => void;
+}
+
+export default function VoiceNotePlayer({ note, layoutId, onClose }: VoiceNotePlayerProps) {
+    const [isPlaying, setIsPlaying] = useState(false);
+    const audioRef = useRef<HTMLAudioElement>(null);
+
+    useEffect(() => {
+        const audio = audioRef.current;
+        if (!audio) return;
+
+        const handlePlay = () => setIsPlaying(true);
+        const handlePause = () => setIsPlaying(false);
+        const handleEnded = () => setIsPlaying(false);
+
+        // Start playing automatically
+        audio.play().catch(e => console.error("Autoplay was prevented:", e));
+
+        audio.addEventListener('play', handlePlay);
+        audio.addEventListener('pause', handlePause);
+        audio.addEventListener('ended', handleEnded);
+
+        return () => {
+            audio.removeEventListener('play', handlePlay);
+            audio.removeEventListener('pause', handlePause);
+            audio.removeEventListener('ended', handleEnded);
+        };
+    }, [])
+
+    const togglePlayPause = () => {
+        const audio = audioRef.current;
+        if (!audio) return;
+        if (isPlaying) {
+            audio.pause();
+        } else {
+            audio.play();
+        }
+    }
+
+  return (
+    <>
+      <motion.div
+        className="fixed inset-0 bg-background/50 z-50 backdrop-blur-sm"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.3, ease: 'circOut' }}
+        onClick={onClose}
+        aria-hidden="true"
+      ></motion.div>
+
+      <div className="fixed inset-0 flex items-center justify-center p-4 z-[60] pointer-events-none">
+        <motion.div
+          layoutId={layoutId}
+          transition={{ type: 'spring', stiffness: 500, damping: 40, mass: 1 }}
+          className="relative flex flex-col h-full max-h-[95vh] w-full max-w-md bg-card rounded-lg shadow-2xl pointer-events-auto overflow-hidden"
+        >
+          <div className="flex flex-col h-full w-full justify-between">
+            <header className="flex items-center p-4 border-b">
+              <Button variant="ghost" size="icon" onClick={onClose} aria-label="Go back">
+                <ArrowLeft />
+              </Button>
+              <h1 className="flex-1 text-2xl font-bold text-center font-headline pr-10">{note.title}</h1>
+            </header>
+
+            <main className="flex-grow flex flex-col items-center justify-center p-6 space-y-8">
+              <motion.div
+                animate={{
+                    scale: isPlaying ? [1, 1.05, 1] : 1,
+                    transition: { duration: 1, repeat: isPlaying ? Infinity : 0, ease: 'easeInOut' }
+                }}
+              >
+                <VoiceWaveform className="w-full max-w-xs h-auto text-primary" />
+              </motion.div>
+              
+              <audio ref={audioRef} src={note.audioSrc} className="hidden" />
+
+              <div className="flex flex-col items-center gap-4">
+                  <Button onClick={togglePlayPause} size="icon" className="w-20 h-20 rounded-full bg-primary/20 text-primary hover:bg-primary/30">
+                      {isPlaying ? <Pause size={40} /> : <Play size={40} className="ml-1" />}
+                  </Button>
+                  <p className="text-muted-foreground">{note.date}</p>
+              </div>
+
+            </main>
+            
+            <footer className="p-4">
+               {/* Maybe add seek bar here later, but for now the simple player is good */}
+            </footer>
+
+          </div>
+        </motion.div>
+      </div>
+    </>
+  );
+}
