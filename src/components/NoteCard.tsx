@@ -5,13 +5,16 @@ import type { Note } from "@/context/NoteContext";
 import VoiceWaveform from "./VoiceWaveform";
 import Image from "next/image";
 
-type NoteCardProps = Note & HTMLAttributes<HTMLElement>;
+type NoteCardProps = Note & HTMLAttributes<HTMLElement> & {
+  isHighlighted?: boolean;
+};
 
-export default function NoteCard({ title, content, date, type, audioSrc, imageSrc, className, ...props }: NoteCardProps) {
+export default function NoteCard({ title, content, date, type, audioSrc, imageSrc, className, isHighlighted, ...props }: NoteCardProps) {
   return (
     <article 
       className={cn(
         "w-full h-full group",
+        isHighlighted && "animate-glow rounded-lg",
         className
       )}
       {...props}

@@ -14,14 +14,14 @@ export interface Note {
 
 type NoteContextType = {
   notes: Note[];
-  addNote: (note: Omit<Note, 'id' | 'date'>) => void;
+  addNote: (note: Omit<Note, 'id' | 'date'>) => number;
   updateNote: (id: number, updatedNote: Partial<Omit<Note, 'id' | 'date'>>) => void;
   getNoteById: (id: number) => Note | undefined;
 };
 
 const NoteContext = createContext<NoteContextType>({
   notes: [],
-  addNote: () => {},
+  addNote: () => 0,
   updateNote: () => {},
   getNoteById: () => undefined,
 });
@@ -54,7 +54,7 @@ export const NoteProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [notes, isLoaded]);
 
-  const addNote = (noteData: Omit<Note, 'id' | 'date'>) => {
+  const addNote = (noteData: Omit<Note, 'id' | 'date'>): number => {
     const newNote: Note = {
       ...noteData,
       id: Date.now(),
@@ -65,6 +65,7 @@ export const NoteProvider = ({ children }: { children: ReactNode }) => {
       }),
     };
     setNotes((prevNotes) => [newNote, ...prevNotes]);
+    return newNote.id;
   };
 
   const updateNote = (id: number, updatedNote: Partial<Omit<Note, 'id' | 'date'>>) => {
