@@ -50,7 +50,7 @@ export default function NoteCard({ id, title, content, date, type, audioSrc, ima
                src={imageSrc}
                alt={title}
                fill
-               className="object-contain transition-transform duration-300 group-hover:scale-105"
+               className="object-contain"
                data-ai-hint="photo note"
              />
           </div>
