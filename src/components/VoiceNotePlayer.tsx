@@ -1,10 +1,9 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { ArrowLeft, Play, Pause, AlertCircle } from 'lucide-react';
+import { ArrowLeft, AlertCircle, Download } from 'lucide-react';
 import type { Note } from '@/context/NoteContext';
 import { Button } from './ui/button';
-import VoiceWaveform from './VoiceWaveform';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Input } from './ui/input';
@@ -17,50 +16,21 @@ interface VoiceNotePlayerProps {
 }
 
 export default function VoiceNotePlayer({ note, layoutId, onClose, onSave }: VoiceNotePlayerProps) {
-    const [isPlaying, setIsPlaying] = useState(false);
-    const [isReady, setIsReady] = useState(false);
     const [title, setTitle] = useState(note.title);
     const audioRef = useRef<HTMLAudioElement>(null);
 
+    // Auto-play on open
     useEffect(() => {
         const audio = audioRef.current;
-        if (!audio) return;
-
-        const handlePlay = () => setIsPlaying(true);
-        const handlePause = () => setIsPlaying(false);
-        const handleEnded = () => setIsPlaying(false);
-
-        const handleCanPlay = () => {
-            setIsReady(true);
-            audio.play().catch(e => console.error("Autoplay was prevented:", e));
-        };
-
-        audio.addEventListener('play', handlePlay);
-        audio.addEventListener('pause', handlePause);
-        audio.addEventListener('ended', handleEnded);
-        audio.addEventListener('canplay', handleCanPlay);
-
-        if (audio.readyState >= 2) {
-            handleCanPlay();
+        if (audio) {
+            // A short delay can help ensure the element is ready.
+            const playTimer = setTimeout(() => {
+              audio.play().catch(e => console.error("Autoplay was prevented:", e))
+            }, 300);
+            return () => clearTimeout(playTimer);
         }
-
-        return () => {
-            audio.removeEventListener('play', handlePlay);
-            audio.removeEventListener('pause', handlePause);
-            audio.removeEventListener('ended', handleEnded);
-            audio.removeEventListener('canplay', handleCanPlay);
-        };
     }, []);
 
-    const togglePlayPause = () => {
-        const audio = audioRef.current;
-        if (!audio || !isReady) return;
-        if (isPlaying) {
-            audio.pause();
-        } else {
-            audio.play();
-        }
-    }
 
     const handleClose = () => {
         const hasChanges = title.trim() && title.trim() !== note.title;
@@ -69,6 +39,11 @@ export default function VoiceNotePlayer({ note, layoutId, onClose, onSave }: Voi
         }
         onClose();
     };
+
+    const getFileName = () => {
+        const safeTitle = title.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+        return `${safeTitle || 'voice_note'}.webm`;
+    }
 
   return (
     <>
@@ -86,7 +61,7 @@ export default function VoiceNotePlayer({ note, layoutId, onClose, onSave }: Voi
         <motion.div
           layoutId={layoutId}
           transition={{ type: 'spring', stiffness: 400, damping: 35, mass: 1 }}
-          className="relative flex flex-col h-full max-h-[95vh] w-full max-w-md bg-card rounded-lg shadow-2xl pointer-events-auto overflow-hidden"
+          className="relative flex flex-col h-auto w-full max-w-md bg-card rounded-lg shadow-2xl pointer-events-auto overflow-hidden"
         >
           <div className="flex flex-col h-full w-full justify-between">
             <header className="flex items-center p-4 border-b">
@@ -102,25 +77,18 @@ export default function VoiceNotePlayer({ note, layoutId, onClose, onSave }: Voi
               />
             </header>
 
-            <main className="flex-grow flex flex-col items-center justify-center p-6 space-y-8">
+            <main className="flex-grow flex flex-col items-center justify-center p-6 space-y-6">
               {note.audioSrc ? (
                 <>
-                  <motion.div
-                    animate={{
-                        scale: isPlaying ? [1, 1.05, 1] : 1,
-                        transition: { duration: 1, repeat: isPlaying ? Infinity : 0, ease: 'easeInOut' }
-                    }}
-                  >
-                    <VoiceWaveform className="w-full max-w-xs h-auto text-primary" />
-                  </motion.div>
-                  
-                  <audio ref={audioRef} src={note.audioSrc} className="hidden" />
-
-                  <div className="flex flex-col items-center gap-4">
-                      <Button onClick={togglePlayPause} size="icon" className="w-16 h-16 rounded-full sm:w-20 sm:h-20 bg-primary/20 text-primary hover:bg-primary/30" disabled={!isReady}>
-                          {isPlaying ? <Pause size={40} /> : <Play size={40} className="ml-1" />}
-                      </Button>
-                      <p className="text-muted-foreground">{note.date}</p>
+                  <audio ref={audioRef} src={note.audioSrc} controls className="w-full" />
+                  <div className="flex flex-col items-center gap-4 w-full">
+                    <p className="text-sm text-muted-foreground">{note.date}</p>
+                    <Button asChild variant="outline" className="w-full">
+                       <a href={note.audioSrc} download={getFileName()}>
+                           <Download className="mr-2" />
+                           Download
+                       </a>
+                    </Button>
                   </div>
                 </>
               ) : (
@@ -133,11 +101,6 @@ export default function VoiceNotePlayer({ note, layoutId, onClose, onSave }: Voi
                 </Alert>
               )}
             </main>
-            
-            <footer className="p-4">
-               {/* Maybe add seek bar here later, but for now the simple player is good */}
-            </footer>
-
           </div>
         </motion.div>
       </div>
