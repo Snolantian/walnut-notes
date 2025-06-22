@@ -126,30 +126,48 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
           {...editorAnimationProps}
           className="relative flex flex-col h-full max-h-[95vh] w-full max-w-md bg-card rounded-lg shadow-2xl pointer-events-auto overflow-hidden"
         >
-          <div className="flex-grow p-6 overflow-y-auto">
+          <header className="flex items-center justify-between p-4 border-b shrink-0">
+            <div className="w-10">
+                {imageSrc && (
+                    <Button variant="ghost" size="icon" onClick={handleDiscardImage} aria-label="Retake Photo">
+                        <RefreshCw className="w-5 h-5" />
+                    </Button>
+                )}
+            </div>
+            <h2 className="text-lg font-bold text-center font-headline">
+              {imageSrc ? 'Edit Details' : 'Create Photo Note'}
+            </h2>
+            <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close">
+              <X className="w-5 h-5" />
+            </Button>
+          </header>
+
+          <main className="flex-grow overflow-y-auto">
             <AnimatePresence mode="wait">
               {imageSrc ? (
                 <motion.div
                   key="form"
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
-                  className="space-y-4"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="p-6 space-y-4"
                 >
-                  <div className="relative w-full overflow-hidden rounded-md aspect-video">
+                  <div className="relative w-full overflow-hidden rounded-md aspect-video shadow-md">
                     <img src={imageSrc} alt="Note preview" className="object-cover w-full h-full" />
                   </div>
                    <Input
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="Photo Note Title"
-                    className="text-xl font-bold font-headline bg-transparent"
+                    className="text-2xl font-bold font-headline bg-transparent border-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 h-auto p-0"
+                    aria-label="Photo note title"
                   />
                   <Textarea
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
                     placeholder="Add a description..."
-                    className="text-base bg-transparent min-h-[100px]"
+                    className="text-base bg-transparent border-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 min-h-[100px] resize-none p-0"
+                    aria-label="Photo note description"
                   />
                 </motion.div>
               ) : (
@@ -158,23 +176,32 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="flex flex-col items-center justify-center h-full space-y-4"
+                  className="flex flex-col items-center justify-center h-full p-6 space-y-4"
                 >
-                  <h2 className="text-2xl font-bold text-center font-headline">Create Photo Note</h2>
-                  <div className="relative flex items-center justify-center w-full overflow-hidden rounded-md aspect-video bg-muted">
-                    {hasCameraPermission === false && <p className="p-4 text-center text-muted-foreground">Camera access is disabled. Please enable it in your browser settings or upload an image.</p>}
+                  <div className="relative flex items-center justify-center w-full overflow-hidden rounded-md aspect-video bg-muted shadow-inner">
+                    {hasCameraPermission === false && <p className="p-4 text-center text-muted-foreground">Camera access is disabled. Please enable it or upload an image.</p>}
                     <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
                     <canvas ref={canvasRef} className="hidden" />
                   </div>
-
                   {hasCameraPermission === null && (
                      <Alert>
                         <AlertTitle>Requesting Camera...</AlertTitle>
                         <AlertDescription>Waiting for camera permission.</AlertDescription>
                     </Alert>
                   )}
-                 
-                  <div className="flex flex-col w-full gap-4 sm:flex-row">
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </main>
+          
+          <footer className="flex items-center justify-center p-4 border-t gap-4 shrink-0">
+            {imageSrc ? (
+                <Button size="lg" className="w-full" onClick={handleSaveNote}>
+                    <Save className="mr-2"/>
+                    Save Note
+                </Button>
+            ) : (
+                <>
                     <Button size="lg" className="flex-1" onClick={handleCapture} disabled={!hasCameraPermission}>
                         <Camera className="mr-2" />
                         Take Photo
@@ -184,26 +211,8 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
                         Upload
                     </Button>
                     <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden" />
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-          
-          <footer className="flex items-center justify-end p-4 border-t gap-2 bg-background/50">
-            {imageSrc && (
-              <>
-                <Button variant="ghost" onClick={handleDiscardImage}>
-                    <RefreshCw className="mr-2" />
-                    Retake
-                </Button>
-                 <Button onClick={handleSaveNote}>
-                    <Save className="mr-2"/>
-                    Save Note
-                </Button>
-              </>
+                </>
             )}
-             <Button variant="ghost" size="icon" onClick={onClose} className="absolute top-3 right-3"><X /></Button>
           </footer>
         </motion.div>
       </div>
