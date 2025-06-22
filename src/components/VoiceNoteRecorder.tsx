@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import type { Note } from '@/context/NoteContext';
 import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 
 interface VoiceNoteRecorderProps {
   onClose: () => void;
@@ -15,9 +16,9 @@ interface VoiceNoteRecorderProps {
 
 type RecordingStatus = 'idle' | 'permission_denied' | 'recording' | 'stopped';
 
-const recorderVariants = {
+const recorderContentVariants = {
     initial: { opacity: 0, scale: 0.8 },
-    animate: { opacity: 1, scale: 1, transition: { type: 'spring', stiffness: 400, damping: 25 } },
+    animate: { opacity: 1, scale: 1, transition: { type: 'spring', stiffness: 400, damping: 25, delay: 0.1 } },
     exit: { opacity: 0, scale: 0.8, transition: { duration: 0.2 } },
 };
 
@@ -30,8 +31,10 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
+  const isReviewing = !!audioUrl;
+
   useEffect(() => {
-    if (recordingStatus !== 'idle') return;
+    if (recordingStatus !== 'idle' && !isReviewing) return;
 
     async function setupRecorder() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -71,7 +74,7 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
     }
     
     setupRecorder();
-  }, [toast, recordingStatus]);
+  }, [toast, recordingStatus, isReviewing]);
   
   useEffect(() => {
     return () => {
@@ -154,90 +157,100 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
             className="relative flex flex-col items-center justify-center pointer-events-auto"
         >
           <motion.div
-            className="w-full h-full flex items-center justify-center"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1, transition: { delay: 0.1, duration: 0.2 } }}
-            exit={{ opacity: 0, transition: { duration: 0.1 } }}
+            layout
+            transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+            className={cn(
+              "relative bg-card shadow-2xl flex flex-col items-center justify-center",
+              isReviewing 
+                ? "w-[24rem] max-w-[90vw] rounded-lg p-6 pt-12" 
+                : "w-64 h-64 sm:w-72 sm:h-72 rounded-full p-4"
+            )}
           >
-            <AnimatePresence mode="wait">
-                {!audioUrl ? (
-                    <motion.div
-                        key="recorder"
-                        variants={recorderVariants}
-                        initial="initial"
-                        animate="animate"
-                        exit="exit"
-                        className="bg-card shadow-2xl flex flex-col items-center justify-center gap-4 origin-center w-64 h-64 rounded-full p-4 sm:w-72 sm:h-72 overflow-hidden"
-                    >
-                        {recordingStatus === 'recording' ? (
-                            <div className="flex flex-col items-center gap-4 text-center">
-                                <motion.div
-                                    animate={{ scale: [1, 1.1, 1] }}
-                                    transition={{ duration: 1, repeat: Infinity, ease: 'easeInOut' }}
-                                >
-                                    <Mic className="w-16 h-16 text-destructive" />
-                                </motion.div>
-                                <p className="font-medium text-destructive">Recording...</p>
-                                <Button onClick={stopRecording} size="lg" variant="destructive" className="rounded-full w-24 h-24 text-lg">
-                                    Stop
-                                </Button>
-                            </div>
-                        ) : (
-                              <div className="flex flex-col items-center gap-4 text-center">
-                                <Mic className="w-16 h-16 text-primary" />
-                                {recordingStatus === 'permission_denied' ? (
-                                <p className="text-sm text-destructive text-center">Mic permission denied. Please check your browser settings.</p>
-                                ) : (
-                                <p className="font-medium">Ready to Record</p>
-                                )}
+            <motion.div
+              layout
+              className="absolute top-2 right-2 z-10"
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1, transition: { type: 'spring', stiffness: 500, damping: 30, delay: 0.1 } }}
+              exit={{ scale: 0, opacity: 0, transition: { duration: 0.15 } }}
+            >
+              <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close" className="bg-card/50 rounded-full shadow-lg">
+                  <X />
+              </Button>
+            </motion.div>
 
-                                <Button onClick={startRecording} size="lg" className="rounded-full w-24 h-24 text-lg" disabled={recordingStatus !== 'idle'}>
-                                Start
-                                </Button>
-                            </div>
-                        )}
-                    </motion.div>
-                ) : (
-                    <motion.div
-                        key="reviewer"
-                        variants={recorderVariants}
-                        initial="initial"
-                        animate="animate"
-                        exit="exit"
-                        className="bg-card shadow-2xl flex flex-col items-center gap-4 origin-center w-[24rem] max-w-[90vw] p-6 rounded-lg overflow-hidden"
-                    >
-                        <h3 className="text-xl font-bold font-headline">Review Recording</h3>
-                        <Input
-                        type="text"
-                        placeholder="Voice note title"
-                        value={title}
-                        onChange={(e) => setTitle(e.target.value)}
-                        className="text-center"
-                        />
-                        <audio src={audioUrl} controls className="w-full h-10" />
-                        <div className="flex w-full gap-4 mt-2">
-                            <Button onClick={handleDiscard} variant="outline" className="flex-1 gap-2">
-                                <Trash2 />
-                                Discard
-                            </Button>
-                            <Button onClick={handleSave} className="flex-1 gap-2">
-                                <Save />
-                                Save
-                            </Button>
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-          </motion.div>
-          <motion.div
-            className="absolute -top-2 -right-2"
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1, transition: { type: 'spring', stiffness: 500, damping: 30, delay: 0.1 } }}
-            exit={{ scale: 0, opacity: 0, transition: { duration: 0.15 } }}
-          >
-            <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close" className="bg-card rounded-full shadow-lg">
-                <X />
-            </Button>
+            <motion.div
+              className="w-full h-full flex items-center justify-center overflow-hidden"
+            >
+              <AnimatePresence mode="wait">
+                  {!isReviewing ? (
+                      <motion.div
+                          key="recorder"
+                          variants={recorderContentVariants}
+                          initial="initial"
+                          animate="animate"
+                          exit="exit"
+                          className="flex flex-col items-center justify-center gap-4 origin-center"
+                      >
+                          {recordingStatus === 'recording' ? (
+                              <div className="flex flex-col items-center gap-4 text-center">
+                                  <motion.div
+                                      animate={{ scale: [1, 1.1, 1] }}
+                                      transition={{ duration: 1, repeat: Infinity, ease: 'easeInOut' }}
+                                  >
+                                      <Mic className="w-16 h-16 text-destructive" />
+                                  </motion.div>
+                                  <p className="font-medium text-destructive">Recording...</p>
+                                  <Button onClick={stopRecording} size="lg" variant="destructive" className="rounded-full w-24 h-24 text-lg">
+                                      Stop
+                                  </Button>
+                              </div>
+                          ) : (
+                                <div className="flex flex-col items-center gap-4 text-center">
+                                  <Mic className="w-16 h-16 text-primary" />
+                                  {recordingStatus === 'permission_denied' ? (
+                                  <p className="text-sm text-destructive text-center">Mic permission denied. Please check your browser settings.</p>
+                                  ) : (
+                                  <p className="font-medium">Ready to Record</p>
+                                  )}
+
+                                  <Button onClick={startRecording} size="lg" className="rounded-full w-24 h-24 text-lg" disabled={recordingStatus !== 'idle'}>
+                                  Start
+                                  </Button>
+                              </div>
+                          )}
+                      </motion.div>
+                  ) : (
+                      <motion.div
+                          key="reviewer"
+                          variants={recorderContentVariants}
+                          initial="initial"
+                          animate="animate"
+                          exit="exit"
+                          className="w-full flex flex-col items-center gap-4 origin-center"
+                      >
+                          <h3 className="text-xl font-bold font-headline">Review Recording</h3>
+                          <Input
+                          type="text"
+                          placeholder="Voice note title"
+                          value={title}
+                          onChange={(e) => setTitle(e.target.value)}
+                          className="text-center"
+                          />
+                          <audio src={audioUrl} controls className="w-full h-10" />
+                          <div className="flex w-full gap-4 mt-2">
+                              <Button onClick={handleDiscard} variant="outline" className="flex-1 gap-2">
+                                  <Trash2 />
+                                  Discard
+                              </Button>
+                              <Button onClick={handleSave} className="flex-1 gap-2">
+                                  <Save />
+                                  Save
+                              </Button>
+                          </div>
+                      </motion.div>
+                  )}
+              </AnimatePresence>
+            </motion.div>
           </motion.div>
         </motion.div>
       </div>
