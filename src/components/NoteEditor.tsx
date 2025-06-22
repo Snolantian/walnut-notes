@@ -104,6 +104,17 @@ export default function NoteEditor({ note, layoutId, onClose, onSave, isCreating
           {...editorAnimationProps}
           className="relative flex flex-col h-full max-h-[95vh] w-full max-w-2xl bg-card rounded-lg shadow-2xl pointer-events-auto overflow-hidden"
         >
+          {note.type === 'photo' && note.imageSrc && (
+              <div className="relative w-full aspect-video mb-4 rounded-md overflow-hidden shadow-md flex-shrink-0 bg-muted">
+                  <Image
+                      src={note.imageSrc} 
+                      alt={note.title} 
+                      fill 
+                      className="object-contain" 
+                      data-ai-hint="photo note"
+                  />
+              </div>
+          )}
           <header className="flex items-center p-4 border-b flex-shrink-0">
             <Button variant="ghost" size="icon" onClick={handleBack} aria-label="Go back">
               <ArrowLeft />
@@ -118,20 +129,6 @@ export default function NoteEditor({ note, layoutId, onClose, onSave, isCreating
           </header>
 
           <main className="flex-grow flex flex-col p-6 overflow-y-auto">
-            {note.type === 'photo' && note.imageSrc && (
-                <motion.div 
-                  layoutId={`photo-container-${note.id}`}
-                  transition={transition}
-                  className="relative w-full aspect-video mb-4 rounded-md overflow-hidden shadow-md flex-shrink-0 bg-muted">
-                    <Image
-                        src={note.imageSrc} 
-                        alt={note.title} 
-                        fill 
-                        className="object-contain" 
-                        data-ai-hint="photo note"
-                    />
-                </motion.div>
-            )}
             <div className="relative flex-grow">
               <Textarea
                 ref={textareaRef}
