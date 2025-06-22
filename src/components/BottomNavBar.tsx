@@ -100,10 +100,11 @@ export default function BottomNavBar() {
                       {isMenuOpen && creationMenuItems.map((menuItem, index) => (
                         <motion.div
                           key={menuItem.id}
-                          className="absolute"
+                          className="absolute left-1/2"
                           initial={{ y: 0, x: "-50%", opacity: 0, scale: 0.5 }}
                           animate={{
-                            y: `-${5 + index * 5}rem`,
+                            y: `-${6 + index * 5.5}rem`,
+                            x: "-50%",
                             opacity: 1,
                             scale: 1,
                             transition: {
@@ -115,6 +116,7 @@ export default function BottomNavBar() {
                           }}
                           exit={{
                             y: 0,
+                            x: "-50%",
                             opacity: 0,
                             scale: 0.5,
                             transition: {
