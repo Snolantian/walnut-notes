@@ -20,9 +20,10 @@ interface NoteEditorProps {
   layoutId?: string;
   onClose?: () => void;
   onSave?: (note: NoteForSaving) => void;
+  isCreating?: boolean;
 }
 
-export default function NoteEditor({ note, layoutId, onClose, onSave }: NoteEditorProps) {
+export default function NoteEditor({ note, layoutId, onClose, onSave, isCreating }: NoteEditorProps) {
   const router = useRouter();
   
   const [title, setTitle] = useState(note.title);
@@ -31,30 +32,26 @@ export default function NoteEditor({ note, layoutId, onClose, onSave }: NoteEdit
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
-    // We only want to auto-focus and show the caret when a note is fully opened.
-    // The delay should be slightly longer than the spring animation duration.
     const focusTimer = setTimeout(() => {
       if (textareaRef.current) {
         textareaRef.current.focus();
-        // Move cursor to the end of the text
         const textLength = textareaRef.current.value.length;
         textareaRef.current.setSelectionRange(textLength, textLength);
         setShowCaret(true);
       }
-    }, 300); // A safe delay for the spring animation to settle.
+    }, 300);
 
     return () => {
       clearTimeout(focusTimer);
     };
-  }, []); // Run only once when the component mounts.
+  }, []);
 
 
   const handleBack = () => {
-    // If it's a new note (ID is negative) or an existing note, and there are changes, save them.
     const hasChanges = title !== note.title || content !== note.content;
-    const isNewNoteWithContent = note.id < 0 && (title.trim() || content.trim());
+    const isNewNoteWithContent = isCreating && (title.trim() || content.trim());
 
-    if (onSave && (isNewNoteWithContent || (note.id > 0 && hasChanges))) {
+    if (onSave && (isNewNoteWithContent || (!isCreating && hasChanges))) {
       onSave({ title, content });
     }
     
@@ -65,7 +62,14 @@ export default function NoteEditor({ note, layoutId, onClose, onSave }: NoteEdit
     }
   };
   
-  const editorAnimationProps = layoutId
+  const editorAnimationProps = isCreating
+    ? {
+        initial: { opacity: 0, scale: 0.3, y: '60%' },
+        animate: { opacity: 1, scale: 1, y: 0 },
+        exit: { opacity: 0, scale: 0.3, y: '60%', transition: { duration: 0.2, ease: 'easeOut' } },
+        transition: { type: 'spring', stiffness: 400, damping: 35 }
+      }
+    : layoutId
     ? { 
         layoutId: layoutId,
         transition: { type: 'spring', stiffness: 500, damping: 40, mass: 1 } 

@@ -297,21 +297,19 @@ export default function Home() {
            <NoteEditor
             key={temporaryNewNote.id}
             note={temporaryNewNote}
-            layoutId={`note-card-${temporaryNewNote.id}`}
+            isCreating
             onClose={() => handleCloseAndHighlight(null)}
             onSave={handleSaveNewNote}
           />
         )}
         {isCreatingVoiceNote && newNoteId && (
           <VoiceNoteRecorder
-            layoutId={`note-card-${newNoteId}`}
             onClose={() => handleCloseAndHighlight(null)}
             onSave={handleSaveNewVoiceNote}
           />
         )}
         {isCreatingPhotoNote && newNoteId && (
           <PhotoNoteCreator
-            layoutId={`note-card-${newNoteId}`}
             onClose={() => handleCloseAndHighlight(null)}
             onSave={handleSaveNewPhotoNote}
           />

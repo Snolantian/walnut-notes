@@ -14,10 +14,9 @@ import type { Note } from '@/context/NoteContext';
 interface PhotoNoteCreatorProps {
   onClose: () => void;
   onSave: (noteData: Omit<Note, 'id' | 'date'>) => void;
-  layoutId?: string;
 }
 
-export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNoteCreatorProps) {
+export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorProps) {
   const { toast } = useToast();
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
@@ -52,7 +51,6 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
         getCameraPermission();
     }
 
-    // This cleanup function will run when imageSrc changes or the component unmounts.
     return () => {
       if (streamRef.current) {
         streamRef.current.getTracks().forEach(track => track.stop());
@@ -71,7 +69,7 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
       if (context) {
         context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
         const dataUrl = canvas.toDataURL('image/jpeg');
-        setImageSrc(dataUrl); // This will trigger the useEffect cleanup, stopping the camera.
+        setImageSrc(dataUrl);
       }
     }
   };
@@ -81,7 +79,7 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
     if (file) {
       const reader = new FileReader();
       reader.onload = (event) => {
-        setImageSrc(event.target?.result as string); // This will also trigger the cleanup.
+        setImageSrc(event.target?.result as string);
       };
       reader.readAsDataURL(file);
     }
@@ -101,7 +99,7 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
   };
 
   const handleDiscardImage = () => {
-    setImageSrc(null); // This will trigger the useEffect to get the camera again.
+    setImageSrc(null);
     setTitle('');
     setContent('');
     if (fileInputRef.current) {
@@ -109,17 +107,12 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
     }
   }
 
-  const animationProps = layoutId
-    ? { 
-        layoutId: layoutId,
-        transition: { type: 'spring', stiffness: 500, damping: 40, mass: 1 } 
-      }
-    : {
-        initial: { opacity: 0, scale: 0.9, y: 0 },
-        animate: { opacity: 1, scale: 1, y: 0 },
-        exit: { opacity: 0, scale: 0.95, transition: { duration: 0.2, ease: 'easeOut' } },
-        transition: { type: 'spring', stiffness: 400, damping: 35 }
-      };
+  const animationProps = { 
+    initial: { opacity: 0, scale: 0.3, y: '60%' },
+    animate: { opacity: 1, scale: 1, y: 0 },
+    exit: { opacity: 0, scale: 0.3, y: '60%', transition: { duration: 0.2, ease: 'easeOut' } },
+    transition: { type: 'spring', stiffness: 400, damping: 35 }
+  };
 
   return (
     <>

@@ -4,7 +4,7 @@ import { Home, Plus, Settings, FileText, Mic, Camera } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useUI } from '@/context/UIContext';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -39,25 +39,12 @@ export default function BottomNavBar() {
   const { 
     isNoteEditorOpen, 
     startCreatingNote,
-    isCreatingNote,
-    isCreatingVoiceNote,
-    isCreatingPhotoNote,
-    newNoteId,
     isCreateMenuOpen,
     setIsCreateMenuOpen,
   } = useUI();
   const { triggerHaptic } = useHaptic();
   
-  const [shouldAnimate, setShouldAnimate] = useState(false);
-
-  useEffect(() => {
-    if (isNoteEditorOpen) {
-      setShouldAnimate(true);
-    } else {
-      const timer = setTimeout(() => setShouldAnimate(false), 150);
-      return () => clearTimeout(timer);
-    }
-  }, [isNoteEditorOpen]);
+  const shouldAnimate = isNoteEditorOpen;
 
   const toggleMenu = () => {
     triggerHaptic(50);
@@ -108,15 +95,9 @@ export default function BottomNavBar() {
                   <div className="relative flex items-center justify-center -top-6">
                     <AnimatePresence>
                       {isCreateMenuOpen && creationMenuItems.map((menuItem, index) => {
-                        let isCreatingThisItem = false;
-                        if (menuItem.id === 'text') isCreatingThisItem = isCreatingNote;
-                        if (menuItem.id === 'voice') isCreatingThisItem = isCreatingVoiceNote;
-                        if (menuItem.id === 'photo') isCreatingThisItem = isCreatingPhotoNote;
-
                         return (
                           <motion.div
                             key={menuItem.id}
-                            layoutId={isCreatingThisItem && newNoteId ? `note-card-${newNoteId}` : undefined}
                             className="absolute"
                              initial={{ opacity: 0, scale: 0.5, y: 0, x: "-50%" }}
                              animate={{

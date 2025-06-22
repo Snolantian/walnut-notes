@@ -11,7 +11,6 @@ import { Input } from '@/components/ui/input';
 interface VoiceNoteRecorderProps {
   onClose: () => void;
   onSave: (noteData: Omit<Note, 'id' | 'date'>) => void;
-  layoutId?: string;
 }
 
 type RecordingStatus = 'idle' | 'permission_denied' | 'recording' | 'stopped';
@@ -22,7 +21,7 @@ const recorderVariants = {
     exit: { opacity: 0, scale: 0.8, transition: { duration: 0.2 } },
 };
 
-const VoiceNoteRecorder = ({ onClose, onSave, layoutId }: VoiceNoteRecorderProps) => {
+const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
   const { toast } = useToast();
   const [recordingStatus, setRecordingStatus] = useState<RecordingStatus>('idle');
   const [audioChunks, setAudioChunks] = useState<Blob[]>([]);
@@ -31,7 +30,6 @@ const VoiceNoteRecorder = ({ onClose, onSave, layoutId }: VoiceNoteRecorderProps
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
-  // Effect to get mic permission and set up the recorder
   useEffect(() => {
     if (recordingStatus !== 'idle') return;
 
@@ -57,7 +55,6 @@ const VoiceNoteRecorder = ({ onClose, onSave, layoutId }: VoiceNoteRecorderProps
         
         mediaRecorder.onstop = () => {
             setRecordingStatus('stopped');
-            // Stop the tracks once recording is complete
             streamRef.current?.getTracks().forEach(track => track.stop());
             streamRef.current = null;
         };
@@ -76,7 +73,6 @@ const VoiceNoteRecorder = ({ onClose, onSave, layoutId }: VoiceNoteRecorderProps
     setupRecorder();
   }, [toast, recordingStatus]);
   
-  // Effect to handle cleanup only on component unmount
   useEffect(() => {
     return () => {
       if (streamRef.current) {
@@ -129,21 +125,16 @@ const VoiceNoteRecorder = ({ onClose, onSave, layoutId }: VoiceNoteRecorderProps
   const handleDiscard = () => {
     setAudioUrl(null);
     setAudioChunks([]);
-    setRecordingStatus('idle'); // This will re-trigger the setup effect
+    setRecordingStatus('idle');
     setTitle('');
   };
 
-  const animationProps = layoutId
-    ? {
-        layoutId: layoutId,
-        transition: { type: 'spring', stiffness: 500, damping: 40, mass: 1 }
-      }
-    : {
-        initial: { opacity: 0, scale: 0.9 },
-        animate: { opacity: 1, scale: 1 },
-        exit: { opacity: 0, scale: 0.95, transition: { duration: 0.2, ease: 'easeOut' } },
-        transition: { type: 'spring', stiffness: 400, damping: 35 }
-      };
+  const animationProps = {
+    initial: { opacity: 0, scale: 0.3, y: '60%' },
+    animate: { opacity: 1, scale: 1, y: 0 },
+    exit: { opacity: 0, scale: 0.3, y: '60%', transition: { duration: 0.2, ease: 'easeOut' } },
+    transition: { type: 'spring', stiffness: 400, damping: 35 }
+  };
 
   return (
     <>
