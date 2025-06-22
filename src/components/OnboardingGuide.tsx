@@ -138,39 +138,37 @@ export default function OnboardingGuide({ onFinish }: { onFinish: () => void }) 
   );
 }
 
-
 // Illustrations
-const illustrationVariants = {
-  hidden: { opacity: 0, scale: 0.95 },
+const illustrationContainerVariants = {
+  hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    scale: 1,
     transition: {
+      delayChildren: 0.2,
       staggerChildren: 0.1,
-      delayChildren: 0.1,
       type: 'spring',
-      stiffness: 200,
-      damping: 20,
     },
   },
 };
 
 const pathVariants = {
-  hidden: { opacity: 0, y: 10 },
+  hidden: { opacity: 0, y: 10, scale: 0.95 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: {
-      type: 'spring',
-      stiffness: 200,
-      damping: 15,
-    },
+    scale: 1,
+    transition: { type: 'spring', stiffness: 300, damping: 20 },
   },
 };
 
 function WelcomeIllustration() {
   return (
-    <motion.div variants={illustrationVariants} initial="hidden" animate="visible" className="flex items-center justify-center w-full h-full">
+    <motion.div 
+      className="w-full h-full flex items-center justify-center"
+      variants={illustrationContainerVariants}
+      initial="hidden"
+      animate="visible"
+    >
       <motion.svg width="150" height="150" viewBox="0 0 150 150" fill="none" xmlns="http://www.w3.org/2000/svg">
         <motion.g variants={pathVariants}>
           <path d="M35 15C35 11.6863 37.6863 9 41 9H95L115 29V135C115 138.314 112.314 141 109 141H41C37.6863 141 35 138.314 35 135V15Z" className="fill-card-foreground/5 stroke-border" strokeWidth="2"/>
@@ -186,18 +184,18 @@ function WelcomeIllustration() {
 
 function CreateIllustration() {
   const icons = [
-    { component: Camera,   key: 'camera', pos: { y: -70, x: 0 } },
-    { component: Mic,      key: 'mic',    pos: { y: -5, x: -65 } },
-    { component: FileText, key: 'text',   pos: { y: -5, x: 65 } },
+    { component: Camera, key: 'camera', pos: { y: -70, x: 0 } },
+    { component: Mic, key: 'mic', pos: { y: -5, x: -65 } },
+    { component: FileText, key: 'text', pos: { y: -5, x: 65 } },
   ];
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
     const sequence = () => {
       setIsOpen(true);
-      setTimeout(() => setIsOpen(false), 1800);
+      setTimeout(() => setIsOpen(false), 2000);
     };
-    const intervalId = setInterval(sequence, 3000);
+    const intervalId = setInterval(sequence, 3500);
     setTimeout(sequence, 500);
     return () => clearInterval(intervalId);
   }, []);
@@ -249,12 +247,12 @@ function EditIllustration() {
         setIsExpanded(true);
       }, 1500);
     };
-    const interval = setInterval(sequence, 3500);
+    const interval = setInterval(sequence, 4000);
     sequence();
     return () => clearInterval(interval);
   }, []);
 
-  const spring = { type: 'spring', stiffness: 400, damping: 40, mass: 1 };
+  const spring = { type: 'spring', stiffness: 400, damping: 30, mass: 1 };
 
   return (
     <div className="relative flex h-64 w-48 items-center justify-center scale-90">
@@ -263,62 +261,52 @@ function EditIllustration() {
         transition={spring}
         className={cn(
           'absolute flex flex-col rounded-lg border bg-card p-4 shadow-md overflow-hidden',
-          isExpanded ? 'h-64 w-48' : 'w-32'
+          isExpanded ? 'h-64 w-48' : 'h-auto w-32'
         )}
       >
-        {/* Header section */}
-        <motion.div layout="position" className="mb-2 flex flex-shrink-0 items-center gap-2">
+        <motion.div layout="position" className="flex-shrink-0 flex items-center gap-2">
           <motion.div
-            className="w-4 h-4"
-            initial={{ opacity: 0, width: 0 }}
-            animate={{
-              opacity: isExpanded ? 1 : 0,
-              width: isExpanded ? '1rem' : 0,
-              transition: { delay: 0.1 }
-            }}
+            animate={{ opacity: isExpanded ? 1 : 0, width: isExpanded ? '1rem' : 0 }}
+            transition={{ ...spring, delay: isExpanded ? 0.1 : 0 }}
           >
             <ArrowLeft size={16} className="text-muted-foreground" />
           </motion.div>
           <motion.div
             layout
             transition={spring}
-            className={cn('h-4 rounded bg-muted-foreground/30', isExpanded ? 'w-1/2' : 'w-full')}
+            className="h-4 rounded bg-muted-foreground/30"
+            style={{ width: isExpanded ? '50%' : '100%' }}
           ></motion.div>
         </motion.div>
-
-        <motion.div
-          layout
-          className="border-b"
-          initial={{ opacity: 0 }}
-          animate={{
-            opacity: isExpanded ? 1 : 0,
-            y: isExpanded ? 0 : -8,
-            transition: { delay: 0.1 }
-          }}
+        
+        <motion.div 
+            layout="position"
+            className="border-b mt-2"
+            animate={{ opacity: isExpanded ? 1 : 0, y: isExpanded ? 0 : -8 }}
+            transition={{ ...spring, delay: isExpanded ? 0.1 : 0 }}
         ></motion.div>
 
-        {/* Content section */}
         <motion.div layout="position" className="flex-grow space-y-2 pt-2">
           <motion.div
-            layout
+            layout="position"
             transition={spring}
-            className={cn('h-2 rounded bg-muted-foreground/20', isExpanded ? 'w-full' : 'w-3/4')}
+            className="h-2 rounded bg-muted-foreground/20"
+            style={{ width: isExpanded ? '100%' : '75%' }}
           ></motion.div>
           
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: isExpanded ? 1 : 0, transition: { delay: 0.2 } }}
+            animate={{ opacity: isExpanded ? 1 : 0 }}
+            transition={{ ...spring, delay: isExpanded ? 0.2 : 0 }}
             className="h-2 w-full rounded bg-muted-foreground/20"
           ></motion.div>
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: isExpanded ? 1 : 0, transition: { delay: 0.25 } }}
+            animate={{ opacity: isExpanded ? 1 : 0 }}
+            transition={{ ...spring, delay: isExpanded ? 0.25 : 0 }}
             className="h-2 w-3/4 rounded bg-muted-foreground/20"
           ></motion.div>
         </motion.div>
       </motion.div>
 
-      {/* Tapping Cursor */}
       <motion.div
         className="absolute"
         style={{ top: '55%', left: '45%' }}
@@ -345,18 +333,20 @@ function DeleteIllustration() {
     const sequence = () => {
       setStatus('idle');
       setTimeout(() => setStatus('pressing'), 800);
-      setTimeout(() => setStatus('showingDelete'), 1500);
+      setTimeout(() => setStatus('showingDelete'), 1800);
     };
-    const interval = setInterval(sequence, 3000);
+    const interval = setInterval(sequence, 3500);
     sequence();
     return () => clearInterval(interval);
   }, []);
+
+  const isPressing = status === 'pressing' || status === 'showingDelete';
 
   return (
     <div className="relative w-40 h-40 flex items-center justify-center">
       <motion.div
         className="absolute"
-        animate={{ scale: status === 'pressing' || status === 'showingDelete' ? 0.95 : 1 }}
+        animate={{ scale: isPressing ? 0.95 : 1 }}
         transition={{ type: 'spring', stiffness: 300, damping: 15 }}
       >
         <div className="p-4 bg-card rounded-lg border w-32 shadow-md relative">
@@ -380,10 +370,10 @@ function DeleteIllustration() {
       
       <motion.div 
         className="absolute top-[55%] left-[40%]"
-        initial={false}
+        initial={{ opacity: 0 }}
         animate={{ 
           opacity: status === 'idle' ? 0 : 1,
-          scale: status === 'pressing' || status === 'showingDelete' ? 0.9 : 1
+          scale: isPressing ? 0.9 : 1
         }}
         transition={{
           opacity: { duration: 0.2 },
@@ -418,8 +408,8 @@ function DoneIllustration() {
           className="stroke-primary/30 fill-primary/20" 
           strokeWidth="4" 
           variants={{
-            hidden: { scale: 0 },
-            visible: { scale: 1, transition: { type: 'spring', duration: 0.5, bounce: 0.4 } }
+            hidden: { scale: 0, opacity: 0 },
+            visible: { scale: 1, opacity: 1, transition: { type: 'spring', duration: 0.5, bounce: 0.5 } }
           }}
         />
         <motion.path
