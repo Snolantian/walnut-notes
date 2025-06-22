@@ -5,7 +5,7 @@ import {
   ArrowLeft,
   ChevronRight,
   Palette,
-  Bell,
+  Waves,
   Info,
   Shield,
 } from 'lucide-react';
@@ -13,8 +13,8 @@ import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
+import { useHaptic } from '@/context/HapticContext';
 
-// Animation Variants
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
@@ -38,7 +38,6 @@ const sectionVariants = {
   },
 };
 
-// Data Structure for Settings
 const settingsSections = [
   {
     title: 'Appearance',
@@ -53,13 +52,13 @@ const settingsSections = [
     ],
   },
   {
-    title: 'Notifications',
+    title: 'Feedback',
     items: [
       {
-        icon: Bell,
-        title: 'Push Notifications',
-        description: 'Enable or disable alerts',
-        action: 'switch' as const,
+        icon: Waves,
+        title: 'Haptic Feedback',
+        description: 'Enable touch vibrations',
+        action: 'haptic_switch' as const,
         href: '#',
       },
     ],
@@ -86,9 +85,17 @@ const settingsSections = [
 ];
 
 export default function SettingsPage() {
+  const { triggerHaptic, isHapticEnabled, setIsHapticEnabled } = useHaptic();
+
   const handleClose = () => {
-    if (typeof window !== 'undefined' && navigator.vibrate) {
-      navigator.vibrate(10); // Light haptic tick on close
+    triggerHaptic(10);
+  };
+  
+  const handleHapticToggle = (enabled: boolean) => {
+    setIsHapticEnabled(enabled);
+    if (enabled && typeof window !== 'undefined' && navigator.vibrate) {
+      // Play a confirmation vibration when toggled on
+      navigator.vibrate(50);
     }
   };
 
@@ -108,7 +115,6 @@ export default function SettingsPage() {
       transition={{ ease: 'easeInOut', duration: 0.3 }}
     >
       <div className="flex flex-col min-h-screen bg-background">
-        {/* Animated Header */}
         <motion.header
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -121,10 +127,9 @@ export default function SettingsPage() {
             </Link>
           </Button>
           <h1 className="flex-1 text-xl font-bold text-center font-headline">Settings</h1>
-          <div className="w-8"></div> {/* Spacer to keep title centered */}
+          <div className="w-8"></div>
         </motion.header>
 
-        {/* Animated list of settings sections */}
         <motion.main
           className="flex-grow p-4 pt-6 space-y-6 sm:p-6"
           variants={containerVariants}
@@ -163,7 +168,12 @@ export default function SettingsPage() {
                               <p className="text-sm text-muted-foreground">{item.description}</p>
                             )}
                           </div>
-                          {item.action === 'switch' && <Switch />}
+                          {item.action === 'haptic_switch' && (
+                            <Switch
+                              checked={isHapticEnabled}
+                              onCheckedChange={handleHapticToggle}
+                            />
+                          )}
                         </div>
                       )}
                     </li>

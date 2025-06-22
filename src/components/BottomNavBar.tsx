@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useUI } from '@/context/UIContext';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Button } from './ui/button';
+import { useHaptic } from '@/context/HapticContext';
 
 const navItems = [
   { href: '/', icon: Home, label: 'Home' },
@@ -37,6 +38,7 @@ export default function BottomNavBar() {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { isNoteEditorOpen, setIsCreatingNote, setIsCreatingVoiceNote, setIsCreatingPhotoNote } = useUI();
+  const { triggerHaptic } = useHaptic();
   
   const [shouldAnimate, setShouldAnimate] = useState(false);
 
@@ -50,9 +52,7 @@ export default function BottomNavBar() {
   }, [isNoteEditorOpen]);
 
   const toggleMenu = () => {
-    if (typeof window !== 'undefined' && navigator.vibrate) {
-      navigator.vibrate(50);
-    }
+    triggerHaptic(50);
     setIsMenuOpen(!isMenuOpen);
   };
   
@@ -74,11 +74,8 @@ export default function BottomNavBar() {
   }
 
   const handleNavClick = (href: string) => {
-    // If we are on the settings page and click another nav icon, trigger haptics
     if (pathname === '/profile' && href !== '/profile') {
-      if (typeof window !== 'undefined' && navigator.vibrate) {
-        navigator.vibrate(10);
-      }
+      triggerHaptic(10);
     }
   };
 

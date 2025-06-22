@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
+import { useHaptic } from '@/context/HapticContext';
 
 const themeOptions = [
   { name: 'Light', theme: 'light', icon: Sun },
@@ -39,6 +40,7 @@ const itemVariants = {
 
 export default function ThemePage() {
   const { theme, setTheme } = useTheme();
+  const { triggerHaptic } = useHaptic();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -47,13 +49,10 @@ export default function ThemePage() {
 
   const handleThemeChange = (newTheme: string) => {
     setTheme(newTheme);
-    if (typeof window !== 'undefined' && navigator.vibrate) {
-      navigator.vibrate(10); // Haptic tick
-    }
+    triggerHaptic(10);
   };
 
   if (!mounted) {
-    // Return skeleton or null to avoid hydration mismatch, as theme is read from localStorage
     return null;
   }
   

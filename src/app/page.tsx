@@ -9,6 +9,7 @@ import VoiceNoteRecorder from '@/components/VoiceNoteRecorder';
 import PhotoNoteCreator from '@/components/PhotoNoteCreator';
 import { useUI } from '@/context/UIContext';
 import { NoteContext, type Note } from '@/context/NoteContext';
+import { useHaptic } from '@/context/HapticContext';
 
 const containerVariants = {
   hidden: { opacity: 1 },
@@ -51,6 +52,7 @@ export default function Home() {
 
   const { isNoteEditorOpen, setIsNoteEditorOpen, isCreatingNote, setIsCreatingNote, isCreatingVoiceNote, setIsCreatingVoiceNote, isCreatingPhotoNote, setIsCreatingPhotoNote } = useUI();
   const { notes, addNote, updateNote, deleteNote, isLoaded } = useContext(NoteContext);
+  const { triggerHaptic } = useHaptic();
 
   useEffect(() => {
     setIsNoteEditorOpen(selectedId !== null || isCreatingNote || isCreatingVoiceNote || isCreatingPhotoNote);
@@ -104,6 +106,7 @@ export default function Home() {
     pressTimer.current = setTimeout(() => {
       isLongPress.current = true;
       setDeletingId(noteId);
+      triggerHaptic(100);
     }, 500);
   };
 
@@ -112,28 +115,25 @@ export default function Home() {
   };
   
   const handleCardClick = (noteId: number) => {
-    // If the click was the result of a long press, do nothing.
-    // This allows the delete icon to remain visible after the long press is released.
     if (isLongPress.current) {
         return;
     }
     
-    // If we're in delete mode, tapping the card being deleted will cancel the mode.
     if (deletingId && deletingId === noteId) {
         setDeletingId(null);
         return;
     }
-    // If we're in delete mode and tap another card, also cancel.
+
     if (deletingId && deletingId !== noteId) {
         setDeletingId(null);
         return;
     }
 
-    // If not in delete mode, open the editor.
     setSelectedId(noteId);
   };
 
   const handleDelete = (noteId: number) => {
+    triggerHaptic([10, 0, 10]);
     deleteNote(noteId);
     setDeletingId(null);
   };

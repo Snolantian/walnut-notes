@@ -6,6 +6,7 @@ import { UIProvider } from '@/context/UIContext';
 import { NoteProvider } from '@/context/NoteContext';
 import AnimatePages from '@/components/AnimatePages';
 import { ThemeProvider } from '@/context/ThemeProvider';
+import { HapticProvider } from '@/context/HapticContext';
 
 export const metadata: Metadata = {
   title: 'Walnut Notes',
@@ -32,13 +33,15 @@ export default function RootLayout({
         >
           <UIProvider>
             <NoteProvider>
-              <div className="relative flex min-h-screen flex-col">
-                <main className="flex-grow pb-24">
-                  <AnimatePages>{children}</AnimatePages>
-                </main>
-                <BottomNavBar />
-              </div>
-              <Toaster />
+              <HapticProvider>
+                <div className="relative flex min-h-screen flex-col">
+                  <main className="flex-grow pb-24">
+                    <AnimatePages>{children}</AnimatePages>
+                  </main>
+                  <BottomNavBar />
+                </div>
+                <Toaster />
+              </HapticProvider>
             </NoteProvider>
           </UIProvider>
         </ThemeProvider>
