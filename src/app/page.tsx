@@ -79,15 +79,6 @@ export default function Home() {
   }, [selectedId, selectedVoiceNoteId, isCreatingNote, isCreatingVoiceNote, isCreatingPhotoNote, setIsNoteEditorOpen]);
 
   useEffect(() => {
-    const isCreating = isCreatingNote || isCreatingVoiceNote || isCreatingPhotoNote;
-    if (isCreating && newNoteId === null) {
-      setNewNoteId(Date.now());
-    } else if (!isCreating && newNoteId !== null) {
-      setNewNoteId(null);
-    }
-  }, [isCreatingNote, isCreatingVoiceNote, isCreatingPhotoNote, newNoteId, setNewNoteId]);
-
-  useEffect(() => {
     if (highlightedId) {
       const timer = setTimeout(() => {
         setHighlightedId(null);
@@ -108,6 +99,7 @@ export default function Home() {
     setIsCreatingNote(false);
     setIsCreatingVoiceNote(false);
     setIsCreatingPhotoNote(false);
+    setNewNoteId(null);
   };
 
   const handleSaveNewNote = (noteData: { title: string; content: string }) => {

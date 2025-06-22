@@ -17,7 +17,7 @@ const navItems = [
   { href: '/profile', icon: Settings, label: 'Settings' },
 ];
 
-const creationMenuItems = [
+const creationMenuItems: {id: 'photo' | 'voice' | 'text', href: string, icon: React.ElementType, label: string}[] = [
   { id: 'photo', href: '/create-photo', icon: Camera, label: 'Photo Note' },
   { id: 'voice', href: '/create-voice', icon: Mic, label: 'Voice Note' },
   { id: 'text', href: '/create', icon: FileText, label: 'Text Note' },
@@ -39,9 +39,7 @@ export default function BottomNavBar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { 
     isNoteEditorOpen, 
-    setIsCreatingNote, 
-    setIsCreatingVoiceNote, 
-    setIsCreatingPhotoNote,
+    startCreatingNote,
     isCreatingNote,
     isCreatingVoiceNote,
     isCreatingPhotoNote,
@@ -69,16 +67,8 @@ export default function BottomNavBar() {
     setIsMenuOpen(false);
   }, [pathname]);
 
-  const handleCreateClick = (id: string) => {
-    if (id === 'text') {
-      setIsCreatingNote(true);
-    }
-    if (id === 'voice') {
-      setIsCreatingVoiceNote(true);
-    }
-    if (id === 'photo') {
-      setIsCreatingPhotoNote(true);
-    }
+  const handleCreateClick = (id: 'text' | 'voice' | 'photo') => {
+    startCreatingNote(id);
     setIsMenuOpen(false);
   }
 
