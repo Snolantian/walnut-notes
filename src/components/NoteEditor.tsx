@@ -77,7 +77,7 @@ export default function NoteEditor({ note, layoutId, onClose, onSave, isCreating
     : layoutId
     ? { 
         layoutId: layoutId,
-        transition: { type: 'spring', stiffness: 300, damping: 35 } 
+        transition: { type: 'spring', stiffness: 500, damping: 40, mass: 1 } 
       }
     : {
         initial: { opacity: 0, scale: 0.9, y: 0 },
@@ -127,9 +127,6 @@ export default function NoteEditor({ note, layoutId, onClose, onSave, isCreating
                         fill 
                         className="object-contain" 
                         data-ai-hint="photo note"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ duration: 0.4, delay: 0.15, ease: 'easeIn' }}
                     />
                 </motion.div>
             )}

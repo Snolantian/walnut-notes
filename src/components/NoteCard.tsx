@@ -11,12 +11,11 @@ type NoteCardProps = Note & HTMLAttributes<HTMLElement> & {
   isHighlighted?: boolean;
   isDeleting?: boolean;
   onDeleteClick?: () => void;
-  isEditorOpen?: boolean;
 };
 
 const MotionImage = motion(Image);
 
-export default function NoteCard({ id, title, content, date, type, audioSrc, imageSrc, className, isHighlighted, isDeleting, onDeleteClick, isEditorOpen, ...props }: NoteCardProps) {
+export default function NoteCard({ id, title, content, date, type, audioSrc, imageSrc, className, isHighlighted, isDeleting, onDeleteClick, ...props }: NoteCardProps) {
   return (
     <article 
       className={cn(
@@ -50,7 +49,7 @@ export default function NoteCard({ id, title, content, date, type, audioSrc, ima
         {type === 'photo' && imageSrc && (
            <motion.div
             layoutId={`photo-container-${id}`}
-            className="relative aspect-video bg-muted"
+            className="relative w-full aspect-video bg-muted"
            >
              <MotionImage
                src={imageSrc}
@@ -58,8 +57,6 @@ export default function NoteCard({ id, title, content, date, type, audioSrc, ima
                fill
                className="object-contain"
                data-ai-hint="photo note"
-               animate={{ opacity: isEditorOpen ? 0 : 1 }}
-               transition={{ duration: 0.2, ease: 'easeOut' }}
              />
           </motion.div>
         )}
