@@ -100,6 +100,14 @@ export default function Home() {
     handleCloseAndHighlight(selectedId);
   }
 
+  const handleUpdateVoiceNote = (noteData: { title: string }) => {
+    if (selectedVoiceNoteId) {
+      updateNote(selectedVoiceNoteId, noteData);
+      setLastVisitedNoteId(selectedVoiceNoteId);
+    }
+    handleCloseAndHighlight(selectedVoiceNoteId);
+  };
+
   const handleSaveNewVoiceNote = (noteData: Omit<Note, 'id' | 'date'>) => {
     const newId = addNote(noteData);
     if (newId !== -1) {
@@ -251,6 +259,7 @@ export default function Home() {
             note={selectedVoiceNote}
             layoutId={`note-card-${selectedVoiceNote.id}`}
             onClose={() => handleCloseAndHighlight(selectedVoiceNote.id)}
+            onSave={handleUpdateVoiceNote}
           />
         )}
         {isCreatingNote && temporaryNewNote && (

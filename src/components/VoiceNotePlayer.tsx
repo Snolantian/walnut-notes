@@ -7,16 +7,19 @@ import { Button } from './ui/button';
 import VoiceWaveform from './VoiceWaveform';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Input } from './ui/input';
 
 interface VoiceNotePlayerProps {
   note: Note;
   layoutId: string;
   onClose: () => void;
+  onSave?: (updatedData: { title: string }) => void;
 }
 
-export default function VoiceNotePlayer({ note, layoutId, onClose }: VoiceNotePlayerProps) {
+export default function VoiceNotePlayer({ note, layoutId, onClose, onSave }: VoiceNotePlayerProps) {
     const [isPlaying, setIsPlaying] = useState(false);
     const [isReady, setIsReady] = useState(false);
+    const [title, setTitle] = useState(note.title);
     const audioRef = useRef<HTMLAudioElement>(null);
 
     useEffect(() => {
@@ -37,7 +40,6 @@ export default function VoiceNotePlayer({ note, layoutId, onClose }: VoiceNotePl
         audio.addEventListener('ended', handleEnded);
         audio.addEventListener('canplay', handleCanPlay);
 
-        // In case the canplay event was already fired
         if (audio.readyState >= 2) {
             handleCanPlay();
         }
@@ -60,6 +62,14 @@ export default function VoiceNotePlayer({ note, layoutId, onClose }: VoiceNotePl
         }
     }
 
+    const handleClose = () => {
+        const hasChanges = title.trim() && title.trim() !== note.title;
+        if (onSave && hasChanges) {
+            onSave({ title: title.trim() });
+        }
+        onClose();
+    };
+
   return (
     <>
       <motion.div
@@ -68,7 +78,7 @@ export default function VoiceNotePlayer({ note, layoutId, onClose }: VoiceNotePl
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.3, ease: 'circOut' }}
-        onClick={onClose}
+        onClick={handleClose}
         aria-hidden="true"
       ></motion.div>
 
@@ -80,10 +90,16 @@ export default function VoiceNotePlayer({ note, layoutId, onClose }: VoiceNotePl
         >
           <div className="flex flex-col h-full w-full justify-between">
             <header className="flex items-center p-4 border-b">
-              <Button variant="ghost" size="icon" onClick={onClose} aria-label="Go back">
+              <Button variant="ghost" size="icon" onClick={handleClose} aria-label="Go back">
                 <ArrowLeft />
               </Button>
-              <h1 className="flex-1 text-2xl font-bold text-center font-headline pr-10">{note.title}</h1>
+              <Input
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Voice Note Title"
+                className="flex-1 text-2xl font-bold text-center font-headline bg-transparent border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 h-auto p-0 pr-10"
+                aria-label="Voice note title"
+              />
             </header>
 
             <main className="flex-grow flex flex-col items-center justify-center p-6 space-y-8">
