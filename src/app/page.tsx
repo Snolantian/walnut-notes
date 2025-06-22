@@ -114,8 +114,8 @@ export default function Home() {
     <div className="container mx-auto px-4 py-8">
       <h1 className="mb-8 text-4xl font-bold text-primary font-headline">Pinned Notes</h1>
       <motion.div
-        animate={{ filter: isNoteEditorOpen ? 'blur(4px)' : 'blur(0px)' }}
-        transition={{ type: 'spring', stiffness: 100 }}
+        animate={{ filter: isNoteEditorOpen ? 'blur(10px)' : 'blur(0px)' }}
+        transition={{ type: 'spring', stiffness: 500, damping: 40, mass: 1 }}
       >
         <motion.div
           className="gap-4 space-y-4 sm:columns-2 lg:columns-3"
