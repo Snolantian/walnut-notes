@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useAnimation } from 'framer-motion';
 import { Button } from './ui/button';
 import { ArrowRight, Camera, FileText, Mic, MousePointerClick, Trash2, Check, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -145,7 +145,7 @@ const illustrationVariants = {
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.1,
+      staggerChildren: 0.15,
     },
   },
 };
@@ -158,7 +158,7 @@ const pathVariants = {
     transition: {
       type: 'spring',
       stiffness: 200,
-      damping: 20,
+      damping: 15,
     },
   },
 };
@@ -217,9 +217,9 @@ function WelcomeIllustration() {
 
 function CreateIllustration() {
   const icons = [
-    { component: Camera,   key: 'camera', pos: { y: -70, x: 0 } },
-    { component: Mic,      key: 'mic',    pos: { y: 40, x: -60 } },
-    { component: FileText, key: 'text',   pos: { y: 40, x: 60 } },
+    { component: Camera,   key: 'camera', pos: { y: -75, x: 0 } },
+    { component: Mic,      key: 'mic',    pos: { y: 45, x: -65 } },
+    { component: FileText, key: 'text',   pos: { y: 45, x: 65 } },
   ];
   const [isOpen, setIsOpen] = useState(false);
 
@@ -274,7 +274,6 @@ function CreateIllustration() {
             variants={iconVariants}
             initial="closed"
             animate={isOpen ? 'open' : 'closed'}
-            exit="closed"
             className="absolute w-14 h-14 bg-secondary text-secondary-foreground rounded-lg flex items-center justify-center shadow-md"
           >
             <item.component size={32} />
@@ -283,7 +282,6 @@ function CreateIllustration() {
       <motion.div
         className="relative z-10 w-20 h-20 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg"
         variants={plusVariants}
-        initial="closed"
         animate={isOpen ? 'open' : 'closed'}
         transition={{ type: 'spring', stiffness: 300, damping: 20 }}
       >
@@ -294,77 +292,160 @@ function CreateIllustration() {
 }
 
 function EditIllustration() {
-  return (
-    <div className="relative w-40 h-32">
-      <motion.div 
-        className="absolute top-1/2 left-1/2 w-48"
-        initial={{ scale: 0.6, x: '-50%', y: '-50%' }}
-        animate={{ scale: 1, transition: { type: 'spring', stiffness: 260, damping: 20, delay: 0.5 } }}
-      >
-        <div className="p-4 bg-card rounded-lg border">
-          <div className="w-full h-2 rounded bg-muted-foreground/30 mb-2"></div>
-          <div className="w-3/4 h-2 rounded bg-muted-foreground/20"></div>
-        </div>
-      </motion.div>
+  const [isExpanded, setIsExpanded] = useState(false);
 
-       <motion.div 
-        className="absolute top-1/3 left-1/4"
-        initial={{ scale: 0, opacity: 0, x: '-50%', y: '-50%' }}
-        animate={{ scale: 1, opacity: 1, transition: { type: 'spring', stiffness: 260, damping: 20, delay: 0.2 } }}
-       >
-         <div className="p-2 bg-card rounded-lg border w-24">
-            <div className="w-full h-1.5 rounded bg-muted-foreground/30 mb-1.5"></div>
-            <div className="w-3/4 h-1.5 rounded bg-muted-foreground/20"></div>
-         </div>
-       </motion.div>
-      
-      <motion.div 
-        className="absolute top-1/2 left-1/2"
-        initial={{ opacity: 0, scale: 0 }}
-        animate={{ opacity: 1, scale: 1, transition: { delay: 0.8 } }}
+  useEffect(() => {
+    const sequence = () => {
+      setIsExpanded(false);
+      setTimeout(() => setIsExpanded(true), 1500);
+    };
+    sequence();
+    const interval = setInterval(sequence, 3000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const pointerVariants = {
+    initial: { opacity: 0, scale: 0 },
+    animate: { 
+      opacity: 1, 
+      scale: 1, 
+      transition: { delay: 0.8, type: 'spring', stiffness: 300, damping: 20 } 
+    },
+    exit: { opacity: 0, scale: 0 },
+  };
+
+  return (
+    <div className="relative w-48 h-48 flex items-center justify-center">
+      <motion.div
+        layout
+        transition={{ type: 'spring', stiffness: 300, damping: 25 }}
+        className={cn(
+          "bg-card rounded-lg border p-4 shadow-md",
+          isExpanded ? "w-48" : "w-24 absolute"
+        )}
+        style={isExpanded ? {} : { top: '35%', left: '25%' }}
       >
-        <MousePointerClick size={32} className="text-primary" />
+        <motion.div layout="position" className="w-full h-2 rounded bg-muted-foreground/30 mb-2"></motion.div>
+        <motion.div layout="position" className="w-3/4 h-2 rounded bg-muted-foreground/20 mb-2"></motion.div>
+        {isExpanded && (
+           <motion.div layout="position" className="w-full h-2 rounded bg-muted-foreground/20"></motion.div>
+        )}
       </motion.div>
+      
+      <AnimatePresence>
+      {!isExpanded && (
+        <motion.div
+          variants={pointerVariants}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          className="absolute"
+          style={{ top: '60%', left: '45%' }}
+        >
+          <MousePointerClick size={32} className="text-primary" />
+        </motion.div>
+      )}
+      </AnimatePresence>
     </div>
   )
 }
 
 function DeleteIllustration() {
+  const [isHolding, setIsHolding] = useState(false);
+  const controls = useAnimation();
+
+  useEffect(() => {
+    const sequence = async () => {
+      setIsHolding(false);
+      controls.set({ pathLength: 0 });
+      await new Promise(res => setTimeout(res, 800));
+      setIsHolding(true);
+      await controls.start({ pathLength: 1, transition: { duration: 1, ease: "easeInOut" } });
+    };
+
+    const interval = setInterval(sequence, 3000);
+    sequence();
+    return () => clearInterval(interval);
+  }, [controls]);
+
   return (
-     <div className="relative w-40 h-32 flex items-center justify-center">
-        <motion.div 
-          className="p-4 bg-card rounded-lg border w-32"
-          animate={{ scale: [1, 1.05, 1], transition: { delay: 0.5, duration: 0.3 } }}
-        >
+    <div className="relative w-40 h-40 flex items-center justify-center">
+      <motion.div
+        className="absolute"
+        animate={{ scale: isHolding ? 0.95 : 1 }}
+        transition={{ type: 'spring', stiffness: 300, damping: 15 }}
+      >
+        <div className="p-4 bg-card rounded-lg border w-32 shadow-md">
           <div className="w-full h-2 rounded bg-muted-foreground/30 mb-2"></div>
           <div className="w-3/4 h-2 rounded bg-muted-foreground/20"></div>
-        </motion.div>
-        
-        <motion.div 
-          className="absolute w-8 h-8 rounded-full bg-destructive flex items-center justify-center"
-          initial={{ scale: 0, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1, transition: { delay: 0.8, type: 'spring' } }}
-        >
-          <Trash2 size={16} className="text-destructive-foreground" />
-        </motion.div>
-     </div>
+        </div>
+      </motion.div>
+      
+      <svg className="absolute w-full h-full -rotate-90" viewBox="0 0 100 100">
+        <motion.circle
+          cx="50"
+          cy="50"
+          r="45"
+          stroke="hsl(var(--destructive))"
+          strokeWidth="4"
+          fill="transparent"
+          animate={controls}
+        />
+      </svg>
+      
+      <AnimatePresence>
+        {isHolding && (
+          <motion.div 
+            className="absolute z-10 w-10 h-10 rounded-full bg-destructive flex items-center justify-center shadow-lg"
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1, transition: { delay: 1, type: 'spring' } }}
+          >
+            <Trash2 size={20} className="text-destructive-foreground" />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
 
 function DoneIllustration() {
   return (
     <motion.div
-      className="w-32 h-32 rounded-full bg-primary/20 flex items-center justify-center"
-      initial={{ scale: 0, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1, transition: { type: 'spring' } }}
+      className="w-32 h-32"
+      initial="hidden"
+      animate="visible"
+      variants={{
+        hidden: { opacity: 0 },
+        visible: { 
+          opacity: 1,
+          transition: { type: 'spring', stiffness: 200, damping: 20 }
+        },
+      }}
     >
-      <motion.div
-        initial={{ pathLength: 0 }}
-        animate={{ pathLength: 1 }}
-        transition={{ duration: 0.5, ease: 'easeInOut', delay: 0.3 }}
-      >
-        <Check size={64} className="text-primary" strokeWidth={3} />
-      </motion.div>
+      <svg viewBox="0 0 100 100" className="w-full h-full">
+        <motion.circle 
+          cx="50" 
+          cy="50" 
+          r="48" 
+          className="stroke-primary/30 fill-primary/20" 
+          strokeWidth="4" 
+          variants={{
+            hidden: { scale: 0 },
+            visible: { scale: 1, transition: { type: 'spring', duration: 0.5, bounce: 0.4 } }
+          }}
+        />
+        <motion.path
+          d="M25 50 L45 70 L75 30"
+          fill="transparent"
+          strokeWidth="8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="stroke-primary"
+          initial={{ pathLength: 0 }}
+          animate={{ pathLength: 1 }}
+          transition={{ duration: 0.4, ease: 'easeInOut', delay: 0.3 }}
+        />
+      </svg>
     </motion.div>
   );
 }
