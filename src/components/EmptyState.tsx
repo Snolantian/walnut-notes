@@ -72,10 +72,10 @@ const EmptyStateIllustration = () => (
 );
 
 export default function EmptyState() {
-  const { setIsCreatingNote } = useUI();
+  const { startCreatingNote } = useUI();
   
   const handleCreateNote = () => {
-    setIsCreatingNote(true);
+    startCreatingNote('text');
   }
 
   return (
