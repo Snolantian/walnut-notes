@@ -30,8 +30,11 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
+  // Effect to get mic permission and set up the recorder
   useEffect(() => {
-    async function getMicPermission() {
+    if (recordingStatus !== 'idle') return;
+
+    async function setupRecorder() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         setRecordingStatus('permission_denied');
         return;
@@ -53,6 +56,9 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
         
         mediaRecorder.onstop = () => {
             setRecordingStatus('stopped');
+            // Stop the tracks once recording is complete
+            streamRef.current?.getTracks().forEach(track => track.stop());
+            streamRef.current = null;
         };
 
       } catch (err) {
@@ -66,17 +72,17 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
       }
     }
     
-    if (recordingStatus === 'idle') {
-        getMicPermission();
-    }
-    
+    setupRecorder();
+  }, [toast, recordingStatus]);
+  
+  // Effect to handle cleanup only on component unmount
+  useEffect(() => {
     return () => {
       if (streamRef.current) {
         streamRef.current.getTracks().forEach(track => track.stop());
-        streamRef.current = null;
       }
-    };
-  }, [toast, recordingStatus]);
+    }
+  }, []);
 
   useEffect(() => {
     if (recordingStatus === 'stopped' && audioChunks.length > 0) {
@@ -105,9 +111,6 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
   const stopRecording = () => {
     if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
         mediaRecorderRef.current.stop();
-        if (streamRef.current) {
-            streamRef.current.getTracks().forEach(track => track.stop());
-        }
     }
   };
   
@@ -125,7 +128,7 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
   const handleDiscard = () => {
     setAudioUrl(null);
     setAudioChunks([]);
-    setRecordingStatus('idle'); // This will re-trigger permission request and setup
+    setRecordingStatus('idle'); // This will re-trigger the setup effect
     setTitle('');
   };
 
@@ -157,7 +160,7 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
                         initial="initial"
                         animate="animate"
                         exit="exit"
-                        className="bg-card shadow-2xl flex flex-col items-center justify-center gap-4 origin-center w-64 h-64 rounded-full p-4"
+                        className="bg-card shadow-2xl flex flex-col items-center justify-center gap-4 origin-center w-64 h-64 rounded-full p-4 sm:w-72 sm:h-72"
                     >
                         {recordingStatus === 'recording' ? (
                             <div className="flex flex-col items-center gap-4 text-center">
@@ -181,7 +184,7 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
                                 <p className="font-medium">Ready to Record</p>
                                 )}
 
-                                <Button onClick={startRecording} size="lg" className="rounded-full w-24 h-24 text-lg sm:w-28 sm:h-28" disabled={recordingStatus === 'permission_denied'}>
+                                <Button onClick={startRecording} size="lg" className="rounded-full w-24 h-24 text-lg" disabled={recordingStatus !== 'idle'}>
                                 Start
                                 </Button>
                             </div>
