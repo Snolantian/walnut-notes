@@ -167,7 +167,7 @@ export default function Home() {
         <h1 className="mb-8 text-4xl font-bold text-primary font-headline">Your Notes</h1>
         {isLoaded && (
           <motion.div
-            className="gap-4 space-y-4 sm:columns-2 lg:columns-3"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
             variants={containerVariants}
             initial="hidden"
             animate="visible"
@@ -187,7 +187,7 @@ export default function Home() {
                     e.stopPropagation();
                     handleCardClick(note.id);
                   }}
-                  className="break-inside-avoid cursor-pointer"
+                  className="cursor-pointer"
                   aria-label={`View note: ${note.title}`}
                 >
                   <NoteCard
