@@ -1,6 +1,6 @@
 "use client";
 
-import { Home, Plus, Settings, FileText, Mic, Camera, Sparkles } from 'lucide-react';
+import { Home, Plus, Settings, FileText, Mic, Camera } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -17,7 +17,6 @@ const navItems = [
 ];
 
 const creationMenuItems = [
-  { id: 'ai', href: '/create-ai', icon: Sparkles, label: 'AI Note' },
   { id: 'photo', href: '/create-photo', icon: Camera, label: 'Photo Note' },
   { id: 'voice', href: '/create-voice', icon: Mic, label: 'Voice Note' },
   { id: 'text', href: '/create', icon: FileText, label: 'Text Note' },
@@ -128,25 +127,13 @@ export default function BottomNavBar() {
                         >
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              {menuItem.id === 'text' || menuItem.id === 'voice' || menuItem.id === 'photo' ? (
-                                <Button
-                                    aria-label={menuItem.label}
-                                    className="flex items-center justify-center w-14 h-14 rounded-lg bg-secondary text-secondary-foreground shadow-md transition-transform duration-200 hover:scale-110 active:scale-95"
-                                    onClick={() => handleCreateClick(menuItem.id)}
-                                >
-                                    <menuItem.icon className="w-7 h-7" />
-                                </Button>
-                              ) : (
-                                <Button asChild
-                                    aria-label={menuItem.label}
-                                    className="flex items-center justify-center w-14 h-14 rounded-lg bg-secondary text-secondary-foreground shadow-md transition-transform duration-200 hover:scale-110 active:scale-95"
-                                >
-                                    <Link href={menuItem.href}>
-                                        <menuItem.icon className="w-7 h-7" />
-                                    </Link>
-                                </Button>
-                              )}
-
+                              <Button
+                                  aria-label={menuItem.label}
+                                  className="flex items-center justify-center w-14 h-14 rounded-lg bg-secondary text-secondary-foreground shadow-md transition-transform duration-200 hover:scale-110 active:scale-95"
+                                  onClick={() => handleCreateClick(menuItem.id)}
+                              >
+                                  <menuItem.icon className="w-7 h-7" />
+                              </Button>
                             </TooltipTrigger>
                             <TooltipContent side="right" sideOffset={10}>
                               <p>{menuItem.label}</p>
