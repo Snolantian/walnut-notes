@@ -256,6 +256,7 @@ export default function Home() {
                         isHighlighted={note.id === highlightedId}
                         isDeleting={note.id === deletingId}
                         onDeleteClick={() => handleDelete(note.id)}
+                        isEditorOpen={isNoteEditorOpen}
                       />
                     </motion.div>
                   ))}
