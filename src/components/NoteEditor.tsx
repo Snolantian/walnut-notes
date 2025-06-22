@@ -137,7 +137,7 @@ export default function NoteEditor({ note, layoutId, onClose, onSave }: NoteEdit
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                   placeholder="Start writing..."
-                  className="w-full h-full text-lg border-none shadow-none focus-visible:ring-0 resize-none p-0 leading-relaxed bg-transparent"
+                  className="w-full h-full text-lg border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 resize-none p-0 leading-relaxed bg-transparent"
                   aria-label="Note content"
                   style={{ caretColor: showCaret ? 'auto' : 'transparent' }}
                 />
