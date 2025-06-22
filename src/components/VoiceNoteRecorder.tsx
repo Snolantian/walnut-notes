@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 interface VoiceNoteRecorderProps {
   onClose: () => void;
   onSave: (noteData: Omit<Note, 'id' | 'date'>) => void;
+  layoutId?: string;
 }
 
 type RecordingStatus = 'idle' | 'permission_denied' | 'recording' | 'stopped';
@@ -22,7 +23,7 @@ const recorderContentVariants = {
     exit: { opacity: 0, scale: 0.8, transition: { duration: 0.2 } },
 };
 
-const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
+const VoiceNoteRecorder = ({ onClose, onSave, layoutId }: VoiceNoteRecorderProps) => {
   const { toast } = useToast();
   const [recordingStatus, setRecordingStatus] = useState<RecordingStatus>('idle');
   const [audioChunks, setAudioChunks] = useState<Blob[]>([]);
@@ -132,12 +133,19 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
     setTitle('');
   };
 
-  const animationProps = {
-    initial: { opacity: 0, scale: 0.3, y: '60%' },
-    animate: { opacity: 1, scale: 1, y: 0 },
-    exit: { opacity: 0, scale: 0.3, y: '60%', transition: { duration: 0.2, ease: 'easeOut' } },
-    transition: { type: 'spring', stiffness: 400, damping: 35 }
-  };
+  const animationProps = layoutId
+  ? {
+      layoutId: layoutId,
+      transition: { type: 'spring', stiffness: 500, damping: 40, mass: 1 },
+    }
+  : {
+      initial: { opacity: 0, scale: 0.3, y: '60%' },
+      animate: { opacity: 1, scale: 1, y: 0 },
+      exit: { opacity: 0, scale: 0.3, y: '60%', transition: { duration: 0.2, ease: 'easeOut' } },
+      transition: { type: 'spring', stiffness: 400, damping: 35 },
+    };
+    
+  const springTransition = { type: 'spring', stiffness: 400, damping: 30 };
 
   return (
     <>
@@ -158,7 +166,7 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
         >
           <motion.div
             layout
-            transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+            transition={springTransition}
             className={cn(
               "relative bg-card shadow-2xl flex flex-col items-center justify-center",
               isReviewing 
@@ -168,9 +176,10 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
           >
             <motion.div
               layout
+              transition={springTransition}
               className="absolute top-2 right-2 z-10"
               initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1, transition: { type: 'spring', stiffness: 500, damping: 30, delay: 0.1 } }}
+              animate={{ scale: 1, opacity: 1, transition: { type: 'spring', stiffness: 500, damping: 30, delay: 0.2 } }}
               exit={{ scale: 0, opacity: 0, transition: { duration: 0.15 } }}
             >
               <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close" className="bg-card/50 rounded-full shadow-lg">
@@ -180,6 +189,9 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
 
             <motion.div
               className="w-full h-full flex items-center justify-center overflow-hidden"
+              animate={{ opacity: 1 }}
+              initial={{ opacity: 0 }}
+              transition={{ delay: 0.1, duration: 0.2 }}
             >
               <AnimatePresence mode="wait">
                   {!isReviewing ? (
