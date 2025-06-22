@@ -1,6 +1,6 @@
 "use client";
 
-import { Home, Plus, User, FileText, Mic, Camera, Sparkles } from 'lucide-react';
+import { Home, Plus, Settings, FileText, Mic, Camera, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -12,7 +12,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 const navItems = [
   { href: '/', icon: Home, label: 'Home' },
   { href: '/create', icon: Plus, label: 'Create' },
-  { href: '/profile', icon: User, label: 'Profile' },
+  { href: '/profile', icon: Settings, label: 'Settings' },
 ];
 
 const creationMenuItems = [
