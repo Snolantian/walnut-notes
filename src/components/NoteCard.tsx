@@ -2,10 +2,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { cn } from "@/lib/utils";
 import type { HTMLAttributes } from "react";
 import type { Note } from "@/context/NoteContext";
-import VoiceWaveform from "./VoiceWaveform";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
-import { X } from "lucide-react";
+import { Waves, X } from "lucide-react";
 
 type NoteCardProps = Note & HTMLAttributes<HTMLElement> & {
   isHighlighted?: boolean;
@@ -44,15 +43,17 @@ export default function NoteCard({ id, title, content, date, type, audioSrc, ima
       </AnimatePresence>
 
       <Card className="h-full transition-shadow duration-300 shadow-md hover:shadow-xl overflow-hidden group">
-        {type === 'photo' && imageSrc && (
-           <div className="relative w-full aspect-video bg-muted">
-             <Image
-               src={imageSrc}
-               alt={title}
-               fill
-               className="object-contain"
-               data-ai-hint="photo note"
-             />
+        {(type === 'photo' && imageSrc) && (
+          <div className="relative w-full aspect-video bg-muted">
+            <motion.div layoutId={`note-image-${id}`} className="w-full h-full">
+              <Image
+                src={imageSrc}
+                alt={title}
+                fill
+                className="object-contain"
+                data-ai-hint="photo note"
+              />
+            </motion.div>
           </div>
         )}
         <CardHeader>
@@ -60,13 +61,15 @@ export default function NoteCard({ id, title, content, date, type, audioSrc, ima
           <CardDescription>{date}</CardDescription>
         </CardHeader>
         <CardContent>
-          {type === 'voice' && audioSrc ? (
-            <div className="w-full h-16">
-              <VoiceWaveform />
+          {type === 'voice' && (
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <Waves size={16} />
+              <span className="text-sm font-medium">Voice Note</span>
             </div>
-          ) : type === 'text' || type === 'photo' ? (
+          )}
+          {(type === 'text' || type === 'photo') && (
             <p className="text-card-foreground/80 whitespace-pre-wrap line-clamp-6">{content}</p>
-          ) : null}
+          )}
         </CardContent>
       </Card>
     </article>

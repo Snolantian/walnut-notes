@@ -6,15 +6,14 @@ import { ArrowLeft, Download, Play, Pause, Rewind, FastForward, Maximize2, X } f
 import type { Note } from '@/context/NoteContext';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
-import { Slider } from './ui/slider';
 import { useAudioPlayer } from '@/hooks/useAudioPlayer';
-import VoiceWaveform from './VoiceWaveform';
+import InteractiveWaveform from './InteractiveWaveform';
 
 interface VoiceNotePlayerProps {
   note: Note;
   layoutId: string;
   onClose: () => void;
-  onSave?: (updatedData: { title: string }) => void;
+  onSave?: (updatedData: { title:string }) => void;
 }
 
 const formatTime = (seconds: number) => {
@@ -26,7 +25,7 @@ const formatTime = (seconds: number) => {
 
 const springTransition = {
   type: 'spring',
-  stiffness: 400,
+  stiffness: 500,
   damping: 40,
   mass: 1,
 };
@@ -53,24 +52,47 @@ export default function VoiceNotePlayer({ note, layoutId, onClose, onSave }: Voi
     const containerVariants = {
         collapsed: {
             position: 'relative',
-            height: 'auto',
+            height: isExpanded ? '100%' : 'auto',
             width: '100%',
+            maxHeight: '95vh',
             maxWidth: '28rem',
-            borderRadius: '0.5rem',
+            borderRadius: '0.75rem',
             overflow: 'hidden',
         },
         expanded: {
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            height: '100dvh',
-            width: '100vw',
+            position: 'relative',
+            height: '100%',
+            width: '100%',
+            maxHeight: '95vh',
             maxWidth: '100vw',
-            borderRadius: '0px',
+            borderRadius: '0.75rem',
             overflow: 'hidden',
         },
     };
     
+    const playerWrapperVariants = {
+      collapsed: {
+        position: 'fixed',
+        top: '50%',
+        left: '50%',
+        x: '-50%',
+        y: '-50%',
+        width: 'calc(100% - 2rem)',
+        height: 'auto',
+        maxHeight: '95vh',
+        maxWidth: '28rem',
+      },
+      expanded: {
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        width: '100vw',
+        height: '100dvh',
+        maxHeight: '100dvh',
+        maxWidth: '100vw',
+      },
+    }
+
   return (
     <>
       <motion.div
@@ -86,14 +108,18 @@ export default function VoiceNotePlayer({ note, layoutId, onClose, onSave }: Voi
         aria-hidden="true"
       ></motion.div>
 
-      <div className="fixed inset-0 flex items-center justify-center p-0 sm:p-4 z-[60] pointer-events-none">
+      <motion.div
+        variants={playerWrapperVariants}
+        initial="collapsed"
+        animate={isExpanded ? 'expanded' : 'collapsed'}
+        transition={springTransition}
+        className="z-[60] pointer-events-none flex items-center justify-center"
+      >
         <motion.div
           layoutId={layoutId}
-          variants={containerVariants}
-          initial="collapsed"
-          animate={isExpanded ? 'expanded' : 'collapsed'}
           transition={springTransition}
-          className="bg-card shadow-2xl pointer-events-auto flex flex-col"
+          className="bg-card shadow-2xl pointer-events-auto flex flex-col w-full h-full"
+          style={{ borderRadius: '0.75rem' }}
         >
           <motion.header 
             layout="position"
@@ -115,104 +141,70 @@ export default function VoiceNotePlayer({ note, layoutId, onClose, onSave }: Voi
             </Button>
           </motion.header>
 
-          <motion.main className="flex-grow flex flex-col justify-center p-4 sm:p-6 overflow-hidden">
+          <motion.main className="flex-grow flex flex-col justify-center items-center p-4 sm:p-6 overflow-hidden">
              <AnimatePresence mode="wait">
                <motion.div
                  key={isExpanded ? 'expanded-view' : 'collapsed-view'}
                  initial={{ opacity: 0, y: 20 }}
                  animate={{ opacity: 1, y: 0, transition: { ...springTransition, delay: 0.15 } }}
                  exit={{ opacity: 0, y: -20, transition: { duration: 0.2 } }}
-                 className="flex flex-col items-center justify-around h-full gap-4"
+                 className="flex flex-col items-center justify-around w-full h-full gap-4"
                >
-                  { isExpanded ? (
-                    <>
-                        <VoiceWaveform isPlaying={isPlaying} barCount={80} className="w-full h-48 max-w-2xl" />
-                        <div className="w-full max-w-md space-y-4">
-                            <div className="flex justify-between items-center text-sm text-muted-foreground">
-                                <span>{formatTime(currentTime)}</span>
-                                <span>{formatTime(duration)}</span>
-                            </div>
-                            <Slider
-                                value={[currentTime]}
-                                max={duration || 100}
-                                step={0.1}
-                                onValueChange={(value) => seekTo(value[0])}
-                                disabled={!isReady}
-                            />
-                        </div>
-                        <div className="flex items-center justify-center gap-4 sm:gap-8">
-                            <Button size="icon" variant="ghost" className="w-16 h-16 rounded-full transition-shadow hover:shadow-glow-sm" onClick={() => seekRelative(-15)}>
-                                <Rewind className="w-8 h-8" />
-                            </Button>
-                            <motion.button
-                                onClick={togglePlayPause}
-                                whileTap={{ scale: 0.9 }}
-                                transition={springTransition}
-                                className="w-20 h-20 bg-primary text-primary-foreground rounded-full flex items-center justify-center shadow-lg transition-shadow hover:shadow-glow-md"
-                                aria-label={isPlaying ? 'Pause' : 'Play'}
-                            >
-                                <AnimatePresence mode="wait" initial={false}>
-                                    <motion.div
-                                        key={isPlaying ? 'pause' : 'play'}
-                                        initial={{ opacity: 0, scale: 0.5 }}
-                                        animate={{ opacity: 1, scale: 1 }}
-                                        exit={{ opacity: 0, scale: 0.5 }}
-                                        transition={{duration: 0.2}}
-                                    >
-                                        {isPlaying ? <Pause className="w-10 h-10" /> : <Play className="w-10 h-10 fill-current" />}
-                                    </motion.div>
-                                </AnimatePresence>
-                            </motion.button>
-                            <Button size="icon" variant="ghost" className="w-16 h-16 rounded-full transition-shadow hover:shadow-glow-sm" onClick={() => seekRelative(15)}>
-                                <FastForward className="w-8 h-8" />
-                            </Button>
-                        </div>
-                    </>
-                  ) : (
-                    <>
-                        <motion.div 
-                            className="w-full h-20 cursor-pointer"
-                            onClick={() => setIsExpanded(true)}
-                        >
-                            <VoiceWaveform isPlaying={isPlaying} barCount={60} />
-                        </motion.div>
-                        <div className="w-full max-w-md space-y-2">
-                             <div className="flex justify-between items-center text-sm text-muted-foreground">
-                                <span>{formatTime(currentTime)}</span>
-                                <span>{formatTime(duration)}</span>
-                            </div>
-                            <Slider
-                                value={[currentTime]}
-                                max={duration || 100}
-                                step={0.1}
-                                onValueChange={(value) => seekTo(value[0])}
-                                disabled={!isReady}
-                            />
-                        </div>
-                        <div className="flex items-center justify-center gap-4">
-                             <motion.button
-                                onClick={togglePlayPause}
-                                whileTap={{ scale: 0.9 }}
-                                transition={springTransition}
-                                className="w-16 h-16 bg-primary text-primary-foreground rounded-full flex items-center justify-center shadow-md transition-shadow hover:shadow-glow-sm"
-                                aria-label={isPlaying ? 'Pause' : 'Play'}
-                            >
-                                {isPlaying ? <Pause className="w-8 h-8" /> : <Play className="w-8 h-8 fill-current" />}
-                            </motion.button>
-                             <Button asChild variant="outline">
-                                <a href={note.audioSrc} download={getFileName()}>
-                                    <Download className="mr-2" />
-                                    Download
-                                </a>
-                            </Button>
-                        </div>
-                    </>
+                  <div className="w-full flex-grow flex items-center justify-center">
+                    <InteractiveWaveform 
+                      duration={duration} 
+                      currentTime={currentTime} 
+                      onSeek={seekTo}
+                      isPlaying={isPlaying}
+                      isExpanded={isExpanded}
+                    />
+                  </div>
+
+                  <div className="w-full max-w-md flex justify-between items-center text-sm text-muted-foreground font-mono">
+                      <span>{formatTime(currentTime)}</span>
+                      <span>{formatTime(duration)}</span>
+                  </div>
+
+                  <div className="flex items-center justify-center gap-4 sm:gap-8">
+                      <Button size="icon" variant="ghost" className="w-16 h-16 rounded-full transition-transform hover:scale-105 active:scale-95" onClick={() => seekRelative(-15)}>
+                          <Rewind className="w-8 h-8" />
+                      </Button>
+                      <motion.button
+                          onClick={togglePlayPause}
+                          whileTap={{ scale: 0.9 }}
+                          transition={springTransition}
+                          className="w-20 h-20 bg-primary text-primary-foreground rounded-full flex items-center justify-center shadow-lg transition-shadow hover:shadow-glow-md"
+                          aria-label={isPlaying ? 'Pause' : 'Play'}
+                      >
+                          <AnimatePresence mode="wait" initial={false}>
+                              <motion.div
+                                  key={isPlaying ? 'pause' : 'play'}
+                                  initial={{ opacity: 0, scale: 0.5 }}
+                                  animate={{ opacity: 1, scale: 1 }}
+                                  exit={{ opacity: 0, scale: 0.5 }}
+                                  transition={{duration: 0.2}}
+                              >
+                                  {isPlaying ? <Pause className="w-10 h-10" /> : <Play className="w-10 h-10 fill-current" />}
+                              </motion.div>
+                          </AnimatePresence>
+                      </motion.button>
+                      <Button size="icon" variant="ghost" className="w-16 h-16 rounded-full transition-transform hover:scale-105 active:scale-95" onClick={() => seekRelative(15)}>
+                          <FastForward className="w-8 h-8" />
+                      </Button>
+                  </div>
+                  {!isExpanded && (
+                      <Button asChild variant="outline" className="mt-4">
+                        <a href={note.audioSrc} download={getFileName()}>
+                            <Download className="mr-2" />
+                            Download
+                        </a>
+                      </Button>
                   )}
                </motion.div>
              </AnimatePresence>
           </motion.main>
         </motion.div>
-      </div>
+      </motion.div>
     </>
   );
 }
