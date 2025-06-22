@@ -13,7 +13,7 @@ interface CustomAudioPlayerProps {
 }
 
 const formatTime = (seconds: number) => {
-  if (isNaN(seconds)) return '0:00';
+  if (isNaN(seconds) || !isFinite(seconds)) return '0:00';
   const minutes = Math.floor(seconds / 60);
   const remainingSeconds = Math.floor(seconds % 60);
   return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
@@ -35,7 +35,6 @@ export default function CustomAudioPlayer({ src, className, autoPlay = false }: 
     };
 
     const setAudioTime = () => setCurrentTime(audio.currentTime);
-
     const handlePlay = () => setIsPlaying(true);
     const handlePause = () => setIsPlaying(false);
 
@@ -45,14 +44,17 @@ export default function CustomAudioPlayer({ src, className, autoPlay = false }: 
     audio.addEventListener('pause', handlePause);
     audio.addEventListener('ended', handlePause);
 
+    let playTimer: NodeJS.Timeout | undefined;
     if (autoPlay) {
-      const playTimer = setTimeout(() => {
+      playTimer = setTimeout(() => {
         audio.play().catch(e => console.error("Autoplay was prevented:", e));
       }, 300);
-      return () => clearTimeout(playTimer);
     }
 
     return () => {
+      if (playTimer) {
+        clearTimeout(playTimer);
+      }
       audio.removeEventListener('loadedmetadata', setAudioData);
       audio.removeEventListener('timeupdate', setAudioTime);
       audio.removeEventListener('play', handlePlay);
@@ -68,7 +70,7 @@ export default function CustomAudioPlayer({ src, className, autoPlay = false }: 
     if (isPlaying) {
       audio.pause();
     } else {
-      audio.play();
+      audio.play().catch(e => console.error("Play was prevented:", e));
     }
   };
 
@@ -91,7 +93,7 @@ export default function CustomAudioPlayer({ src, className, autoPlay = false }: 
         <Slider
           value={[currentTime]}
           max={duration || 100}
-          step={1}
+          step={0.1}
           onValueChange={handleSliderChange}
           disabled={!duration}
         />
