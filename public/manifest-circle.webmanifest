@@ -1,16 +1,28 @@
+
 {
   "name": "Walnut Notes",
   "short_name": "Walnut",
   "description": "A minimalistic, mid-century modern note-taking app.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f2e3d5",
+  "background_color": "#fdf8f6",
   "theme_color": "#5c4033",
   "icons": [
     {
       "src": "/icon-circle.svg",
       "sizes": "any",
-      "type": "image/svg+xml"
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+        "src": "/icon-192.png",
+        "type": "image/png",
+        "sizes": "192x192"
+    },
+    {
+        "src": "/icon-512.png",
+        "type": "image/png",
+        "sizes": "512x512"
     }
   ]
 }
