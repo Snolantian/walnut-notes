@@ -1,6 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import type { HTMLAttributes } from "react";
+import { type HTMLAttributes, memo } from "react";
 import type { Note } from "@/context/NoteContext";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
@@ -12,7 +12,7 @@ type NoteCardProps = Note & HTMLAttributes<HTMLElement> & {
   onDeleteClick?: () => void;
 };
 
-export default function NoteCard({ id, title, content, date, type, audioSrc, imageSrc, className, isHighlighted, isDeleting, onDeleteClick, ...props }: NoteCardProps) {
+function NoteCard({ id, title, content, date, type, audioSrc, imageSrc, className, isHighlighted, isDeleting, onDeleteClick, ...props }: NoteCardProps) {
   return (
     <article 
       className={cn(
@@ -76,3 +76,5 @@ export default function NoteCard({ id, title, content, date, type, audioSrc, ima
     </article>
   );
 }
+
+export default memo(NoteCard);

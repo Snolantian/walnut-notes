@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useEffect } from 'react';
+import { useMemo, useEffect, memo } from 'react';
 import { motion, useAnimate, PanInfo, TapInfo } from 'framer-motion';
 
 const NUM_BARS = 60;
@@ -13,7 +13,7 @@ interface InteractiveWaveformProps {
   isReady: boolean;
 }
 
-export default function InteractiveWaveform({
+function InteractiveWaveform({
   duration,
   currentTime,
   onSeek,
@@ -91,3 +91,5 @@ export default function InteractiveWaveform({
     </motion.div>
   );
 }
+
+export default memo(InteractiveWaveform);

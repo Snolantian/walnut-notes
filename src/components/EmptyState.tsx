@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { FilePlus2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useUI } from '@/context/UIContext';
+import { memo } from 'react';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -71,7 +72,7 @@ const EmptyStateIllustration = () => (
     </motion.div>
 );
 
-export default function EmptyState() {
+function EmptyState() {
   const { startCreatingNote } = useUI();
   
   const handleCreateNote = () => {
@@ -110,3 +111,5 @@ export default function EmptyState() {
     </motion.div>
   );
 }
+
+export default memo(EmptyState);
