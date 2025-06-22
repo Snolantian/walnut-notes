@@ -2,24 +2,25 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mic, Pause, Play, Save, Trash2, X } from 'lucide-react';
+import { Mic, Save, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import type { Note } from '@/context/NoteContext';
+import { Input } from '@/components/ui/input';
 
 interface VoiceNoteRecorderProps {
   onClose: () => void;
   onSave: (noteData: Omit<Note, 'id' | 'date'>) => void;
 }
 
-type RecordingStatus = 'idle' | 'permission_denied' | 'recording' | 'paused' | 'stopped';
+type RecordingStatus = 'idle' | 'permission_denied' | 'recording' | 'stopped';
 
 const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
   const { toast } = useToast();
   const [recordingStatus, setRecordingStatus] = useState<RecordingStatus>('idle');
   const [audioChunks, setAudioChunks] = useState<Blob[]>([]);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [title, setTitle] = useState('');
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   
@@ -70,6 +71,11 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
 
   const startRecording = () => {
     if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'inactive') {
+        setTitle(`Voice Note ${new Date().toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+          })}`);
         mediaRecorderRef.current.start();
     }
   };
@@ -83,7 +89,7 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
   const handleSave = () => {
     if (!audioUrl) return;
     const noteData = {
-        title: `Voice Note ${new Date().toLocaleDateString()}`,
+        title: title || 'Voice Note',
         content: 'Audio Recording',
         type: 'voice' as const,
         audioSrc: audioUrl,
@@ -95,6 +101,7 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
     setAudioUrl(null);
     setAudioChunks([]);
     setRecordingStatus('idle');
+    setTitle('');
   };
 
   return (
@@ -130,7 +137,7 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
             className="bg-card shadow-2xl flex flex-col items-center justify-center gap-4"
             animate={{
               width: audioUrl ? '24rem' : '16rem',
-              height: audioUrl ? '24rem' : '16rem',
+              height: audioUrl ? 'auto' : '16rem',
               padding: audioUrl ? '1.5rem' : '1rem',
               borderRadius: audioUrl ? '0.75rem' : '9999px',
             }}
@@ -187,7 +194,14 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
                         exit={{ opacity: 0, scale: 0.7 }}
                         className="flex flex-col items-center gap-4 text-center w-full"
                     >
-                         <h3 className="text-xl font-bold font-headline">Recording Complete</h3>
+                         <h3 className="text-xl font-bold font-headline">Review Recording</h3>
+                         <Input
+                           type="text"
+                           placeholder="Voice note title"
+                           value={title}
+                           onChange={(e) => setTitle(e.target.value)}
+                           className="text-center"
+                         />
                          <audio ref={audioRef} src={audioUrl} controls className="w-full h-10" />
                          <div className="flex w-full gap-4 mt-2">
                             <Button onClick={handleDiscard} variant="outline" className="flex-1">
