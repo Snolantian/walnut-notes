@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useContext, useRef } from 'react';
@@ -12,11 +11,12 @@ import { NoteContext, type Note } from '@/context/NoteContext';
 import { useHaptic } from '@/context/HapticContext';
 
 const containerVariants = {
-  hidden: { opacity: 1 },
+  hidden: { opacity: 0 },
   visible: {
     opacity: 1,
     transition: {
       staggerChildren: 0.07,
+      delayChildren: 0.1,
     },
   },
 };
@@ -35,12 +35,13 @@ const itemVariants = {
   },
   exit: {
     opacity: 0,
-    scale: 0.8,
+    scale: 0.5,
     transition: {
-      duration: 0.3,
-      ease: 'easeIn'
-    }
-  }
+      type: 'spring',
+      stiffness: 300,
+      damping: 20,
+    },
+  },
 };
 
 export default function Home() {
@@ -176,7 +177,6 @@ export default function Home() {
               {notes.map((note) => (
                 <motion.div
                   key={note.id}
-                  layoutId={`note-card-${note.id}`}
                   layout
                   variants={itemVariants}
                   exit="exit"

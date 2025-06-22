@@ -8,12 +8,17 @@ import {
   Waves,
   Info,
   Shield,
+  Trash2,
 } from 'lucide-react';
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { useHaptic } from '@/context/HapticContext';
+import { useContext } from 'react';
+import { NoteContext } from '@/context/NoteContext';
+import { useToast } from '@/hooks/use-toast';
+import HoldToDeleteButton from '@/components/HoldToDeleteButton';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -86,6 +91,8 @@ const settingsSections = [
 
 export default function SettingsPage() {
   const { triggerHaptic, isHapticEnabled, setIsHapticEnabled } = useHaptic();
+  const { deleteAllNotes } = useContext(NoteContext);
+  const { toast } = useToast();
 
   const handleClose = () => {
     triggerHaptic(10);
@@ -94,9 +101,17 @@ export default function SettingsPage() {
   const handleHapticToggle = (enabled: boolean) => {
     setIsHapticEnabled(enabled);
     if (enabled && typeof window !== 'undefined' && navigator.vibrate) {
-      // Play a confirmation vibration when toggled on
       navigator.vibrate(50);
     }
+  };
+
+  const handleDeleteAll = () => {
+    deleteAllNotes();
+    toast({
+      title: 'Success',
+      description: 'All your notes have been deleted.',
+    });
+    triggerHaptic([50, 0, 50]);
   };
 
   return (
@@ -182,6 +197,20 @@ export default function SettingsPage() {
               </Card>
             </motion.section>
           ))}
+            <motion.section variants={sectionVariants} className="space-y-3">
+               <h2 className="px-4 text-sm font-semibold tracking-wider text-destructive">
+                Danger Zone
+              </h2>
+              <Card className="p-4 flex flex-col sm:flex-row items-center justify-between bg-destructive/10 border-destructive/20 gap-4">
+                <div className='flex-grow'>
+                  <p className="font-semibold text-destructive">Delete All Notes</p>
+                  <p className="text-sm text-destructive/80">This action is permanent. Hold to confirm.</p>
+                </div>
+                <HoldToDeleteButton onConfirm={handleDeleteAll}>
+                  <Trash2 size={24} />
+                </HoldToDeleteButton>
+              </Card>
+            </motion.section>
         </motion.main>
       </div>
     </motion.div>
