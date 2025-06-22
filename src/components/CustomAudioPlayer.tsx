@@ -30,15 +30,25 @@ export default function CustomAudioPlayer({ src, className, autoPlay = false }: 
     if (!audio) return;
 
     const setAudioData = () => {
-      setDuration(audio.duration);
-      setCurrentTime(audio.currentTime);
+      if (isFinite(audio.duration)) {
+        setDuration(audio.duration);
+      }
+      if (isFinite(audio.currentTime)) {
+        setCurrentTime(audio.currentTime);
+      }
     };
 
-    const setAudioTime = () => setCurrentTime(audio.currentTime);
+    const setAudioTime = () => {
+      if (isFinite(audio.currentTime)) {
+        setCurrentTime(audio.currentTime);
+      }
+    };
+
     const handlePlay = () => setIsPlaying(true);
     const handlePause = () => setIsPlaying(false);
 
     audio.addEventListener('loadedmetadata', setAudioData);
+    audio.addEventListener('durationchange', setAudioData);
     audio.addEventListener('timeupdate', setAudioTime);
     audio.addEventListener('play', handlePlay);
     audio.addEventListener('pause', handlePause);
@@ -56,6 +66,7 @@ export default function CustomAudioPlayer({ src, className, autoPlay = false }: 
         clearTimeout(playTimer);
       }
       audio.removeEventListener('loadedmetadata', setAudioData);
+      audio.removeEventListener('durationchange', setAudioData);
       audio.removeEventListener('timeupdate', setAudioTime);
       audio.removeEventListener('play', handlePlay);
       audio.removeEventListener('pause', handlePause);
@@ -75,10 +86,14 @@ export default function CustomAudioPlayer({ src, className, autoPlay = false }: 
   };
 
   const handleSliderChange = (value: number[]) => {
+    const newTime = value[0];
+    if (!isFinite(newTime)) {
+      return;
+    }
     const audio = audioRef.current;
     if (audio) {
-      audio.currentTime = value[0];
-      setCurrentTime(value[0]);
+      audio.currentTime = newTime;
+      setCurrentTime(newTime);
     }
   };
 
@@ -95,7 +110,7 @@ export default function CustomAudioPlayer({ src, className, autoPlay = false }: 
           max={duration || 100}
           step={0.1}
           onValueChange={handleSliderChange}
-          disabled={!duration}
+          disabled={!duration || !isFinite(duration)}
         />
         <span className="text-sm text-muted-foreground w-12 text-center">{formatTime(duration)}</span>
       </div>
