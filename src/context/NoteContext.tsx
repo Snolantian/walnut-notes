@@ -35,6 +35,20 @@ const NoteContext = createContext<NoteContextType>({
   setLastVisitedNoteId: () => {},
 });
 
+const initialNotes: Note[] = [
+  {
+    id: 1,
+    title: 'Welcome to Walnut!',
+    content: `This is a simple, elegant note-taking app.\n\nTap the '+' button to create text, voice, or photo notes.\n\nTap any note to view and edit it.\n\nLong-press a note to bring up the delete option.\n\nEnjoy your space!`,
+    date: new Date().toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    }),
+    type: 'text',
+  },
+];
+
 export const NoteProvider = ({ children }: { children: ReactNode }) => {
   const [notes, setNotes] = useState<Note[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -43,10 +57,10 @@ export const NoteProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     const storedNotes = localStorage.getItem('notes');
-    if (storedNotes) {
+    if (storedNotes !== null) {
       setNotes(JSON.parse(storedNotes));
     } else {
-      setNotes([]);
+      setNotes(initialNotes);
     }
 
     const storedLastVisited = localStorage.getItem('lastVisitedNoteId');
@@ -56,20 +70,6 @@ export const NoteProvider = ({ children }: { children: ReactNode }) => {
 
     setIsLoaded(true);
   }, []);
-
-  useEffect(() => {
-    if (isLoaded) {
-      try {
-        if (lastVisitedNoteId !== null) {
-          localStorage.setItem('lastVisitedNoteId', JSON.stringify(lastVisitedNoteId));
-        } else {
-          localStorage.removeItem('lastVisitedNoteId');
-        }
-      } catch (error) {
-        console.error("Failed to save last visited note ID:", error);
-      }
-    }
-  }, [isLoaded, lastVisitedNoteId]);
 
   const saveNotesToLocalStorage = (notesToSave: Note[]) => {
     try {
