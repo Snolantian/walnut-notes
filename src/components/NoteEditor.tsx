@@ -121,18 +121,16 @@ export default function NoteEditor({ note, layoutId, onClose, onSave }: NoteEdit
               <Button variant="ghost" size="icon" onClick={handleBack} aria-label="Go back">
                 <ArrowLeft />
               </Button>
+              <Input
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Note Title"
+                className="text-3xl font-bold border-none shadow-none focus-visible:ring-0 h-auto p-0 ml-4 flex-1 font-headline bg-transparent"
+                aria-label="Note title"
+              />
             </div>
 
-            <main className="flex-grow px-6 py-2 overflow-y-auto">
-              <div>
-                <Input
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Note Title"
-                  className="text-4xl font-bold border-none shadow-none focus-visible:ring-0 h-auto p-0 mb-4 font-headline bg-transparent"
-                  aria-label="Note title"
-                />
-              </div>
+            <main className="flex-grow px-6 py-4 overflow-y-auto">
               <div className="h-full">
                 <Textarea
                   ref={textareaRef}
