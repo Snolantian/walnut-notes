@@ -3,6 +3,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import BottomNavBar from '@/components/BottomNavBar';
 import { UIProvider } from '@/context/UIContext';
+import { NoteProvider } from '@/context/NoteContext';
 
 export const metadata: Metadata = {
   title: 'Walnut Notes',
@@ -23,11 +24,13 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <UIProvider>
-          <div className="relative flex min-h-screen flex-col">
-            <main className="flex-grow pb-24">{children}</main>
-            <BottomNavBar />
-          </div>
-          <Toaster />
+          <NoteProvider>
+            <div className="relative flex min-h-screen flex-col">
+              <main className="flex-grow pb-24">{children}</main>
+              <BottomNavBar />
+            </div>
+            <Toaster />
+          </NoteProvider>
         </UIProvider>
       </body>
     </html>

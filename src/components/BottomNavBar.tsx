@@ -8,6 +8,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useUI } from '@/context/UIContext';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Button } from './ui/button';
 
 const navItems = [
   { href: '/', icon: Home, label: 'Home' },
@@ -16,10 +17,10 @@ const navItems = [
 ];
 
 const creationMenuItems = [
-  { href: '/create-ai', icon: Sparkles, label: 'AI Note' },
-  { href: '/create-photo', icon: Camera, label: 'Photo Note' },
-  { href: '/create-voice', icon: Mic, label: 'Voice Note' },
-  { href: '/create', icon: FileText, label: 'Text Note' },
+  { id: 'ai', href: '/create-ai', icon: Sparkles, label: 'AI Note' },
+  { id: 'photo', href: '/create-photo', icon: Camera, label: 'Photo Note' },
+  { id: 'voice', href: '/create-voice', icon: Mic, label: 'Voice Note' },
+  { id: 'text', href: '/create', icon: FileText, label: 'Text Note' },
 ];
 
 const navContainerVariants = {
@@ -36,7 +37,7 @@ const navContainerVariants = {
 export default function BottomNavBar() {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { isNoteEditorOpen, setIsNoteEditorOpen } = useUI();
+  const { isNoteEditorOpen, setIsNoteEditorOpen, setIsCreatingNote } = useUI();
   
   const [shouldAnimate, setShouldAnimate] = useState(false);
 
@@ -59,6 +60,13 @@ export default function BottomNavBar() {
   useEffect(() => {
     setIsMenuOpen(false);
   }, [pathname]);
+
+  const handleCreateClick = (id: string) => {
+    if (id === 'text') {
+      setIsCreatingNote(true);
+    }
+    setIsMenuOpen(false);
+  }
 
   return (
     <TooltipProvider delayDuration={200}>
@@ -87,15 +95,15 @@ export default function BottomNavBar() {
             if (item.label === 'Create') {
               return (
                 <div key={item.label} className="flex items-center justify-center">
-                  <div className="relative -top-6">
+                  <div className="relative flex items-center justify-center -top-6">
                     <AnimatePresence>
                       {isMenuOpen && creationMenuItems.map((menuItem, index) => (
                         <motion.div
-                          key={menuItem.href}
-                          className="absolute bottom-0 left-0 right-0 flex justify-center"
-                          initial={{ y: 0, opacity: 0, scale: 0.5 }}
+                          key={menuItem.id}
+                          className="absolute"
+                          initial={{ y: 0, x: "-50%", opacity: 0, scale: 0.5 }}
                           animate={{
-                            y: `-${5 + index * 4.5}rem`,
+                            y: `-${5 + index * 5}rem`,
                             opacity: 1,
                             scale: 1,
                             transition: {
@@ -119,14 +127,25 @@ export default function BottomNavBar() {
                         >
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              <Link
-                                href={menuItem.href}
-                                aria-label={menuItem.label}
-                                className="flex items-center justify-center w-14 h-14 rounded-lg bg-secondary text-secondary-foreground shadow-md transition-transform duration-200 hover:scale-110 active:scale-95"
-                                onClick={() => setIsMenuOpen(false)}
-                              >
-                                <menuItem.icon className="w-7 h-7" />
-                              </Link>
+                              {menuItem.id === 'text' ? (
+                                <Button
+                                    aria-label={menuItem.label}
+                                    className="flex items-center justify-center w-14 h-14 rounded-lg bg-secondary text-secondary-foreground shadow-md transition-transform duration-200 hover:scale-110 active:scale-95"
+                                    onClick={() => handleCreateClick(menuItem.id)}
+                                >
+                                    <menuItem.icon className="w-7 h-7" />
+                                </Button>
+                              ) : (
+                                <Button asChild
+                                    aria-label={menuItem.label}
+                                    className="flex items-center justify-center w-14 h-14 rounded-lg bg-secondary text-secondary-foreground shadow-md transition-transform duration-200 hover:scale-110 active:scale-95"
+                                >
+                                    <Link href={menuItem.href}>
+                                        <menuItem.icon className="w-7 h-7" />
+                                    </Link>
+                                </Button>
+                              )}
+
                             </TooltipTrigger>
                             <TooltipContent side="right" sideOffset={10}>
                               <p>{menuItem.label}</p>

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { ArrowLeft, Bold, Italic, ListTodo, Sparkles, Loader2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -12,21 +12,21 @@ import { Card } from '@/components/ui/card';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { enhanceNote } from '@/ai/flows/note-enhancer-flow';
 import { useToast } from '@/hooks/use-toast';
+import type { Note } from '@/context/NoteContext';
 
-interface Note {
-  id: number;
+type NoteForSaving = {
   title: string;
   content: string;
-  date: string;
 }
 
 interface NoteEditorProps {
   note: Note;
   layoutId?: string;
   onClose?: () => void;
+  onSave?: (note: NoteForSaving) => void;
 }
 
-export default function NoteEditor({ note, layoutId, onClose }: NoteEditorProps) {
+export default function NoteEditor({ note, layoutId, onClose, onSave }: NoteEditorProps) {
   const router = useRouter();
   const { toast } = useToast();
   
@@ -36,6 +36,14 @@ export default function NoteEditor({ note, layoutId, onClose }: NoteEditorProps)
   const [isProcessing, setIsProcessing] = useState(false);
 
   const handleBack = () => {
+    // If it's a new note (ID is negative) or an existing note, and there are changes, save them.
+    const hasChanges = title !== note.title || content !== note.content;
+    const isNewNoteWithContent = note.id < 0 && (title.trim() || content.trim());
+
+    if (onSave && (isNewNoteWithContent || (note.id > 0 && hasChanges))) {
+      onSave({ title, content });
+    }
+    
     if (onClose) {
       onClose();
     } else {
@@ -64,9 +72,9 @@ export default function NoteEditor({ note, layoutId, onClose }: NoteEditorProps)
       opacity: 1,
       y: 0,
       transition: {
-        delay: 0.15,
+        delay: 0.1,
         when: "beforeChildren",
-        staggerChildren: 0.1,
+        staggerChildren: 0.08,
         type: 'spring',
         stiffness: 300,
         damping: 30,
@@ -83,6 +91,18 @@ export default function NoteEditor({ note, layoutId, onClose }: NoteEditorProps)
     }
   };
   
+  const editorAnimationProps = layoutId
+    ? { 
+        layoutId: layoutId,
+        transition: { type: 'spring', stiffness: 500, damping: 40, mass: 1 } 
+      }
+    : {
+        initial: { opacity: 0, scale: 0.9, y: 0 },
+        animate: { opacity: 1, scale: 1, y: 0 },
+        exit: { opacity: 0, scale: 0.95, transition: { duration: 0.2, ease: 'easeOut' } },
+        transition: { type: 'spring', stiffness: 400, damping: 35 }
+      };
+
   return (
     <>
       <motion.div
@@ -97,9 +117,8 @@ export default function NoteEditor({ note, layoutId, onClose }: NoteEditorProps)
 
       <div className="fixed inset-0 flex items-center justify-center p-4 z-[60] pointer-events-none">
         <motion.div
-          layoutId={layoutId}
+          {...editorAnimationProps}
           className="relative flex flex-col h-full max-h-[95vh] w-full max-w-2xl bg-card rounded-lg shadow-2xl pointer-events-auto"
-          transition={{ type: 'spring', stiffness: 500, damping: 40, mass: 1 }}
         >
           <motion.div
             variants={contentVariants}
@@ -108,11 +127,11 @@ export default function NoteEditor({ note, layoutId, onClose }: NoteEditorProps)
             exit="hidden"
             className="flex flex-col h-full w-full"
           >
-            <motion.header variants={itemVariants} className="flex items-center p-4 border-b">
+            <motion.div variants={itemVariants} className="flex items-center p-4 border-b">
               <Button variant="ghost" size="icon" onClick={handleBack} aria-label="Go back">
                 <ArrowLeft />
               </Button>
-            </motion.header>
+            </motion.div>
 
             <main className="flex-grow px-6 py-2 overflow-y-auto">
               <motion.div variants={itemVariants}>
