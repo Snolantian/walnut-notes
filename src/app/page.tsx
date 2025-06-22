@@ -160,6 +160,7 @@ export default function Home() {
             {notes.map((note) => (
               <motion.div
                 key={note.id}
+                layoutId={`note-card-${note.id}`}
                 layout
                 variants={itemVariants}
                 exit="exit"
