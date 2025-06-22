@@ -11,6 +11,7 @@ import { useUI } from '@/context/UIContext';
 import { NoteContext, type Note } from '@/context/NoteContext';
 import { useHaptic } from '@/context/HapticContext';
 import EmptyState from '@/components/EmptyState';
+import OnboardingGuide from '@/components/OnboardingGuide';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -50,12 +51,22 @@ export default function Home() {
   const [selectedVoiceNoteId, setSelectedVoiceNoteId] = useState<number | null>(null);
   const [highlightedId, setHighlightedId] = useState<number | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [isReady, setIsReady] = useState(false);
   const pressTimer = useRef<NodeJS.Timeout>();
   const isLongPress = useRef(false);
 
   const { isNoteEditorOpen, setIsNoteEditorOpen, isCreatingNote, setIsCreatingNote, isCreatingVoiceNote, setIsCreatingVoiceNote, isCreatingPhotoNote, setIsCreatingPhotoNote } = useUI();
   const { notes, addNote, updateNote, deleteNote, isLoaded, setLastVisitedNoteId } = useContext(NoteContext);
   const { triggerHaptic } = useHaptic();
+
+  useEffect(() => {
+    const hasSeenOnboarding = localStorage.getItem('hasSeenOnboarding');
+    if (!hasSeenOnboarding) {
+        setShowOnboarding(true);
+    }
+    setIsReady(true);
+  }, []);
 
   useEffect(() => {
     setIsNoteEditorOpen(selectedId !== null || selectedVoiceNoteId !== null || isCreatingNote || isCreatingVoiceNote || isCreatingPhotoNote);
@@ -187,10 +198,15 @@ export default function Home() {
     }
   }
 
+  const handleFinishOnboarding = () => {
+    localStorage.setItem('hasSeenOnboarding', 'true');
+    setShowOnboarding(false);
+  };
+
   return (
     <div className="container mx-auto px-4 py-8" onClick={handleContainerClick}>
       <motion.div
-        animate={{ filter: isNoteEditorOpen ? 'blur(10px)' : 'blur(0px)' }}
+        animate={{ filter: isNoteEditorOpen || showOnboarding ? 'blur(10px)' : 'blur(0px)' }}
         transition={{ type: 'spring', stiffness: 500, damping: 40, mass: 1 }}
       >
         <h1 className="mb-8 text-3xl font-bold text-primary sm:text-4xl font-headline">Your Notes</h1>
@@ -244,6 +260,8 @@ export default function Home() {
       </motion.div>
 
       <AnimatePresence>
+        {isReady && showOnboarding && <OnboardingGuide onFinish={handleFinishOnboarding} />}
+        
         {selectedNote && (
           <NoteEditor
             key={selectedNote.id}

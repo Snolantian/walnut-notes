@@ -1,0 +1,279 @@
+'use client';
+
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Button } from './ui/button';
+import { ArrowRight, Camera, FileText, Mic, MousePointerClick, Trash2, Check } from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+const slideContent = [
+  {
+    illustration: <WelcomeIllustration />,
+    title: 'Welcome to Walnut!',
+    description: 'A simple, elegant space for your thoughts. Let\'s take a quick tour of the features.',
+  },
+  {
+    illustration: <CreateIllustration />,
+    title: 'Create Any Note',
+    description: 'Tap the centered plus button to create a new text, voice, or photo note.',
+  },
+  {
+    illustration: <EditIllustration />,
+    title: 'Tap to View & Edit',
+    description: 'Simply tap on any note card to open the editor, view its contents, and make changes.',
+  },
+  {
+    illustration: <DeleteIllustration />,
+    title: 'Long-Press to Delete',
+    description: 'To remove a note, just press and hold on the card to bring up the delete option.',
+  },
+  {
+    illustration: <DoneIllustration />,
+    title: 'You\'re All Set!',
+    description: 'Enjoy your new, clean space for ideas. Tap below to get started.',
+  },
+];
+
+const variants = {
+  enter: (direction: number) => ({
+    x: direction > 0 ? '100%' : '-100%',
+    opacity: 0,
+  }),
+  center: {
+    zIndex: 1,
+    x: 0,
+    opacity: 1,
+  },
+  exit: (direction: number) => ({
+    zIndex: 0,
+    x: direction < 0 ? '100%' : '-100%',
+    opacity: 0,
+  }),
+};
+
+const transition = {
+  x: { type: 'spring', stiffness: 300, damping: 30 },
+  opacity: { duration: 0.2 },
+};
+
+export default function OnboardingGuide({ onFinish }: { onFinish: () => void }) {
+  const [[page, direction], setPage] = useState([0, 0]);
+
+  const paginate = (newDirection: number) => {
+    if (page + newDirection < slideContent.length && page + newDirection >= 0) {
+      setPage([page + newDirection, newDirection]);
+    }
+  };
+  
+  const isLastStep = page === slideContent.length - 1;
+
+  return (
+    <>
+      <motion.div
+        className="fixed inset-0 bg-background/50 z-50 backdrop-blur-sm"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.3, ease: 'circOut' }}
+        aria-hidden="true"
+      />
+
+      <div className="fixed inset-0 flex items-center justify-center p-4 z-[60] pointer-events-none">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.95 }}
+          transition={{ type: 'spring', stiffness: 400, damping: 35, delay: 0.1 }}
+          className="relative flex flex-col h-full max-h-[560px] w-full max-w-sm bg-card rounded-2xl shadow-2xl pointer-events-auto overflow-hidden"
+        >
+          <div className="flex-grow p-6 flex flex-col justify-center items-center text-center relative">
+             <AnimatePresence initial={false} custom={direction}>
+              <motion.div
+                key={page}
+                custom={direction}
+                variants={variants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={transition}
+                className="absolute inset-0 p-6 flex flex-col justify-center items-center text-center gap-6"
+              >
+                  <div className="w-48 h-48 flex items-center justify-center">
+                    {slideContent[page].illustration}
+                  </div>
+                  <div className="space-y-2">
+                    <h2 className="text-2xl font-bold font-headline text-primary">{slideContent[page].title}</h2>
+                    <p className="text-muted-foreground">{slideContent[page].description}</p>
+                  </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          <div className="p-6 border-t flex flex-col items-center gap-4">
+            <div className="flex justify-center gap-2">
+              {slideContent.map((_, i) => (
+                <div
+                  key={i}
+                  className={cn(
+                    'h-2 w-2 rounded-full bg-border transition-all duration-300',
+                    i === page && 'w-4 bg-primary'
+                  )}
+                  onClick={() => setPage([i, i > page ? 1 : -1])}
+                />
+              ))}
+            </div>
+
+            <Button
+              size="lg"
+              className="w-full"
+              onClick={() => (isLastStep ? onFinish() : paginate(1))}
+            >
+              {isLastStep ? 'Get Started' : 'Next'}
+              {isLastStep ? <Check className="ml-2" /> : <ArrowRight className="ml-2" />}
+            </Button>
+          </div>
+        </motion.div>
+      </div>
+    </>
+  );
+}
+
+
+// Illustrations
+function WelcomeIllustration() {
+    return (
+        <motion.div initial="initial" animate="animate" className="relative">
+            <motion.svg width="150" height="150" viewBox="0 0 150 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <motion.path 
+                    d="M35 15C35 11.6863 37.6863 9 41 9H95L115 29V135C115 138.314 112.314 141 109 141H41C37.6863 141 35 138.314 35 135V15Z" 
+                    className="fill-card-foreground/5 stroke-border" 
+                    strokeWidth="2"
+                    initial={{ y: 20, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1, transition: { delay: 0.2, type: 'spring' } }}
+                />
+                <motion.path d="M95 9L115 29H100C97.2386 29 95 26.7614 95 24V9Z" className="fill-card-foreground/10" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 0.4 } }}/>
+                <motion.path d="M55 60H95" className="stroke-muted-foreground/30" strokeWidth="2" strokeLinecap="round" initial={{ scaleX: 0 }} animate={{ scaleX: 1, transition: { delay: 0.5 } }} style={{ transformOrigin: 'left' }} />
+                <motion.path d="M55 80H95" className="stroke-muted-foreground/30" strokeWidth="2" strokeLinecap="round" initial={{ scaleX: 0 }} animate={{ scaleX: 1, transition: { delay: 0.6 } }} style={{ transformOrigin: 'left' }} />
+                <motion.path d="M55 100H80" className="stroke-muted-foreground/30" strokeWidth="2" strokeLinecap="round" initial={{ scaleX: 0 }} animate={{ scaleX: 1, transition: { delay: 0.7 } }} style={{ transformOrigin: 'left' }} />
+            </motion.svg>
+        </motion.div>
+    );
+}
+
+function CreateIllustration() {
+  const iconVariants = {
+    hidden: { scale: 0, opacity: 0 },
+    visible: (i: number) => ({
+      scale: 1,
+      opacity: 1,
+      transition: { type: 'spring', stiffness: 260, damping: 20, delay: i * 0.1 + 0.3 }
+    })
+  };
+
+  return (
+    <div className="relative w-32 h-32 flex items-center justify-center">
+      <motion.div
+        className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center"
+        initial={{ scale: 0 }}
+        animate={{ scale: 1, transition: { type: 'spring' } }}
+      >
+        <motion.div
+          animate={{ rotate: 90 }}
+          transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.8 }}
+        >
+          <PlusIcon />
+        </motion.div>
+      </motion.div>
+      
+      <motion.div custom={1} variants={iconVariants} initial="hidden" animate="visible" className="absolute" style={{ transform: 'translate(0, -4rem)' }}>
+        <FileText className="text-primary" size={32}/>
+      </motion.div>
+      <motion.div custom={2} variants={iconVariants} initial="hidden" animate="visible" className="absolute" style={{ transform: 'translate(-3.5rem, -1.5rem)' }}>
+        <Mic className="text-primary" size={32}/>
+      </motion.div>
+      <motion.div custom={3} variants={iconVariants} initial="hidden" animate="visible" className="absolute" style={{ transform: 'translate(3.5rem, -1.5rem)' }}>
+        <Camera className="text-primary" size={32}/>
+      </motion.div>
+    </div>
+  );
+}
+
+function PlusIcon() {
+    return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 5V19" stroke="hsl(var(--primary))" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M5 12H19" stroke="hsl(var(--primary))" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+}
+
+function EditIllustration() {
+  return (
+    <div className="relative w-40 h-32">
+      <motion.div 
+        className="absolute top-1/2 left-1/2 w-48"
+        initial={{ scale: 0.6, x: '-50%', y: '-50%' }}
+        animate={{ scale: 1, transition: { type: 'spring', stiffness: 260, damping: 20, delay: 0.5 } }}
+      >
+        <div className="p-4 bg-card rounded-lg border">
+          <div className="w-full h-2 rounded bg-muted-foreground/30 mb-2"></div>
+          <div className="w-3/4 h-2 rounded bg-muted-foreground/20"></div>
+        </div>
+      </motion.div>
+
+       <motion.div 
+        className="absolute top-1/3 left-1/4"
+        initial={{ scale: 0, opacity: 0, x: '-50%', y: '-50%' }}
+        animate={{ scale: 1, opacity: 1, transition: { type: 'spring', stiffness: 260, damping: 20, delay: 0.2 } }}
+       >
+         <div className="p-2 bg-card rounded-lg border w-24">
+            <div className="w-full h-1.5 rounded bg-muted-foreground/30 mb-1.5"></div>
+            <div className="w-3/4 h-1.5 rounded bg-muted-foreground/20"></div>
+         </div>
+       </motion.div>
+      
+      <motion.div 
+        className="absolute top-1/2 left-1/2"
+        initial={{ opacity: 0, scale: 0 }}
+        animate={{ opacity: 1, scale: 1, transition: { delay: 0.8 } }}
+      >
+        <MousePointerClick size={32} className="text-primary" />
+      </motion.div>
+    </div>
+  )
+}
+
+function DeleteIllustration() {
+  return (
+     <div className="relative w-40 h-32 flex items-center justify-center">
+        <motion.div 
+          className="p-4 bg-card rounded-lg border w-32"
+          animate={{ scale: [1, 1.05, 1], transition: { delay: 0.5, duration: 0.3 } }}
+        >
+          <div className="w-full h-2 rounded bg-muted-foreground/30 mb-2"></div>
+          <div className="w-3/4 h-2 rounded bg-muted-foreground/20"></div>
+        </motion.div>
+        
+        <motion.div 
+          className="absolute w-8 h-8 rounded-full bg-destructive flex items-center justify-center"
+          initial={{ scale: 0, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1, transition: { delay: 0.8, type: 'spring' } }}
+        >
+          <Trash2 size={16} className="text-destructive-foreground" />
+        </motion.div>
+     </div>
+  );
+}
+
+function DoneIllustration() {
+  return (
+    <motion.div
+      className="w-32 h-32 rounded-full bg-primary/20 flex items-center justify-center"
+      initial={{ scale: 0, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1, transition: { type: 'spring' } }}
+    >
+      <motion.div
+        initial={{ pathLength: 0 }}
+        animate={{ pathLength: 1 }}
+        transition={{ duration: 0.5, ease: 'easeInOut', delay: 0.3 }}
+      >
+        <Check size={64} className="text-primary" strokeWidth={3} />
+      </motion.div>
+    </motion.div>
+  );
+}
