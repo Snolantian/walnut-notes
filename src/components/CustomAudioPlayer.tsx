@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Play, Pause } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
@@ -100,8 +101,19 @@ export default function CustomAudioPlayer({ src, className, autoPlay = false }: 
   return (
     <div className={cn('flex items-center gap-4 w-full', className)}>
       <audio ref={audioRef} src={src} preload="metadata" className="hidden" />
-      <Button onClick={togglePlayPause} size="icon" variant="ghost">
-        {isPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6" />}
+      <Button onClick={togglePlayPause} size="icon" variant="ghost" className="relative w-10 h-10">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={isPlaying ? 'pause' : 'play'}
+            initial={{ opacity: 0, scale: 0.7 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.7 }}
+            transition={{ duration: 0.2 }}
+            className="absolute inset-0 flex items-center justify-center"
+          >
+            {isPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6" />}
+          </motion.div>
+        </AnimatePresence>
       </Button>
       <div className="flex items-center gap-2 flex-grow">
         <span className="text-sm text-muted-foreground w-12 text-center">{formatTime(currentTime)}</span>
