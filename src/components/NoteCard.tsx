@@ -13,8 +13,6 @@ type NoteCardProps = Note & HTMLAttributes<HTMLElement> & {
   onDeleteClick?: () => void;
 };
 
-const MotionImage = motion(Image);
-
 export default function NoteCard({ id, title, content, date, type, audioSrc, imageSrc, className, isHighlighted, isDeleting, onDeleteClick, ...props }: NoteCardProps) {
   return (
     <article 
@@ -51,7 +49,7 @@ export default function NoteCard({ id, title, content, date, type, audioSrc, ima
             layoutId={`photo-container-${id}`}
             className="relative w-full aspect-video bg-muted"
            >
-             <MotionImage
+             <Image
                src={imageSrc}
                alt={title}
                fill

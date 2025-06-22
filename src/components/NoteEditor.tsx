@@ -24,8 +24,6 @@ interface NoteEditorProps {
   isCreating?: boolean;
 }
 
-const MotionImage = motion(Image);
-
 export default function NoteEditor({ note, layoutId, onClose, onSave, isCreating }: NoteEditorProps) {
   const router = useRouter();
   
@@ -67,23 +65,26 @@ export default function NoteEditor({ note, layoutId, onClose, onSave, isCreating
     }
   };
   
+  // Define a single transition object for synchronization
+  const transition = { type: "spring", stiffness: 500, damping: 50, mass: 1 };
+
   const editorAnimationProps = isCreating
     ? {
         initial: { opacity: 0, scale: 0.3, y: '60%' },
         animate: { opacity: 1, scale: 1, y: 0 },
         exit: { opacity: 0, scale: 0.3, y: '60%', transition: { duration: 0.2, ease: 'easeOut' } },
-        transition: { type: 'spring', stiffness: 400, damping: 35 }
+        transition: transition
       }
     : layoutId
     ? { 
         layoutId: layoutId,
-        transition: { type: 'spring', stiffness: 500, damping: 40, mass: 1 } 
+        transition: transition 
       }
     : {
         initial: { opacity: 0, scale: 0.9, y: 0 },
         animate: { opacity: 1, scale: 1, y: 0 },
         exit: { opacity: 0, scale: 0.95, transition: { duration: 0.2, ease: 'easeOut' } },
-        transition: { type: 'spring', stiffness: 400, damping: 35 }
+        transition: transition
       };
 
   return (
@@ -120,8 +121,9 @@ export default function NoteEditor({ note, layoutId, onClose, onSave, isCreating
             {note.type === 'photo' && note.imageSrc && (
                 <motion.div 
                   layoutId={`photo-container-${note.id}`}
+                  transition={transition}
                   className="relative w-full aspect-video mb-4 rounded-md overflow-hidden shadow-md flex-shrink-0 bg-muted">
-                    <MotionImage
+                    <Image
                         src={note.imageSrc} 
                         alt={note.title} 
                         fill 
