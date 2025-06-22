@@ -52,7 +52,7 @@ export default function Home() {
   const isLongPress = useRef(false);
 
   const { isNoteEditorOpen, setIsNoteEditorOpen, isCreatingNote, setIsCreatingNote, isCreatingVoiceNote, setIsCreatingVoiceNote, isCreatingPhotoNote, setIsCreatingPhotoNote } = useUI();
-  const { notes, addNote, updateNote, deleteNote, isLoaded } = useContext(NoteContext);
+  const { notes, addNote, updateNote, deleteNote, isLoaded, setLastVisitedNoteId } = useContext(NoteContext);
   const { triggerHaptic } = useHaptic();
 
   useEffect(() => {
@@ -82,23 +82,27 @@ export default function Home() {
 
   const handleSaveNewNote = (noteData: { title: string; content: string }) => {
     const newId = addNote({ ...noteData, type: 'text' });
+    setLastVisitedNoteId(newId);
     handleCloseAndHighlight(newId);
   };
   
   const handleUpdateNote = (noteData: { title: string; content: string }) => {
     if (selectedId) {
       updateNote(selectedId, noteData);
+      setLastVisitedNoteId(selectedId);
     }
     handleCloseAndHighlight(selectedId);
   }
 
   const handleSaveNewVoiceNote = (noteData: Omit<Note, 'id' | 'date'>) => {
     const newId = addNote(noteData);
+    setLastVisitedNoteId(newId);
     handleCloseAndHighlight(newId);
   }
 
   const handleSaveNewPhotoNote = (noteData: Omit<Note, 'id' | 'date'>) => {
     const newId = addNote(noteData);
+    setLastVisitedNoteId(newId);
     handleCloseAndHighlight(newId);
   }
 
@@ -117,8 +121,6 @@ export default function Home() {
   
   const handleCardClick = (noteId: number) => {
     if (isLongPress.current) {
-        // After a long press, we just want to reset the flag.
-        // The subsequent tap will handle dismissing the delete button.
         isLongPress.current = false;
         return;
     }
@@ -133,6 +135,7 @@ export default function Home() {
         return;
     }
 
+    setLastVisitedNoteId(noteId);
     setSelectedId(noteId);
   };
 

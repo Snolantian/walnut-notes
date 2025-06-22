@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useState, ReactNode, useEffect } from 'react';
+import React, { createContext, useState, ReactNode, useEffect, useMemo } from 'react';
 
 export interface Note {
   id: number;
@@ -20,6 +20,7 @@ type NoteContextType = {
   getNoteById: (id: number) => Note | undefined;
   deleteNote: (id: number) => void;
   deleteAllNotes: () => void;
+  setLastVisitedNoteId: (id: number | null) => void;
 };
 
 const NoteContext = createContext<NoteContextType>({
@@ -30,6 +31,7 @@ const NoteContext = createContext<NoteContextType>({
   getNoteById: () => undefined,
   deleteNote: () => {},
   deleteAllNotes: () => {},
+  setLastVisitedNoteId: () => {},
 });
 
 const initialNotes: Note[] = [
@@ -43,6 +45,7 @@ const initialNotes: Note[] = [
 export const NoteProvider = ({ children }: { children: ReactNode }) => {
   const [notes, setNotes] = useState<Note[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [lastVisitedNoteId, setLastVisitedNoteId] = useState<number | null>(null);
 
   useEffect(() => {
     const storedNotes = localStorage.getItem('notes');
@@ -51,14 +54,25 @@ export const NoteProvider = ({ children }: { children: ReactNode }) => {
     } else {
       setNotes(initialNotes);
     }
+
+    const storedLastVisited = localStorage.getItem('lastVisitedNoteId');
+    if (storedLastVisited) {
+        setLastVisitedNoteId(JSON.parse(storedLastVisited));
+    }
+
     setIsLoaded(true);
   }, []);
 
   useEffect(() => {
     if (isLoaded) {
       localStorage.setItem('notes', JSON.stringify(notes));
+      if (lastVisitedNoteId !== null) {
+        localStorage.setItem('lastVisitedNoteId', JSON.stringify(lastVisitedNoteId));
+      } else {
+        localStorage.removeItem('lastVisitedNoteId');
+      }
     }
-  }, [notes, isLoaded]);
+  }, [notes, isLoaded, lastVisitedNoteId]);
 
   const addNote = (noteData: Omit<Note, 'id' | 'date'>): number => {
     const newNote: Note = {
@@ -88,14 +102,32 @@ export const NoteProvider = ({ children }: { children: ReactNode }) => {
 
   const deleteNote = (id: number) => {
     setNotes((prevNotes) => prevNotes.filter((note) => note.id !== id));
+    if (id === lastVisitedNoteId) {
+        setLastVisitedNoteId(null);
+    }
   };
   
   const deleteAllNotes = () => {
     setNotes([]);
+    setLastVisitedNoteId(null);
   };
+  
+  const reorderedNotes = useMemo(() => {
+    if (!lastVisitedNoteId) return notes;
+    
+    const lastVisitedIndex = notes.findIndex(note => note.id === lastVisitedNoteId);
+    
+    if (lastVisitedIndex === -1) return notes;
+
+    const reordered = [...notes];
+    const [lastVisitedItem] = reordered.splice(lastVisitedIndex, 1);
+    reordered.unshift(lastVisitedItem);
+
+    return reordered;
+  }, [notes, lastVisitedNoteId]);
 
   return (
-    <NoteContext.Provider value={{ notes, isLoaded, addNote, updateNote, getNoteById, deleteNote, deleteAllNotes }}>
+    <NoteContext.Provider value={{ notes: reorderedNotes, isLoaded, addNote, updateNote, getNoteById, deleteNote, deleteAllNotes, setLastVisitedNoteId }}>
       {children}
     </NoteContext.Provider>
   );
