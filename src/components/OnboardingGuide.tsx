@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from './ui/button';
-import { ArrowRight, Camera, FileText, Mic, MousePointerClick, Trash2, Check } from 'lucide-react';
+import { ArrowRight, Camera, FileText, Mic, MousePointerClick, Trash2, Check, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const slideContent = [
@@ -161,45 +161,42 @@ function WelcomeIllustration() {
 }
 
 function CreateIllustration() {
-  const iconVariants = {
-    hidden: { scale: 0, opacity: 0 },
-    visible: (i: number) => ({
-      scale: 1,
-      opacity: 1,
-      transition: { type: 'spring', stiffness: 260, damping: 20, delay: i * 0.1 + 0.3 }
-    })
-  };
+  const icons = [
+    { component: Plus, key: 'plus' },
+    { component: FileText, key: 'text' },
+    { component: Mic, key: 'mic' },
+    { component: Camera, key: 'camera' },
+  ];
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setIndex((prevIndex) => (prevIndex + 1) % icons.length);
+    }, 1800); // Cycle every 1.8 seconds
+
+    return () => clearInterval(interval);
+  }, [icons.length]);
+
+  const CurrentIcon = icons[index].component;
 
   return (
     <div className="relative w-32 h-32 flex items-center justify-center">
-      <motion.div
-        className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center"
-        initial={{ scale: 0 }}
-        animate={{ scale: 1, transition: { type: 'spring' } }}
-      >
-        <motion.div
-          animate={{ rotate: 90 }}
-          transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.8 }}
-        >
-          <PlusIcon />
-        </motion.div>
-      </motion.div>
-      
-      <motion.div custom={1} variants={iconVariants} initial="hidden" animate="visible" className="absolute" style={{ transform: 'translate(0, -4rem)' }}>
-        <FileText className="text-primary" size={32}/>
-      </motion.div>
-      <motion.div custom={2} variants={iconVariants} initial="hidden" animate="visible" className="absolute" style={{ transform: 'translate(-3.5rem, -1.5rem)' }}>
-        <Mic className="text-primary" size={32}/>
-      </motion.div>
-      <motion.div custom={3} variants={iconVariants} initial="hidden" animate="visible" className="absolute" style={{ transform: 'translate(3.5rem, -1.5rem)' }}>
-        <Camera className="text-primary" size={32}/>
-      </motion.div>
+      <div className="w-24 h-24 rounded-full bg-secondary flex items-center justify-center">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={icons[index].key}
+            initial={{ opacity: 0, scale: 0.5, rotate: -45 }}
+            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+            exit={{ opacity: 0, scale: 0.5, rotate: 45 }}
+            transition={{ type: 'spring', stiffness: 350, damping: 25 }}
+            className="flex items-center justify-center text-primary"
+          >
+            <CurrentIcon size={48} />
+          </motion.div>
+        </AnimatePresence>
+      </div>
     </div>
   );
-}
-
-function PlusIcon() {
-    return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 5V19" stroke="hsl(var(--primary))" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M5 12H19" stroke="hsl(var(--primary))" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
 }
 
 function EditIllustration() {
