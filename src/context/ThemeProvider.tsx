@@ -1,3 +1,4 @@
+
 'use client'
 
 import * as React from 'react'
@@ -17,60 +18,25 @@ const manifestPaths: { [key: string]: string } = {
 };
 
 const colorMap: { [key: string]: string } = {
-  '--background': '--sys-color-surface',
-  '--foreground': '--sys-color-on-surface',
-  '--card': '--sys-color-surface-container-low',
-  '--card-foreground': '--sys-color-on-surface',
-  '--popover': '--sys-color-surface-container',
-  '--popover-foreground': '--sys-color-on-surface',
-  '--primary': '--sys-color-primary',
-  '--primary-foreground': '--sys-color-on-primary',
-  '--secondary': '--sys-color-secondary-container',
-  '--secondary-foreground': '--sys-color-on-secondary-container',
-  '--muted': '--sys-color-surface-variant',
-  '--muted-foreground': '--sys-color-on-surface-variant',
-  '--accent': '--sys-color-tertiary-container',
-  '--accent-foreground': '--sys-color-on-tertiary-container',
-  '--destructive': '--sys-color-error',
-  '--destructive-foreground': '--sys-color-on-error',
-  '--border': '--sys-color-outline-variant',
-  '--input': '--sys-color-surface-variant',
-  '--ring': '--sys-color-primary',
-};
-
-/**
- * Converts a CSS color string (like "rgb(r, g, b)") to an HSL color string.
- * @param colorString The CSS color string from getComputedStyle.
- * @returns The HSL color string (e.g., "H S% L%"), or null if conversion fails.
- */
-const cssColorToHsl = (colorString: string): string | null => {
-  if (!colorString) return null;
-
-  const rgbMatch = colorString.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-  if (!rgbMatch) {
-    return null; // Can't parse the color if it's not in rgb/rgba format
-  }
-
-  let r = parseInt(rgbMatch[1], 10) / 255;
-  let g = parseInt(rgbMatch[2], 10) / 255;
-  let b = parseInt(rgbMatch[3], 10) / 255;
-
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  let h = 0, s = 0, l = (max + min) / 2;
-
-  if (max !== min) {
-    const d = max - min;
-    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-    switch (max) {
-      case r: h = (g - b) / d + (g < b ? 6 : 0); break;
-      case g: h = (b - r) / d + 2; break;
-      case b: h = (r - g) / d + 4; break;
-    }
-    h /= 6;
-  }
-
-  return `${Math.round(h * 360)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`;
+  '--background': 'var(--sys-color-surface)',
+  '--foreground': 'var(--sys-color-on-surface)',
+  '--card': 'var(--sys-color-surface-container-low)',
+  '--card-foreground': 'var(--sys-color-on-surface)',
+  '--popover': 'var(--sys-color-surface-container)',
+  '--popover-foreground': 'var(--sys-color-on-surface)',
+  '--primary': 'var(--sys-color-primary)',
+  '--primary-foreground': 'var(--sys-color-on-primary)',
+  '--secondary': 'var(--sys-color-secondary-container)',
+  '--secondary-foreground': 'var(--sys-color-on-secondary-container)',
+  '--muted': 'var(--sys-color-surface-variant)',
+  '--muted-foreground': 'var(--sys-color-on-surface-variant)',
+  '--accent': 'var(--sys-color-tertiary-container)',
+  '--accent-foreground': 'var(--sys-color-on-tertiary-container)',
+  '--destructive': 'var(--sys-color-error)',
+  '--destructive-foreground': 'var(--sys-color-on-error)',
+  '--border': 'var(--sys-color-outline-variant)',
+  '--input': 'var(--sys-color-surface-variant)',
+  '--ring': 'var(--sys-color-primary)',
 };
 
 // New context to provide theme-related state
@@ -82,7 +48,7 @@ export const useCustomTheme = () => React.useContext(CustomThemeContext);
 
 
 function StyleManager() {
-  const { theme, resolvedTheme } = useTheme();
+  const { theme } = useTheme();
   const { isMaterialYouAvailable } = useCustomTheme();
 
   // Dynamic Icon & Manifest logic
@@ -127,25 +93,23 @@ function StyleManager() {
     const styleId = 'material-you-styles';
     let styleTag = document.getElementById(styleId) as HTMLStyleElement | null;
 
-    if (isMaterialYouAvailable && theme === 'material' && resolvedTheme) {
+    if (isMaterialYouAvailable && theme === 'material') {
       if (!styleTag) {
         styleTag = document.createElement('style');
         styleTag.id = styleId;
         document.head.appendChild(styleTag);
       }
 
-      let cssText = resolvedTheme === 'dark' ? '.dark {\n' : ':root {\n';
+      const cssDeclarations = Object.entries(colorMap)
+        .map(([appVar, sysVar]) => `${appVar}: ${sysVar};`)
+        .join('\n');
       
-      for (const [appVar, sysVar] of Object.entries(colorMap)) {
-        const systemColorValue = getComputedStyle(document.documentElement).getPropertyValue(sysVar).trim();
-        if (systemColorValue) {
-          const hslValue = cssColorToHsl(systemColorValue);
-          if (hslValue) {
-            cssText += `  ${appVar}: ${hslValue};\n`;
-          }
+      const cssText = `
+        [data-theme='material'] {
+          ${cssDeclarations}
         }
-      }
-      cssText += '}';
+      `;
+      
       styleTag.textContent = cssText;
 
     } else {
@@ -153,16 +117,7 @@ function StyleManager() {
         styleTag.remove();
       }
     }
-    
-    return () => {
-      if (theme !== 'material') {
-        const styleTagToRemove = document.getElementById(styleId);
-        if (styleTagToRemove) {
-          styleTagToRemove.remove();
-        }
-      }
-    };
-  }, [theme, resolvedTheme, isMaterialYouAvailable]);
+  }, [theme, isMaterialYouAvailable]);
 
   return null;
 }
@@ -175,8 +130,10 @@ export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
     // Perform check after mount when CSS variables are available.
     // A small delay ensures the browser has had time to apply system styles.
     const timer = setTimeout(() => {
-        const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--sys-color-primary').trim();
-        setIsMaterialYouAvailable(!!primaryColor);
+        if (typeof window !== 'undefined' && 'getComputedStyle' in window) {
+            const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--sys-color-primary').trim();
+            setIsMaterialYouAvailable(!!primaryColor);
+        }
     }, 100);
     return () => clearTimeout(timer);
   }, []);
