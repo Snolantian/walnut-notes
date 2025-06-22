@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useContext, useRef } from 'react';
@@ -163,7 +164,7 @@ export default function Home() {
         animate={{ filter: isNoteEditorOpen ? 'blur(10px)' : 'blur(0px)' }}
         transition={{ type: 'spring', stiffness: 500, damping: 40, mass: 1 }}
       >
-        <h1 className="mb-8 text-4xl font-bold text-primary font-headline">Pinned Notes</h1>
+        <h1 className="mb-8 text-4xl font-bold text-primary font-headline">Your Notes</h1>
         <motion.div
           className="gap-4 space-y-4 sm:columns-2 lg:columns-3"
           variants={containerVariants}
