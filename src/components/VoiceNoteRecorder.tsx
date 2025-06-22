@@ -120,13 +120,13 @@ const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
         onClick={onClose}
       />
       
-      <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+      <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 pointer-events-none">
         <motion.div 
-            className="relative flex items-center justify-center"
-            initial={{scale: 0.5, opacity: 0}}
-            animate={{scale: 1, opacity: 1}}
-            exit={{scale: 0.5, opacity: 0}}
-            transition={{type: 'spring', stiffness: 300, damping: 30}}
+            className="relative flex items-center justify-center pointer-events-auto"
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.2, ease: 'easeOut' } }}
+            transition={{ type: 'spring', stiffness: 400, damping: 35 }}
         >
           {/* Ripple Effect */}
           {recordingStatus === 'recording' && (
