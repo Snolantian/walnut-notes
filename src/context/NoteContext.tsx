@@ -14,6 +14,7 @@ export interface Note {
 
 type NoteContextType = {
   notes: Note[];
+  isLoaded: boolean;
   addNote: (note: Omit<Note, 'id' | 'date'>) => number;
   updateNote: (id: number, updatedNote: Partial<Omit<Note, 'id' | 'date'>>) => void;
   getNoteById: (id: number) => Note | undefined;
@@ -22,6 +23,7 @@ type NoteContextType = {
 
 const NoteContext = createContext<NoteContextType>({
   notes: [],
+  isLoaded: false,
   addNote: () => 0,
   updateNote: () => {},
   getNoteById: () => undefined,
@@ -87,7 +89,7 @@ export const NoteProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <NoteContext.Provider value={{ notes, addNote, updateNote, getNoteById, deleteNote }}>
+    <NoteContext.Provider value={{ notes, isLoaded, addNote, updateNote, getNoteById, deleteNote }}>
       {children}
     </NoteContext.Provider>
   );

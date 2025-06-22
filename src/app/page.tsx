@@ -50,7 +50,7 @@ export default function Home() {
   const isLongPress = useRef(false);
 
   const { isNoteEditorOpen, setIsNoteEditorOpen, isCreatingNote, setIsCreatingNote, isCreatingVoiceNote, setIsCreatingVoiceNote, isCreatingPhotoNote, setIsCreatingPhotoNote } = useUI();
-  const { notes, addNote, updateNote, deleteNote } = useContext(NoteContext);
+  const { notes, addNote, updateNote, deleteNote, isLoaded } = useContext(NoteContext);
 
   useEffect(() => {
     setIsNoteEditorOpen(selectedId !== null || isCreatingNote || isCreatingVoiceNote || isCreatingPhotoNote);
@@ -165,40 +165,42 @@ export default function Home() {
         transition={{ type: 'spring', stiffness: 500, damping: 40, mass: 1 }}
       >
         <h1 className="mb-8 text-4xl font-bold text-primary font-headline">Your Notes</h1>
-        <motion.div
-          className="gap-4 space-y-4 sm:columns-2 lg:columns-3"
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-        >
-          <AnimatePresence>
-            {notes.map((note) => (
-              <motion.div
-                key={note.id}
-                layoutId={`note-card-${note.id}`}
-                layout
-                variants={itemVariants}
-                exit="exit"
-                onPointerDown={() => handlePointerDown(note.id)}
-                onPointerUp={handlePointerUp}
-                onPointerLeave={handlePointerUp}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleCardClick(note.id);
-                }}
-                className="break-inside-avoid cursor-pointer"
-                aria-label={`View note: ${note.title}`}
-              >
-                <NoteCard
-                  {...note}
-                  isHighlighted={note.id === highlightedId}
-                  isDeleting={note.id === deletingId}
-                  onDeleteClick={() => handleDelete(note.id)}
-                />
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </motion.div>
+        {isLoaded && (
+          <motion.div
+            className="gap-4 space-y-4 sm:columns-2 lg:columns-3"
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+          >
+            <AnimatePresence>
+              {notes.map((note) => (
+                <motion.div
+                  key={note.id}
+                  layoutId={`note-card-${note.id}`}
+                  layout
+                  variants={itemVariants}
+                  exit="exit"
+                  onPointerDown={() => handlePointerDown(note.id)}
+                  onPointerUp={handlePointerUp}
+                  onPointerLeave={handlePointerUp}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleCardClick(note.id);
+                  }}
+                  className="break-inside-avoid cursor-pointer"
+                  aria-label={`View note: ${note.title}`}
+                >
+                  <NoteCard
+                    {...note}
+                    isHighlighted={note.id === highlightedId}
+                    isDeleting={note.id === deletingId}
+                    onDeleteClick={() => handleDelete(note.id)}
+                  />
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </motion.div>
+        )}
       </motion.div>
 
       <AnimatePresence>
