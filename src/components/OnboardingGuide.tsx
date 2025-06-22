@@ -243,91 +243,82 @@ function EditIllustration() {
     const sequence = () => {
       setIsExpanded(false);
       setIsTapping(false);
-      // Wait a moment, then show the tap animation
-      setTimeout(() => {
-        setIsTapping(true);
-      }, 800);
-      // After the tap, expand the card
+      setTimeout(() => setIsTapping(true), 800);
       setTimeout(() => {
         setIsTapping(false);
         setIsExpanded(true);
       }, 1500);
     };
-    const interval = setInterval(sequence, 3500); // Increased interval to allow full animation
-    sequence(); // Start immediately
+    const interval = setInterval(sequence, 3500);
+    sequence();
     return () => clearInterval(interval);
   }, []);
 
-  const spring = { type: 'spring', stiffness: 300, damping: 30 };
+  const spring = { type: 'spring', stiffness: 400, damping: 40, mass: 1 };
 
   return (
     <div className="relative flex h-64 w-48 items-center justify-center scale-90">
-      <AnimatePresence initial={false}>
-        {isExpanded ? (
-          <motion.div
-            key="editor"
-            layoutId="edit-card"
-            className="absolute flex h-64 w-48 flex-col rounded-lg border bg-card p-4 shadow-md"
-            transition={spring}
-          >
-            {/* Header section with title */}
-            <motion.div
-              layout
-              className="mb-2 flex flex-shrink-0 items-center gap-2 border-b pb-2"
-            >
-              <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0, transition: { delay: 0.2 } }}>
-                <ArrowLeft size={16} className="text-muted-foreground" />
-              </motion.div>
-              <motion.div
-                layoutId="edit-title"
-                className="h-4 w-1/2 rounded bg-muted-foreground/30"
-                transition={spring}
-              ></motion.div>
-            </motion.div>
-
-            {/* Content section */}
-            <motion.div
-              layout
-              className="flex-grow space-y-2"
-            >
-              <motion.div
-                layoutId="edit-line-1"
-                className="h-2 w-full rounded bg-muted-foreground/20"
-                transition={spring}
-              ></motion.div>
-              <motion.div
-                className="h-2 w-full rounded bg-muted-foreground/20"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1, transition: { delay: 0.2 } }}
-              ></motion.div>
-              <motion.div
-                className="h-2 w-3/4 rounded bg-muted-foreground/20"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1, transition: { delay: 0.25 } }}
-              ></motion.div>
-            </motion.div>
-          </motion.div>
-        ) : (
-          <motion.div
-            key="card"
-            layoutId="edit-card"
-            className="absolute w-32 rounded-lg border bg-card p-4 shadow-md"
-            transition={spring}
-          >
-            <motion.div
-              layoutId="edit-title"
-              className="mb-2 h-4 w-full rounded bg-muted-foreground/30"
-              transition={spring}
-            ></motion.div>
-            <motion.div
-              layoutId="edit-line-1"
-              className="h-2 w-3/4 rounded bg-muted-foreground/20"
-              transition={spring}
-            ></motion.div>
-          </motion.div>
+      <motion.div
+        layout
+        transition={spring}
+        className={cn(
+          'absolute flex flex-col rounded-lg border bg-card p-4 shadow-md overflow-hidden',
+          isExpanded ? 'h-64 w-48' : 'w-32'
         )}
-      </AnimatePresence>
+      >
+        {/* Header section */}
+        <motion.div layout="position" className="mb-2 flex flex-shrink-0 items-center gap-2">
+          <motion.div
+            className="w-4 h-4"
+            initial={{ opacity: 0, width: 0 }}
+            animate={{
+              opacity: isExpanded ? 1 : 0,
+              width: isExpanded ? '1rem' : 0,
+              transition: { delay: 0.1 }
+            }}
+          >
+            <ArrowLeft size={16} className="text-muted-foreground" />
+          </motion.div>
+          <motion.div
+            layout
+            transition={spring}
+            className={cn('h-4 rounded bg-muted-foreground/30', isExpanded ? 'w-1/2' : 'w-full')}
+          ></motion.div>
+        </motion.div>
 
+        <motion.div
+          layout
+          className="border-b"
+          initial={{ opacity: 0 }}
+          animate={{
+            opacity: isExpanded ? 1 : 0,
+            y: isExpanded ? 0 : -8,
+            transition: { delay: 0.1 }
+          }}
+        ></motion.div>
+
+        {/* Content section */}
+        <motion.div layout="position" className="flex-grow space-y-2 pt-2">
+          <motion.div
+            layout
+            transition={spring}
+            className={cn('h-2 rounded bg-muted-foreground/20', isExpanded ? 'w-full' : 'w-3/4')}
+          ></motion.div>
+          
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: isExpanded ? 1 : 0, transition: { delay: 0.2 } }}
+            className="h-2 w-full rounded bg-muted-foreground/20"
+          ></motion.div>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: isExpanded ? 1 : 0, transition: { delay: 0.25 } }}
+            className="h-2 w-3/4 rounded bg-muted-foreground/20"
+          ></motion.div>
+        </motion.div>
+      </motion.div>
+
+      {/* Tapping Cursor */}
       <motion.div
         className="absolute"
         style={{ top: '55%', left: '45%' }}
