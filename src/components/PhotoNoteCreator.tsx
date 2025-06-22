@@ -19,7 +19,7 @@ interface PhotoNoteCreatorProps {
 
 const IrisShutter = ({ onAnimationComplete }: { onAnimationComplete: () => void }) => (
     <motion.div
-        className="absolute inset-0 z-20 bg-black"
+        className="absolute inset-0 z-20 bg-black pointer-events-none"
         initial={{ clipPath: 'circle(150% at 50% 50%)' }}
         animate={{ clipPath: ['circle(150% at 50% 50%)', 'circle(0% at 50% 50%)'] }}
         transition={{ duration: 0.5, times: [0, 1], ease: 'circIn' }}
@@ -42,7 +42,10 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
   const streamRef = useRef<MediaStream | null>(null);
   const imageDataUrl = useRef<string | null>(null);
 
+  // Effect 1: Manage the camera stream lifecycle based on imageSrc
   useEffect(() => {
+    let isCancelled = false;
+
     const getCameraPermission = async () => {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         setHasCameraPermission(false);
@@ -50,11 +53,12 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
       }
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-        streamRef.current = stream;
-        setHasCameraPermission(true);
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
+        if (isCancelled) {
+          stream.getTracks().forEach(track => track.stop());
+          return;
         }
+        streamRef.current = stream;
+        setHasCameraPermission(true); // This triggers the second effect
       } catch (error) {
         console.error('Error accessing camera:', error);
         setHasCameraPermission(false);
@@ -62,16 +66,26 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
     };
 
     if (!imageSrc) {
+        setHasCameraPermission(null); // Show "requesting" state
         getCameraPermission();
     }
 
     return () => {
+      isCancelled = true;
       if (streamRef.current) {
         streamRef.current.getTracks().forEach(track => track.stop());
         streamRef.current = null;
       }
     }
   }, [imageSrc]);
+
+  // Effect 2: Attach the stream to the video element when both are ready
+  useEffect(() => {
+    if (videoRef.current && streamRef.current && hasCameraPermission) {
+        videoRef.current.srcObject = streamRef.current;
+    }
+  }, [hasCameraPermission, videoRef.current]); // Re-run when permission is granted/videoRef is available
+
 
   const handleCapture = () => {
     if (videoRef.current && canvasRef.current && !isTakingPhoto) {
@@ -87,7 +101,7 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
       }
     }
   };
-
+  
   const handleShutterComplete = () => {
     if (imageDataUrl.current) {
         setImageSrc(imageDataUrl.current);
@@ -131,10 +145,10 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
   const animationProps = layoutId
   ? {
       layoutId: layoutId,
-      initial: { opacity: 0 },
-      animate: { opacity: 1 },
-      exit: { opacity: 0 },
-      transition: { type: 'spring', stiffness: 500, damping: 40, mass: 1 },
+      initial: { opacity: 0, scale: 0.3, y: '60%' },
+      animate: { opacity: 1, scale: 1, y: 0 },
+      exit: { opacity: 0, scale: 0.3, y: '60%', transition: { duration: 0.2, ease: 'easeOut' } },
+      transition: { type: 'spring', stiffness: 400, damping: 35 },
     }
   : {
       initial: { opacity: 0, scale: 0.9 },
@@ -158,15 +172,16 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
       <div className="fixed inset-0 flex items-center justify-center p-4 z-[60] pointer-events-none">
         <motion.div
           {...animationProps}
-          className="relative flex flex-col h-full max-h-[95vh] w-full max-w-sm sm:max-w-md bg-card rounded-lg shadow-2xl pointer-events-auto overflow-hidden"
+          className="relative flex flex-col h-full max-h-[95vh] w-full max-w-sm sm:max-w-md bg-card rounded-lg shadow-2xl pointer-events-auto"
         >
           <div className="flex flex-col h-full w-full">
-            <motion.div
+             <motion.div
+              className="flex flex-col h-full w-full"
               initial={{ opacity: 0 }}
-              animate={{ opacity: 1, transition: { delay: 0.1, duration: 0.2 } }}
-              exit={{ opacity: 0, transition: { duration: 0.1 } }}
-              className="flex flex-col h-full"
-            >
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ delay: 0.1, duration: 0.2 }}
+             >
               <header className="flex items-center justify-between p-4 border-b shrink-0">
                 <div className="w-10">
                     {imageSrc && (
@@ -268,7 +283,7 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
                     <>
                         <Button size="lg" className="flex-1" onClick={handleCapture} disabled={!hasCameraPermission || isTakingPhoto}>
                             <Camera className="mr-2" />
-                            {isTakingPhoto ? '...' : 'Take Photo'}
+                            {isTakingPhoto ? '...' : 'Taking...'}
                         </Button>
                         <Button size="lg" variant="secondary" className="flex-1" onClick={() => fileInputRef.current?.click()} disabled={isTakingPhoto}>
                             <Upload className="mr-2" />
@@ -278,7 +293,7 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
                     </>
                 )}
               </footer>
-            </motion.div>
+             </motion.div>
           </div>
         </motion.div>
       </div>
