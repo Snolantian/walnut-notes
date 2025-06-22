@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from './ui/button';
-import { ArrowRight, Camera, FileText, Mic, MousePointerClick, X, Check, Plus } from 'lucide-react';
+import { ArrowRight, Camera, FileText, Mic, MousePointerClick, X, Check, Plus, ArrowLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const slideContent = [
@@ -166,50 +166,15 @@ const pathVariants = {
 
 function WelcomeIllustration() {
   return (
-    <motion.div
-      variants={illustrationVariants}
-      initial="hidden"
-      animate="visible"
-    >
-      <motion.svg
-        width="150"
-        height="150"
-        viewBox="0 0 150 150"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
+    <motion.div variants={illustrationVariants} initial="hidden" animate="visible">
+      <motion.svg width="150" height="150" viewBox="0 0 150 150" fill="none" xmlns="http://www.w3.org/2000/svg">
         <motion.g variants={pathVariants}>
-          <path
-            d="M35 15C35 11.6863 37.6863 9 41 9H95L115 29V135C115 138.314 112.314 141 109 141H41C37.6863 141 35 138.314 35 135V15Z"
-            className="fill-card-foreground/5 stroke-border"
-            strokeWidth="2"
-          />
-          <path
-            d="M95 9L115 29H100C97.2386 29 95 26.7614 95 24V9Z"
-            className="fill-card-foreground/10"
-          />
+          <path d="M35 15C35 11.6863 37.6863 9 41 9H95L115 29V135C115 138.314 112.314 141 109 141H41C37.6863 141 35 138.314 35 135V15Z" className="fill-card-foreground/5 stroke-border" strokeWidth="2"/>
+          <path d="M95 9L115 29H100C97.2386 29 95 26.7614 95 24V9Z" className="fill-card-foreground/10"/>
         </motion.g>
-        <motion.path
-          d="M55 60H95"
-          className="stroke-muted-foreground/30"
-          strokeWidth="2"
-          strokeLinecap="round"
-          variants={pathVariants}
-        />
-        <motion.path
-          d="M55 80H95"
-          className="stroke-muted-foreground/30"
-          strokeWidth="2"
-          strokeLinecap="round"
-          variants={pathVariants}
-        />
-        <motion.path
-          d="M55 100H80"
-          className="stroke-muted-foreground/30"
-          strokeWidth="2"
-          strokeLinecap="round"
-          variants={pathVariants}
-        />
+        <motion.path d="M55 60H95" className="stroke-muted-foreground/30" strokeWidth="2" strokeLinecap="round" variants={pathVariants}/>
+        <motion.path d="M55 80H95" className="stroke-muted-foreground/30" strokeWidth="2" strokeLinecap="round" variants={pathVariants}/>
+        <motion.path d="M55 100H80" className="stroke-muted-foreground/30" strokeWidth="2" strokeLinecap="round" variants={pathVariants}/>
       </motion.svg>
     </motion.div>
   );
@@ -217,44 +182,35 @@ function WelcomeIllustration() {
 
 function CreateIllustration() {
   const icons = [
-    { component: Camera,   key: 'camera', pos: { y: -75, x: 0 } },
-    { component: Mic,      key: 'mic',    pos: { y: -10, x: -70 } },
-    { component: FileText, key: 'text',   pos: { y: -10, x: 70 } },
+    { component: Camera,   key: 'camera', pos: { y: -80, x: 0 } },
+    { component: Mic,      key: 'mic',    pos: { y: -5, x: -75 } },
+    { component: FileText, key: 'text',   pos: { y: -5, x: 75 } },
   ];
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
-    let openTimeout: NodeJS.Timeout;
-    let mainInterval: NodeJS.Timeout;
-
     const sequence = () => {
       setIsOpen(true);
-      openTimeout = setTimeout(() => setIsOpen(false), 1800);
+      setTimeout(() => setIsOpen(false), 1800);
     };
-
-    const initialTimeout = setTimeout(() => {
-      sequence(); // First run
-      mainInterval = setInterval(sequence, 3000); // Subsequent runs
-    }, 500);
-
-    return () => {
-      clearTimeout(initialTimeout);
-      clearInterval(mainInterval);
-      clearTimeout(openTimeout);
-    };
+    const intervalId = setInterval(sequence, 3000);
+    setTimeout(sequence, 500);
+    return () => clearInterval(intervalId);
   }, []);
 
   return (
-    <div className="relative w-48 h-48 flex items-center justify-center">
-        {icons.map((item, i) => (
+    <div className="relative w-48 h-48 flex items-center justify-center scale-90">
+      <AnimatePresence>
+        {isOpen && icons.map((item, i) => (
           <motion.div
             key={item.key}
             className="absolute w-14 h-14 bg-secondary text-secondary-foreground rounded-lg flex items-center justify-center shadow-md"
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={isOpen ? {
+            initial={{ opacity: 0, scale: 0.5, y: 0, x: 0 }}
+            animate={{
               opacity: 1, scale: 1, y: item.pos.y, x: item.pos.x,
-              transition: { type: 'spring', stiffness: 400, damping: 18, delay: i * 0.05 }
-            } : {
+              transition: { type: 'spring', stiffness: 400, damping: 20, delay: i * 0.05 }
+            }}
+            exit={{
               opacity: 0, scale: 0.5, y: 0, x: 0,
               transition: { type: 'spring', stiffness: 400, damping: 20, delay: (icons.length - 1 - i) * 0.05 }
             }}
@@ -262,6 +218,7 @@ function CreateIllustration() {
             <item.component size={32} />
           </motion.div>
         ))}
+      </AnimatePresence>
       <motion.button
         className="relative z-10 w-20 h-20 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg"
         aria-hidden="true"
@@ -283,55 +240,52 @@ function EditIllustration() {
       setTimeout(() => setIsExpanded(true), 1500);
     };
     const interval = setInterval(sequence, 3000);
-    sequence();
+    setTimeout(sequence, 500);
     return () => clearInterval(interval);
   }, []);
 
   return (
-    <div className="relative w-48 h-48 flex items-center justify-center">
-      <AnimatePresence>
-        {!isExpanded && (
+    <div className="relative w-48 h-64 flex items-center justify-center scale-90">
+      <AnimatePresence initial={false}>
+        {isExpanded ? (
           <motion.div
+            key="editor"
             layoutId="edit-card"
-            className="w-32 absolute bg-card rounded-lg border p-4 shadow-md"
-            style={{ top: '30%' }}
-            exit={{ opacity: 0, transition: { duration: 0.1 } }}
+            className="w-48 h-64 bg-card rounded-lg border p-4 shadow-md flex flex-col absolute"
+            transition={{ type: 'spring', stiffness: 500, damping: 40, mass: 1 }}
           >
-            <motion.div layout="position" className="w-full h-2 rounded bg-muted-foreground/30 mb-2"></motion.div>
-            <motion.div layout="position" className="w-3/4 h-2 rounded bg-muted-foreground/20"></motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-      
-      <AnimatePresence>
-        {isExpanded && (
-          <motion.div
-            layoutId="edit-card"
-            className="w-48 h-64 bg-card rounded-lg border p-4 shadow-md flex flex-col"
-            transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-          >
-            <motion.div className="flex-shrink-0 border-b pb-2 mb-2 flex items-center">
-              <div className="w-6 h-6 rounded-full bg-muted mr-2"></div>
-              <div className="w-1/2 h-2 rounded bg-muted-foreground/30"></div>
+            <motion.div className="flex-shrink-0 border-b pb-2 mb-2 flex items-center gap-2" initial={{opacity: 0}} animate={{opacity: 1, transition: {delay: 0.2}}}>
+              <ArrowLeft size={16} className="text-muted-foreground" />
+              <div className="w-1/2 h-4 rounded bg-muted-foreground/30"></div>
             </motion.div>
-            <motion.div className="space-y-2 flex-grow" initial={{opacity: 0}} animate={{opacity: 1, transition: {delay: 0.2}}}>
+            <motion.div className="space-y-2 flex-grow" initial={{opacity: 0}} animate={{opacity: 1, transition: {delay: 0.3}}}>
               <div className="w-full h-2 rounded bg-muted-foreground/20"></div>
               <div className="w-full h-2 rounded bg-muted-foreground/20"></div>
               <div className="w-3/4 h-2 rounded bg-muted-foreground/20"></div>
             </motion.div>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="card"
+            layoutId="edit-card"
+            className="w-32 absolute bg-card rounded-lg border p-4 shadow-md"
+            transition={{ type: 'spring', stiffness: 500, damping: 40, mass: 1 }}
+          >
+            <motion.div layout="position" className="w-full h-4 rounded bg-muted-foreground/30 mb-2"></motion.div>
+            <motion.div layout="position" className="w-3/4 h-2 rounded bg-muted-foreground/20"></motion.div>
           </motion.div>
         )}
       </AnimatePresence>
       
       <motion.div
         className="absolute"
-        style={{ top: '60%', left: '45%' }}
+        style={{ top: '65%', left: '45%' }}
         initial={{ opacity: 0, scale: 0 }}
         animate={{ 
-          opacity: [0, 1, 1, 1, 0], 
-          scale: [0, 1, 0.9, 0.9, 0],
+          opacity: [0, 1, 1, 0], 
+          scale: [0, 1, 0.9, 0],
         }}
-        transition={{ duration: 1.5, times: [0, 0.1, 0.2, 0.9, 1], delay: 0.8 }}
+        transition={{ duration: 1.5, times: [0, 0.1, 0.9, 1], delay: 0.8 }}
       >
           <MousePointerClick size={32} className="text-primary" />
       </motion.div>
@@ -340,44 +294,37 @@ function EditIllustration() {
 }
 
 function DeleteIllustration() {
-  const [status, setStatus] = useState('idle'); // 'idle', 'pressing', 'showingDelete'
+  const [status, setStatus] = useState('idle');
 
   useEffect(() => {
-    let timeout1: NodeJS.Timeout, timeout2: NodeJS.Timeout, mainInterval: NodeJS.Timeout;
-
     const sequence = () => {
       setStatus('idle');
-      timeout1 = setTimeout(() => setStatus('pressing'), 800);
-      timeout2 = setTimeout(() => setStatus('showingDelete'), 800 + 700);
+      setTimeout(() => setStatus('pressing'), 800);
+      setTimeout(() => setStatus('showingDelete'), 1500);
     };
-
-    mainInterval = setInterval(sequence, 3000);
-    sequence(); // Initial call
-
-    return () => {
-      clearInterval(mainInterval);
-      clearTimeout(timeout1);
-      clearTimeout(timeout2);
-    };
+    const interval = setInterval(sequence, 3000);
+    sequence();
+    return () => clearInterval(interval);
   }, []);
 
   return (
     <div className="relative w-40 h-40 flex items-center justify-center">
       <motion.div
         className="absolute"
-        animate={{ scale: status !== 'idle' ? 0.95 : 1 }}
+        animate={{ scale: status === 'pressing' || status === 'showingDelete' ? 0.95 : 1 }}
         transition={{ type: 'spring', stiffness: 300, damping: 15 }}
       >
         <div className="p-4 bg-card rounded-lg border w-32 shadow-md relative">
-          <div className="w-full h-2 rounded bg-muted-foreground/30 mb-2"></div>
+          <div className="w-full h-4 rounded bg-muted-foreground/30 mb-2"></div>
           <div className="w-3/4 h-2 rounded bg-muted-foreground/20"></div>
 
           <AnimatePresence>
             {status === 'showingDelete' && (
               <motion.div 
-                className="absolute -top-2 -right-2 z-10 w-8 h-8 rounded-full bg-destructive flex items-center justify-center shadow-lg"
+                className="absolute top-1.5 right-1.5 z-10 w-8 h-8 rounded-full bg-destructive flex items-center justify-center shadow-lg"
                 initial={{ scale: 0.5, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1, transition: { type: 'spring', stiffness: 500, damping: 20 } }}
+                exit={{ scale: 0.5, opacity: 0 }}
               >
                 <X size={20} className="text-destructive-foreground" />
               </motion.div>
@@ -387,10 +334,16 @@ function DeleteIllustration() {
       </motion.div>
       
       <motion.div 
-        className="absolute top-[60%] left-[45%]"
+        className="absolute top-[55%] left-[40%]"
         initial={false}
-        animate={status === 'pressing' ? { opacity: 1, scale: [1, 0.9, 0.9] } : { opacity: 0, scale: 1 }}
-        transition={{ duration: 0.7, times: [0, 0.3, 1] }}
+        animate={{ 
+          opacity: status === 'idle' ? 0 : 1,
+          scale: status === 'pressing' || status === 'showingDelete' ? 0.9 : 1
+        }}
+        transition={{
+          opacity: { duration: 0.2 },
+          scale: { type: 'spring', stiffness: 400, damping: 10 }
+        }}
       >
         <MousePointerClick size={32} className="text-primary" />
       </motion.div>
