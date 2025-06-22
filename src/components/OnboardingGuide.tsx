@@ -140,61 +140,155 @@ export default function OnboardingGuide({ onFinish }: { onFinish: () => void }) 
 
 
 // Illustrations
+const illustrationVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+    },
+  },
+};
+
+const pathVariants = {
+  hidden: { y: 10, opacity: 0 },
+  visible: {
+    y: 0,
+    opacity: 1,
+    transition: {
+      type: 'spring',
+      stiffness: 200,
+      damping: 20,
+    },
+  },
+};
+
 function WelcomeIllustration() {
-    return (
-        <motion.div initial="initial" animate="animate" className="relative">
-            <motion.svg width="150" height="150" viewBox="0 0 150 150" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <motion.path 
-                    d="M35 15C35 11.6863 37.6863 9 41 9H95L115 29V135C115 138.314 112.314 141 109 141H41C37.6863 141 35 138.314 35 135V15Z" 
-                    className="fill-card-foreground/5 stroke-border" 
-                    strokeWidth="2"
-                    initial={{ y: 20, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1, transition: { delay: 0.2, type: 'spring' } }}
-                />
-                <motion.path d="M95 9L115 29H100C97.2386 29 95 26.7614 95 24V9Z" className="fill-card-foreground/10" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 0.4 } }}/>
-                <motion.path d="M55 60H95" className="stroke-muted-foreground/30" strokeWidth="2" strokeLinecap="round" initial={{ scaleX: 0 }} animate={{ scaleX: 1, transition: { delay: 0.5 } }} style={{ transformOrigin: 'left' }} />
-                <motion.path d="M55 80H95" className="stroke-muted-foreground/30" strokeWidth="2" strokeLinecap="round" initial={{ scaleX: 0 }} animate={{ scaleX: 1, transition: { delay: 0.6 } }} style={{ transformOrigin: 'left' }} />
-                <motion.path d="M55 100H80" className="stroke-muted-foreground/30" strokeWidth="2" strokeLinecap="round" initial={{ scaleX: 0 }} animate={{ scaleX: 1, transition: { delay: 0.7 } }} style={{ transformOrigin: 'left' }} />
-            </motion.svg>
-        </motion.div>
-    );
+  return (
+    <motion.div
+      variants={illustrationVariants}
+      initial="hidden"
+      animate="visible"
+      className="relative"
+    >
+      <motion.svg
+        width="150"
+        height="150"
+        viewBox="0 0 150 150"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <motion.path
+          d="M35 15C35 11.6863 37.6863 9 41 9H95L115 29V135C115 138.314 112.314 141 109 141H41C37.6863 141 35 138.314 35 135V15Z"
+          className="fill-card-foreground/5 stroke-border"
+          strokeWidth="2"
+          variants={pathVariants}
+        />
+        <motion.path
+          d="M95 9L115 29H100C97.2386 29 95 26.7614 95 24V9Z"
+          className="fill-card-foreground/10"
+          variants={pathVariants}
+        />
+        <motion.path
+          d="M55 60H95"
+          className="stroke-muted-foreground/30"
+          strokeWidth="2"
+          strokeLinecap="round"
+          variants={pathVariants}
+        />
+        <motion.path
+          d="M55 80H95"
+          className="stroke-muted-foreground/30"
+          strokeWidth="2"
+          strokeLinecap="round"
+          variants={pathVariants}
+        />
+        <motion.path
+          d="M55 100H80"
+          className="stroke-muted-foreground/30"
+          strokeWidth="2"
+          strokeLinecap="round"
+          variants={pathVariants}
+        />
+      </motion.svg>
+    </motion.div>
+  );
 }
 
 function CreateIllustration() {
   const icons = [
-    { component: Plus, key: 'plus' },
-    { component: FileText, key: 'text' },
-    { component: Mic, key: 'mic' },
-    { component: Camera, key: 'camera' },
+    { component: Camera,   key: 'camera', pos: { y: -70, x: 0 } },
+    { component: Mic,      key: 'mic',    pos: { y: 40, x: -60 } },
+    { component: FileText, key: 'text',   pos: { y: 40, x: 60 } },
   ];
-  const [index, setIndex] = useState(0);
+  const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setIndex((prevIndex) => (prevIndex + 1) % icons.length);
-    }, 1800); // Cycle every 1.8 seconds
+    let openTimeout: NodeJS.Timeout;
+    let mainInterval: NodeJS.Timeout;
 
-    return () => clearInterval(interval);
-  }, [icons.length]);
+    const sequence = () => {
+      setIsOpen(true);
+      openTimeout = setTimeout(() => setIsOpen(false), 1800);
+    };
 
-  const CurrentIcon = icons[index].component;
+    const initialTimeout = setTimeout(() => {
+      sequence(); // First run
+      mainInterval = setInterval(sequence, 3000); // Subsequent runs
+    }, 500);
+
+    return () => {
+      clearTimeout(initialTimeout);
+      clearInterval(mainInterval);
+      clearTimeout(openTimeout);
+    };
+  }, []);
+
+  const plusVariants = {
+    closed: { rotate: 0 },
+    open: { rotate: 225 },
+  };
+
+  const iconVariants = {
+    closed: { opacity: 0, scale: 0.5, y: 0, x: 0 },
+    open: (i: number) => ({
+      opacity: 1,
+      scale: 1,
+      y: icons[i].pos.y,
+      x: icons[i].pos.x,
+      transition: {
+        type: 'spring',
+        stiffness: 400,
+        damping: 18,
+        delay: i * 0.05,
+      },
+    }),
+  };
 
   return (
-    <div className="relative w-32 h-32 flex items-center justify-center">
-      <div className="w-24 h-24 rounded-full bg-secondary flex items-center justify-center">
-        <AnimatePresence mode="wait" initial={false}>
+    <div className="relative w-48 h-48 flex items-center justify-center">
+        {icons.map((item, i) => (
           <motion.div
-            key={icons[index].key}
-            initial={{ opacity: 0, scale: 0.5, rotate: -45 }}
-            animate={{ opacity: 1, scale: 1, rotate: 0 }}
-            exit={{ opacity: 0, scale: 0.5, rotate: 45 }}
-            transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-            className="flex items-center justify-center text-primary"
+            key={item.key}
+            custom={i}
+            variants={iconVariants}
+            initial="closed"
+            animate={isOpen ? 'open' : 'closed'}
+            exit="closed"
+            className="absolute w-14 h-14 bg-secondary text-secondary-foreground rounded-lg flex items-center justify-center shadow-md"
           >
-            <CurrentIcon size={48} />
+            <item.component size={32} />
           </motion.div>
-        </AnimatePresence>
-      </div>
+        ))}
+      <motion.div
+        className="relative z-10 w-20 h-20 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg"
+        variants={plusVariants}
+        initial="closed"
+        animate={isOpen ? 'open' : 'closed'}
+        transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+      >
+        <Plus size={40} />
+      </motion.div>
     </div>
   );
 }
