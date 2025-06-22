@@ -1,9 +1,13 @@
-
 'use client'
 
 import * as React from 'react'
 import { ThemeProvider as NextThemesProvider, useTheme } from 'next-themes'
 import type { ThemeProviderProps } from 'next-themes/dist/types'
+import {
+  themeFromSourceColor,
+  argbFromHex,
+  hexFromArgb,
+} from '@material/material-color-utilities';
 
 const iconPaths: { [key: string]: string } = {
   default: '/icon.svg',
@@ -17,29 +21,59 @@ const manifestPaths: { [key: string]: string } = {
   circle: '/manifest-circle.webmanifest',
 };
 
-const colorMap: { [key: string]: string } = {
-  '--background': 'var(--sys-color-surface)',
-  '--foreground': 'var(--sys-color-on-surface)',
-  '--card': 'var(--sys-color-surface-container-low)',
-  '--card-foreground': 'var(--sys-color-on-surface)',
-  '--popover': 'var(--sys-color-surface-container)',
-  '--popover-foreground': 'var(--sys-color-on-surface)',
-  '--primary': 'var(--sys-color-primary)',
-  '--primary-foreground': 'var(--sys-color-on-primary)',
-  '--secondary': 'var(--sys-color-secondary-container)',
-  '--secondary-foreground': 'var(--sys-color-on-secondary-container)',
-  '--muted': 'var(--sys-color-surface-variant)',
-  '--muted-foreground': 'var(--sys-color-on-surface-variant)',
-  '--accent': 'var(--sys-color-tertiary-container)',
-  '--accent-foreground': 'var(--sys-color-on-tertiary-container)',
-  '--destructive': 'var(--sys-color-error)',
-  '--destructive-foreground': 'var(--sys-color-on-error)',
-  '--border': 'var(--sys-color-outline-variant)',
-  '--input': 'var(--sys-color-surface-variant)',
-  '--ring': 'var(--sys-color-primary)',
+
+// Maps our app's CSS variables to the Material Design color roles
+const colorRoleMap = {
+  '--background': (scheme: any) => scheme.surface,
+  '--foreground': (scheme: any) => scheme.onSurface,
+  '--card': (scheme: any) => scheme.surfaceContainerLow,
+  '--card-foreground': (scheme: any) => scheme.onSurface,
+  '--popover': (scheme: any) => scheme.surfaceContainer,
+  '--popover-foreground': (scheme: any) => scheme.onSurface,
+  '--primary': (scheme: any) => scheme.primary,
+  '--primary-foreground': (scheme: any) => scheme.onPrimary,
+  '--secondary': (scheme: any) => scheme.secondaryContainer,
+  '--secondary-foreground': (scheme: any) => scheme.onSecondaryContainer,
+  '--muted': (scheme: any) => scheme.surfaceVariant,
+  '--muted-foreground': (scheme: any) => scheme.onSurfaceVariant,
+  '--accent': (scheme: any) => scheme.tertiaryContainer,
+  '--accent-foreground': (scheme: any) => scheme.onTertiaryContainer,
+  '--destructive': (scheme: any) => scheme.error,
+  '--destructive-foreground': (scheme: any) => scheme.onError,
+  '--border': (scheme: any) => scheme.outlineVariant,
+  '--input': (scheme: any) => scheme.surfaceContainerHighest,
+  '--ring': (scheme: any) => scheme.primary,
 };
 
-// New context to provide theme-related state
+// Helper function to convert a hex color string to an HSL string for CSS
+function hexToHslString(hex: string): string {
+    const r = parseInt(hex.slice(1, 3), 16) / 255;
+    const g = parseInt(hex.slice(3, 5), 16) / 255;
+    const b = parseInt(hex.slice(5, 7), 16) / 255;
+
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    let h = 0, s = 0, l = (max + min) / 2;
+
+    if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        switch (max) {
+            case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+            case g: h = (b - r) / d + 2; break;
+            case b: h = (r - g) / d + 4; break;
+        }
+        h /= 6;
+    }
+
+    h = Math.round(h * 360);
+    s = Math.round(s * 100);
+    l = Math.round(l * 100);
+
+    return `${h} ${s}% ${l}%`;
+}
+
+
 interface CustomThemeContextType {
     isMaterialYouAvailable: boolean;
 }
@@ -47,9 +81,8 @@ const CustomThemeContext = React.createContext<CustomThemeContextType>({ isMater
 export const useCustomTheme = () => React.useContext(CustomThemeContext);
 
 
-function StyleManager() {
+function StyleManager({ setIsMaterialYouAvailable }: { setIsMaterialYouAvailable: (isAvailable: boolean) => void }) {
   const { theme } = useTheme();
-  const { isMaterialYouAvailable } = useCustomTheme();
 
   // Dynamic Icon & Manifest logic
   React.useEffect(() => {
@@ -93,31 +126,43 @@ function StyleManager() {
     const styleId = 'material-you-styles';
     let styleTag = document.getElementById(styleId) as HTMLStyleElement | null;
 
-    if (isMaterialYouAvailable && theme === 'material') {
+    // Check for Material You capability once on mount
+    const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--sys-color-primary').trim();
+    const isAvailable = !!primaryColor;
+    setIsMaterialYouAvailable(isAvailable);
+    
+    if (isAvailable && theme === 'material') {
+      const sourceColor = argbFromHex(primaryColor);
+      const m3Theme = themeFromSourceColor(sourceColor);
+
+      const generateCss = (scheme: any, selector: string) => {
+        const declarations = Object.entries(colorRoleMap)
+          .map(([variable, getRole]) => {
+            const argb = getRole(scheme);
+            const hex = hexFromArgb(argb);
+            const hsl = hexToHslString(hex);
+            return `${variable}: ${hsl};`;
+          })
+          .join('\n');
+        return `${selector} { ${declarations} }`;
+      };
+      
+      const lightCss = generateCss(m3Theme.schemes.light, `[data-theme='material']`);
+      const darkCss = generateCss(m3Theme.schemes.dark, `.dark[data-theme='material']`);
+
       if (!styleTag) {
         styleTag = document.createElement('style');
         styleTag.id = styleId;
         document.head.appendChild(styleTag);
       }
-
-      const cssDeclarations = Object.entries(colorMap)
-        .map(([appVar, sysVar]) => `${appVar}: ${sysVar};`)
-        .join('\n');
-      
-      const cssText = `
-        [data-theme='material'] {
-          ${cssDeclarations}
-        }
-      `;
-      
-      styleTag.textContent = cssText;
+      styleTag.textContent = `${lightCss}\n${darkCss}`;
 
     } else {
       if (styleTag) {
         styleTag.remove();
       }
     }
-  }, [theme, isMaterialYouAvailable]);
+  }, [theme, setIsMaterialYouAvailable]);
 
   return null;
 }
@@ -126,22 +171,10 @@ function StyleManager() {
 export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
   const [isMaterialYouAvailable, setIsMaterialYouAvailable] = React.useState(false);
 
-  React.useEffect(() => {
-    // Perform check after mount when CSS variables are available.
-    // A small delay ensures the browser has had time to apply system styles.
-    const timer = setTimeout(() => {
-        if (typeof window !== 'undefined' && 'getComputedStyle' in window) {
-            const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--sys-color-primary').trim();
-            setIsMaterialYouAvailable(!!primaryColor);
-        }
-    }, 100);
-    return () => clearTimeout(timer);
-  }, []);
-
   return (
     <NextThemesProvider {...props}>
       <CustomThemeContext.Provider value={{ isMaterialYouAvailable }}>
-        <StyleManager />
+        <StyleManager setIsMaterialYouAvailable={setIsMaterialYouAvailable} />
         {children}
       </CustomThemeContext.Provider>
     </NextThemesProvider>
