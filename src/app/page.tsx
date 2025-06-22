@@ -142,9 +142,14 @@ export default function Home() {
       }
     : null;
 
+  const handleContainerClick = () => {
+    if (deletingId) {
+      setDeletingId(null);
+    }
+  }
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="container mx-auto px-4 py-8" onClick={handleContainerClick}>
       <motion.div
         animate={{ filter: isNoteEditorOpen ? 'blur(10px)' : 'blur(0px)' }}
         transition={{ type: 'spring', stiffness: 500, damping: 40, mass: 1 }}
@@ -167,7 +172,10 @@ export default function Home() {
                 onPointerDown={() => handlePointerDown(note.id)}
                 onPointerUp={handlePointerUp}
                 onPointerLeave={handlePointerUp}
-                onClick={() => handleCardClick(note.id)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleCardClick(note.id);
+                }}
                 className="break-inside-avoid cursor-pointer"
                 aria-label={`View note: ${note.title}`}
               >
