@@ -11,8 +11,6 @@ import { Input } from '@/components/ui/input';
 interface VoiceNoteRecorderProps {
   onClose: () => void;
   onSave: (noteData: Omit<Note, 'id' | 'date'>) => void;
-  layoutId?: string;
-  isCreating?: boolean;
 }
 
 type RecordingStatus = 'idle' | 'permission_denied' | 'recording' | 'stopped';
@@ -23,7 +21,7 @@ const recorderVariants = {
     exit: { opacity: 0, scale: 0.8, transition: { duration: 0.2 } },
 };
 
-const VoiceNoteRecorder = ({ onClose, onSave, layoutId, isCreating }: VoiceNoteRecorderProps) => {
+const VoiceNoteRecorder = ({ onClose, onSave }: VoiceNoteRecorderProps) => {
   const { toast } = useToast();
   const [recordingStatus, setRecordingStatus] = useState<RecordingStatus>('idle');
   const [audioChunks, setAudioChunks] = useState<Blob[]>([]);
@@ -131,15 +129,12 @@ const VoiceNoteRecorder = ({ onClose, onSave, layoutId, isCreating }: VoiceNoteR
     setTitle('');
   };
 
-  const animationProps = isCreating
-    ? {
-        layoutId: layoutId,
-        initial: { opacity: 0, scale: 0.3, y: '60%' },
-        animate: { opacity: 1, scale: 1, y: 0 },
-        exit: { opacity: 0, scale: 0.3, y: '60%', transition: { duration: 0.2, ease: 'easeOut' } },
-        transition: { type: 'spring', stiffness: 400, damping: 35 }
-      }
-    : {};
+  const animationProps = {
+    initial: { opacity: 0, scale: 0.3, y: '60%' },
+    animate: { opacity: 1, scale: 1, y: 0 },
+    exit: { opacity: 0, scale: 0.3, y: '60%', transition: { duration: 0.2, ease: 'easeOut' } },
+    transition: { type: 'spring', stiffness: 400, damping: 35 }
+  };
 
   return (
     <>
@@ -234,7 +229,16 @@ const VoiceNoteRecorder = ({ onClose, onSave, layoutId, isCreating }: VoiceNoteR
                 )}
             </AnimatePresence>
           </motion.div>
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close" className="absolute -top-2 -right-2 bg-card rounded-full shadow-lg"><X /></Button>
+          <motion.div
+            className="absolute -top-2 -right-2"
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1, transition: { type: 'spring', stiffness: 500, damping: 30, delay: 0.1 } }}
+            exit={{ scale: 0, opacity: 0, transition: { duration: 0.15 } }}
+          >
+            <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close" className="bg-card rounded-full shadow-lg">
+                <X />
+            </Button>
+          </motion.div>
         </motion.div>
       </div>
     </>
