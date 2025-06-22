@@ -65,5 +65,8 @@
   }
   body {
     @apply bg-background text-foreground;
+    transition-property: background-color, color;
+    transition-timing-function: ease-in-out;
+    transition-duration: 300ms;
   }
 }

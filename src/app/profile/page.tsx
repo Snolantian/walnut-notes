@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   ChevronRight,
   Palette,
-  Moon,
   Bell,
   Info,
   Shield,
@@ -39,7 +38,6 @@ const sectionVariants = {
   },
 };
 
-
 // Data Structure for Settings
 const settingsSections = [
   {
@@ -48,14 +46,9 @@ const settingsSections = [
       {
         icon: Palette,
         title: 'Theme',
-        description: 'Customize the look and feel',
+        description: 'Light, Dark, or System',
         action: 'navigate' as const,
-      },
-      {
-        icon: Moon,
-        title: 'Dark Mode',
-        description: 'Toggle between light and dark themes',
-        action: 'switch' as const,
+        href: '/profile/theme',
       },
     ],
   },
@@ -67,6 +60,7 @@ const settingsSections = [
         title: 'Push Notifications',
         description: 'Enable or disable alerts',
         action: 'switch' as const,
+        href: '#',
       },
     ],
   },
@@ -78,12 +72,14 @@ const settingsSections = [
         title: 'Version',
         description: '1.0.0',
         action: 'none' as const,
+        href: '#',
       },
       {
         icon: Shield,
         title: 'Privacy Policy',
         description: 'View our policy',
         action: 'navigate' as const,
+        href: '#',
       },
     ],
   },
@@ -97,8 +93,6 @@ export default function SettingsPage() {
   };
 
   return (
-    // This wrapper handles the new page exit animation,
-    // and a simple fade-in for entry, letting the children handle their detailed entry animations.
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -139,32 +133,39 @@ export default function SettingsPage() {
         >
           {settingsSections.map((section) => (
             <motion.section key={section.title} variants={sectionVariants} className="space-y-3">
-              {/* Pill-style Header */}
               <h2 className="px-4 text-sm font-semibold tracking-wider text-muted-foreground">
                 {section.title}
               </h2>
-
-              {/* Card containing the setting items */}
               <Card className="overflow-hidden">
                 <ul className="divide-y">
                   {section.items.map((item) => (
-                    <li
+                     <li
                       key={item.title}
-                      className="flex items-center p-4 transition-colors duration-200 cursor-pointer hover:bg-accent"
+                      className="p-0 transition-colors duration-200 hover:bg-accent"
                     >
-                      <item.icon className="w-6 h-6 mr-4 text-primary" />
-                      <div className="flex-grow">
-                        <p className="font-semibold">{item.title}</p>
-                        {item.description && (
-                          <p className="text-sm text-muted-foreground">
-                            {item.description}
-                          </p>
-                        )}
-                      </div>
-                      {item.action === 'navigate' && (
-                        <ChevronRight className="w-5 h-5 text-muted-foreground" />
+                      {item.action === 'navigate' ? (
+                        <Link href={item.href || '#'} className="flex items-center w-full p-4">
+                          <item.icon className="w-6 h-6 mr-4 text-primary" />
+                          <div className="flex-grow">
+                            <p className="font-semibold">{item.title}</p>
+                            {item.description && (
+                              <p className="text-sm text-muted-foreground">{item.description}</p>
+                            )}
+                          </div>
+                          <ChevronRight className="w-5 h-5 text-muted-foreground" />
+                        </Link>
+                      ) : (
+                        <div className="flex items-center w-full p-4 cursor-pointer">
+                          <item.icon className="w-6 h-6 mr-4 text-primary" />
+                          <div className="flex-grow">
+                            <p className="font-semibold">{item.title}</p>
+                            {item.description && (
+                              <p className="text-sm text-muted-foreground">{item.description}</p>
+                            )}
+                          </div>
+                          {item.action === 'switch' && <Switch />}
+                        </div>
                       )}
-                      {item.action === 'switch' && <Switch />}
                     </li>
                   ))}
                 </ul>
