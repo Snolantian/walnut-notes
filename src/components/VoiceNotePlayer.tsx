@@ -84,21 +84,22 @@ export default function VoiceNotePlayer({ note, layoutId, onClose, onSave }: Voi
                  initial={{ opacity: 0, y: 20 }}
                  animate={{ opacity: 1, y: 0, transition: { ...springTransition, delay: 0.1 } }}
                  exit={{ opacity: 0, y: -20, transition: { duration: 0.2 } }}
-                 className="flex flex-col items-center justify-around w-full h-full gap-6"
+                 className="flex flex-col items-center justify-around w-full h-full gap-8"
                >
-                  <div className="w-full h-32 flex items-center justify-center">
-                    <InteractiveWaveform 
-                      duration={duration} 
-                      currentTime={currentTime} 
-                      onSeek={seekTo}
-                      isPlaying={isPlaying}
-                      isReady={isReady}
-                    />
-                  </div>
-
-                  <div className="w-full max-w-md flex justify-between items-center text-sm text-muted-foreground font-mono">
-                      <span>{formatTime(currentTime)}</span>
-                      <span>{formatTime(duration)}</span>
+                  <div className="w-full flex flex-col gap-2">
+                    <div className="w-full h-24 flex-grow">
+                      <InteractiveWaveform 
+                        duration={duration} 
+                        currentTime={currentTime} 
+                        onSeek={seekTo}
+                        isPlaying={isPlaying}
+                        isReady={isReady}
+                      />
+                    </div>
+                    <div className="w-full flex justify-between items-center text-sm text-muted-foreground font-mono px-1">
+                        <span>{formatTime(currentTime)}</span>
+                        <span>{formatTime(duration)}</span>
+                    </div>
                   </div>
 
                   <div className="flex items-center justify-center gap-4 sm:gap-8">
