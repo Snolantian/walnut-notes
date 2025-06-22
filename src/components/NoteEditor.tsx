@@ -125,7 +125,7 @@ export default function NoteEditor({ note, layoutId, onClose, onSave }: NoteEdit
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Note Title"
-                className="text-4xl font-bold border-none shadow-none focus-visible:ring-0 h-auto p-0 ml-4 flex-1 font-headline bg-transparent"
+                className="text-5xl font-bold border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 h-auto p-0 ml-4 flex-1 font-headline bg-transparent"
                 aria-label="Note title"
               />
             </div>
