@@ -117,10 +117,9 @@ export default function Home() {
   
   const handleCardClick = (noteId: number) => {
     if (isLongPress.current) {
-        // After a long press, the next tap should deselect, not open.
-        // We set isLongPress back to false so the *next* tap works normally.
+        // After a long press, we just want to reset the flag.
+        // The subsequent tap will handle dismissing the delete button.
         isLongPress.current = false;
-        setDeletingId(null);
         return;
     }
     
