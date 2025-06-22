@@ -65,7 +65,6 @@ export default function NoteEditor({ note, layoutId, onClose, onSave, isCreating
     }
   };
   
-  // Define a single transition object for synchronization
   const transition = { type: "spring", stiffness: 500, damping: 50, mass: 1 };
 
   const editorAnimationProps = isCreating
@@ -81,11 +80,11 @@ export default function NoteEditor({ note, layoutId, onClose, onSave, isCreating
         transition: transition 
       }
     : {
-        initial: { opacity: 0, scale: 0.9, y: 0 },
-        animate: { opacity: 1, scale: 1, y: 0 },
-        exit: { opacity: 0, scale: 0.95, transition: { duration: 0.2, ease: 'easeOut' } },
-        transition: transition
-      };
+        initial: { opacity: 0, scale: 0.95 },
+        animate: { opacity: 1, scale: 1 },
+        exit: { opacity: 0, scale: 0.95 },
+        transition: { type: 'spring', stiffness: 400, damping: 40 }
+    };
 
   return (
     <>
@@ -105,7 +104,11 @@ export default function NoteEditor({ note, layoutId, onClose, onSave, isCreating
           className="relative flex flex-col h-full max-h-[95vh] w-full max-w-2xl bg-card rounded-lg shadow-2xl pointer-events-auto overflow-hidden"
         >
           {note.type === 'photo' && note.imageSrc && (
-              <div className="relative w-full aspect-video mb-4 rounded-md overflow-hidden shadow-md flex-shrink-0 bg-muted">
+              <motion.div 
+                  layoutId={`photo-image-${note.id}`}
+                  transition={transition}
+                  className="relative w-full aspect-video mb-4 rounded-md overflow-hidden shadow-md flex-shrink-0 bg-muted"
+              >
                   <Image
                       src={note.imageSrc} 
                       alt={note.title} 
@@ -113,34 +116,42 @@ export default function NoteEditor({ note, layoutId, onClose, onSave, isCreating
                       className="object-contain" 
                       data-ai-hint="photo note"
                   />
-              </div>
+              </motion.div>
           )}
-          <header className="flex items-center p-4 border-b flex-shrink-0">
-            <Button variant="ghost" size="icon" onClick={handleBack} aria-label="Go back">
-              <ArrowLeft />
-            </Button>
-            <Input
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Note Title"
-              className="text-3xl sm:text-4xl lg:text-5xl font-bold border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 h-auto p-0 ml-4 flex-1 font-headline bg-transparent"
-              aria-label="Note title"
-            />
-          </header>
 
-          <main className="flex-grow flex flex-col p-6 overflow-y-auto">
-            <div className="relative flex-grow">
-              <Textarea
-                ref={textareaRef}
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                placeholder={note.type === 'photo' ? "Add a description..." : "Start writing..."}
-                className="absolute inset-0 w-full h-full text-base sm:text-lg border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 resize-none p-0 leading-relaxed bg-transparent"
-                aria-label="Note content"
-                style={{ caretColor: showCaret ? 'auto' : 'transparent' }}
+          <motion.div 
+            className="flex flex-col flex-grow overflow-hidden"
+            initial={note.type === 'photo' ? { opacity: 0 } : { opacity: 1 }}
+            animate={note.type === 'photo' ? { opacity: 1, transition: { delay: 0.2 } } : { opacity: 1 }}
+            exit={note.type === 'photo' ? { opacity: 0, transition: { duration: 0.1 } } : { opacity: 1 }}
+          >
+            <header className="flex items-center p-4 border-b flex-shrink-0">
+              <Button variant="ghost" size="icon" onClick={handleBack} aria-label="Go back">
+                <ArrowLeft />
+              </Button>
+              <Input
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Note Title"
+                className="text-3xl sm:text-4xl lg:text-5xl font-bold border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 h-auto p-0 ml-4 flex-1 font-headline bg-transparent"
+                aria-label="Note title"
               />
-            </div>
-          </main>
+            </header>
+
+            <main className="flex-grow flex flex-col p-6 overflow-y-auto">
+              <div className="relative flex-grow">
+                <Textarea
+                  ref={textareaRef}
+                  value={content}
+                  onChange={(e) => setContent(e.target.value)}
+                  placeholder={note.type === 'photo' ? "Add a description..." : "Start writing..."}
+                  className="absolute inset-0 w-full h-full text-base sm:text-lg border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 resize-none p-0 leading-relaxed bg-transparent"
+                  aria-label="Note content"
+                  style={{ caretColor: showCaret ? 'auto' : 'transparent' }}
+                />
+              </div>
+            </main>
+          </motion.div>
         </motion.div>
       </div>
     </>

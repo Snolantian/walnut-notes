@@ -44,17 +44,18 @@ export default function NoteCard({ id, title, content, date, type, audioSrc, ima
 
       <Card className="h-full transition-shadow duration-300 shadow-md hover:shadow-xl overflow-hidden group">
         {(type === 'photo' && imageSrc) && (
-          <div className="relative w-full aspect-video bg-muted">
-            <motion.div layoutId={`note-image-${id}`} className="w-full h-full">
-              <Image
-                src={imageSrc}
-                alt={title}
-                fill
-                className="object-contain"
-                data-ai-hint="photo note"
-              />
-            </motion.div>
-          </div>
+          <motion.div 
+            layoutId={`photo-image-${id}`} 
+            className="relative w-full aspect-video bg-muted"
+          >
+            <Image
+              src={imageSrc}
+              alt={title}
+              fill
+              className="object-contain"
+              data-ai-hint="photo note"
+            />
+          </motion.div>
         )}
         <CardHeader>
           <CardTitle className="font-headline text-card-foreground">{title}</CardTitle>
