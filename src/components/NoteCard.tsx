@@ -50,10 +50,7 @@ export default function NoteCard({ title, content, date, type, audioSrc, imageSr
         </CardHeader>
         <CardContent>
           {type === 'voice' && audioSrc ? (
-            <div className="space-y-3">
-               <VoiceWaveform className="w-full h-16 text-primary/70" />
-               <audio src={audioSrc} controls className="w-full h-10" />
-            </div>
+            <VoiceWaveform className="w-full h-16 text-primary/70" />
           ) : type === 'photo' && imageSrc ? (
              <div className="relative aspect-[4/3] w-full -mx-6 mb-[-24px] mt-[-10px] ">
                <Image
