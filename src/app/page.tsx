@@ -1,18 +1,17 @@
 'use client';
 
-import { useState, useEffect, useContext, useRef, lazy, Suspense } from 'react';
+import { useState, useEffect, useContext, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import NoteCard from '@/components/NoteCard';
 import { useUI } from '@/context/UIContext';
 import { NoteContext, type Note } from '@/context/NoteContext';
 import { useHaptic } from '@/context/HapticContext';
 import EmptyState from '@/components/EmptyState';
-
-const NoteEditor = lazy(() => import('@/components/NoteEditor'));
-const VoiceNoteRecorder = lazy(() => import('@/components/VoiceNoteRecorder'));
-const PhotoNoteCreator = lazy(() => import('@/components/PhotoNoteCreator'));
-const VoiceNotePlayer = lazy(() => import('@/components/VoiceNotePlayer'));
-const OnboardingGuide = lazy(() => import('@/components/OnboardingGuide'));
+import NoteEditor from '@/components/NoteEditor';
+import VoiceNoteRecorder from '@/components/VoiceNoteRecorder';
+import PhotoNoteCreator from '@/components/PhotoNoteCreator';
+import VoiceNotePlayer from '@/components/VoiceNotePlayer';
+import OnboardingGuide from '@/components/OnboardingGuide';
 
 
 const containerVariants = {
@@ -273,51 +272,49 @@ export default function Home() {
         </AnimatePresence>
 
       </motion.div>
-      <Suspense fallback={null}>
-        <AnimatePresence>
-          {isReady && showOnboarding && <OnboardingGuide onFinish={handleFinishOnboarding} />}
-          
-          {selectedNote && (
-            <NoteEditor
-              key={selectedNote.id}
-              note={selectedNote}
-              layoutId={`note-card-${selectedNote.id}`}
-              onClose={() => handleCloseAndHighlight(selectedNote.id)}
-              onSave={handleUpdateNote}
-            />
-          )}
-          {selectedVoiceNote && (
-            <VoiceNotePlayer
-              key={selectedVoiceNote.id}
-              note={selectedVoiceNote}
-              layoutId={`note-card-${selectedVoiceNote.id}`}
-              onClose={() => handleCloseAndHighlight(selectedVoiceNote.id)}
-              onSave={handleUpdateVoiceNote}
-            />
-          )}
-          {isCreatingNote && temporaryNewNote && (
-            <NoteEditor
-              key={temporaryNewNote.id}
-              note={temporaryNewNote}
-              isCreating
-              onClose={() => handleCloseAndHighlight(null)}
-              onSave={handleSaveNewNote}
-            />
-          )}
-          {isCreatingVoiceNote && newNoteId && (
-            <VoiceNoteRecorder
-              onClose={() => handleCloseAndHighlight(null)}
-              onSave={handleSaveNewVoiceNote}
-            />
-          )}
-          {isCreatingPhotoNote && newNoteId && (
-            <PhotoNoteCreator
-              onClose={() => handleCloseAndHighlight(null)}
-              onSave={handleSaveNewPhotoNote}
-            />
-          )}
-        </AnimatePresence>
-      </Suspense>
+      <AnimatePresence>
+        {isReady && showOnboarding && <OnboardingGuide onFinish={handleFinishOnboarding} />}
+        
+        {selectedNote && (
+          <NoteEditor
+            key={selectedNote.id}
+            note={selectedNote}
+            layoutId={`note-card-${selectedNote.id}`}
+            onClose={() => handleCloseAndHighlight(selectedNote.id)}
+            onSave={handleUpdateNote}
+          />
+        )}
+        {selectedVoiceNote && (
+          <VoiceNotePlayer
+            key={selectedVoiceNote.id}
+            note={selectedVoiceNote}
+            layoutId={`note-card-${selectedVoiceNote.id}`}
+            onClose={() => handleCloseAndHighlight(selectedVoiceNote.id)}
+            onSave={handleUpdateVoiceNote}
+          />
+        )}
+        {isCreatingNote && temporaryNewNote && (
+          <NoteEditor
+            key={temporaryNewNote.id}
+            note={temporaryNewNote}
+            isCreating
+            onClose={() => handleCloseAndHighlight(null)}
+            onSave={handleSaveNewNote}
+          />
+        )}
+        {isCreatingVoiceNote && newNoteId && (
+          <VoiceNoteRecorder
+            onClose={() => handleCloseAndHighlight(null)}
+            onSave={handleSaveNewVoiceNote}
+          />
+        )}
+        {isCreatingPhotoNote && newNoteId && (
+          <PhotoNoteCreator
+            onClose={() => handleCloseAndHighlight(null)}
+            onSave={handleSaveNewPhotoNote}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
