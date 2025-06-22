@@ -45,7 +45,7 @@ export default function NoteCard({ id, title, content, date, type, audioSrc, ima
 
       <Card className="h-full transition-shadow duration-300 shadow-md hover:shadow-xl overflow-hidden group">
         {type === 'photo' && imageSrc && (
-           <div className="relative aspect-[4/3] bg-muted">
+           <div className="relative aspect-video bg-muted">
              <Image
                src={imageSrc}
                alt={title}

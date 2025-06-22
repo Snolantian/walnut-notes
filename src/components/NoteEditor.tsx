@@ -75,7 +75,7 @@ export default function NoteEditor({ note, layoutId, onClose, onSave, isCreating
     : layoutId
     ? { 
         layoutId: layoutId,
-        transition: { duration: 0.4, ease: [0.4, 0, 0.2, 1] } 
+        transition: { type: 'spring', stiffness: 300, damping: 30 } 
       }
     : {
         initial: { opacity: 0, scale: 0.9, y: 0 },
