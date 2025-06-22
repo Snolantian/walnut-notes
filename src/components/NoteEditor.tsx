@@ -41,8 +41,13 @@ export default function NoteEditor({ note, layoutId, onClose, onSave }: NoteEdit
     // We only want to auto-focus and show the caret when a note is fully opened.
     // The delay should be slightly longer than the spring animation duration.
     const focusTimer = setTimeout(() => {
-      textareaRef.current?.focus();
-      setShowCaret(true);
+      if (textareaRef.current) {
+        textareaRef.current.focus();
+        // Move cursor to the end of the text
+        const textLength = textareaRef.current.value.length;
+        textareaRef.current.setSelectionRange(textLength, textLength);
+        setShowCaret(true);
+      }
     }, 300); // A safe delay for the spring animation to settle.
 
     return () => {
