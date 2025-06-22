@@ -158,7 +158,7 @@ export default function Home() {
           <motion.div
             className="fixed inset-0 bg-background/30 z-10"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1, backdropFilter: 'blur(4px)' }}
+            animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={cancelDeleteMode}
             aria-hidden="true"
