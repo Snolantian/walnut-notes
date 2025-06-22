@@ -73,6 +73,15 @@ export default function BottomNavBar() {
     setIsMenuOpen(false);
   }
 
+  const handleNavClick = (href: string) => {
+    // If we are on the settings page and click another nav icon, trigger haptics
+    if (pathname === '/profile' && href !== '/profile') {
+      if (typeof window !== 'undefined' && navigator.vibrate) {
+        navigator.vibrate(10);
+      }
+    }
+  };
+
   return (
     <TooltipProvider delayDuration={200}>
       <AnimatePresence>
@@ -163,6 +172,7 @@ export default function BottomNavBar() {
                 key={item.label}
                 href={item.href}
                 aria-label={item.label}
+                onClick={() => handleNavClick(item.href)}
                 className={cn(
                   "inline-flex flex-col items-center justify-center px-5 hover:text-primary group transition-colors duration-200",
                   isActive ? "text-primary" : "text-muted-foreground"
