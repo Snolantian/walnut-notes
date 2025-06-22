@@ -9,10 +9,11 @@ import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
 import { useHaptic } from '@/context/HapticContext';
 
-const baseThemeOptions = [
+const themeOptions = [
   { name: 'Light', theme: 'light', icon: Sun },
   { name: 'Dark', theme: 'dark', icon: Moon },
   { name: 'System', theme: 'system', icon: Laptop },
+  { name: 'Material You', theme: 'material', icon: Paintbrush },
 ];
 
 const containerVariants = {
@@ -42,19 +43,10 @@ export default function ThemePage() {
   const { theme, setTheme } = useTheme();
   const { triggerHaptic } = useHaptic();
   const [mounted, setMounted] = useState(false);
-  const [isMaterialYouSupported, setIsMaterialYouSupported] = useState(false);
 
   useEffect(() => {
     setMounted(true);
-    // Material You support is indicated by the presence of specific CSS variables provided by the browser
-    if (typeof window !== 'undefined' && window.getComputedStyle(document.documentElement).getPropertyValue('--sys-color-primary')) {
-      setIsMaterialYouSupported(true);
-    }
   }, []);
-
-  const themeOptions = isMaterialYouSupported
-    ? [...baseThemeOptions, { name: 'Material You', theme: 'material', icon: Paintbrush }]
-    : baseThemeOptions;
 
   const handleThemeChange = (newTheme: string) => {
     setTheme(newTheme);
@@ -124,6 +116,9 @@ export default function ThemePage() {
             </ul>
           </Card>
         </motion.div>
+        <motion.p variants={itemVariants} className="px-4 text-xs text-center text-muted-foreground">
+          &quot;Material You&quot; uses your device&apos;s system colors. This feature is only available on compatible devices like Android and Chrome OS.
+        </motion.p>
       </motion.main>
     </motion.div>
   );
