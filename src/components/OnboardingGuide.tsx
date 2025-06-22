@@ -141,12 +141,16 @@ export default function OnboardingGuide({ onFinish }: { onFinish: () => void }) 
 
 // Illustrations
 const illustrationVariants = {
-  hidden: { opacity: 0 },
+  hidden: { opacity: 0, scale: 0.95 },
   visible: {
     opacity: 1,
+    scale: 1,
     transition: {
       staggerChildren: 0.1,
-      delayChildren: 0.1
+      delayChildren: 0.1,
+      type: 'spring',
+      stiffness: 200,
+      damping: 20,
     },
   },
 };
@@ -166,7 +170,7 @@ const pathVariants = {
 
 function WelcomeIllustration() {
   return (
-    <motion.div variants={illustrationVariants} initial="hidden" animate="visible">
+    <motion.div variants={illustrationVariants} initial="hidden" animate="visible" className="flex items-center justify-center w-full h-full">
       <motion.svg width="150" height="150" viewBox="0 0 150 150" fill="none" xmlns="http://www.w3.org/2000/svg">
         <motion.g variants={pathVariants}>
           <path d="M35 15C35 11.6863 37.6863 9 41 9H95L115 29V135C115 138.314 112.314 141 109 141H41C37.6863 141 35 138.314 35 135V15Z" className="fill-card-foreground/5 stroke-border" strokeWidth="2"/>
@@ -182,9 +186,9 @@ function WelcomeIllustration() {
 
 function CreateIllustration() {
   const icons = [
-    { component: Camera,   key: 'camera', pos: { y: -80, x: 0 } },
-    { component: Mic,      key: 'mic',    pos: { y: -5, x: -75 } },
-    { component: FileText, key: 'text',   pos: { y: -5, x: 75 } },
+    { component: Camera,   key: 'camera', pos: { y: -70, x: 0 } },
+    { component: Mic,      key: 'mic',    pos: { y: -5, x: -65 } },
+    { component: FileText, key: 'text',   pos: { y: -5, x: 65 } },
   ];
   const [isOpen, setIsOpen] = useState(false);
 
@@ -215,17 +219,17 @@ function CreateIllustration() {
               transition: { type: 'spring', stiffness: 400, damping: 20, delay: (icons.length - 1 - i) * 0.05 }
             }}
           >
-            <item.component size={32} />
+            <item.component size={28} />
           </motion.div>
         ))}
       </AnimatePresence>
       <motion.button
-        className="relative z-10 w-20 h-20 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg"
+        className="relative z-10 w-16 h-16 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg"
         aria-hidden="true"
         animate={{ rotate: isOpen ? 225 : 0 }}
         transition={{ type: 'spring', stiffness: 300, damping: 20 }}
       >
-        <Plus size={40} />
+        <Plus size={32} />
       </motion.button>
     </div>
   );
@@ -233,64 +237,92 @@ function CreateIllustration() {
 
 function EditIllustration() {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isTapping, setIsTapping] = useState(false);
 
   useEffect(() => {
     const sequence = () => {
       setIsExpanded(false);
-      setTimeout(() => setIsExpanded(true), 1500);
+      setIsTapping(false);
+      // Wait a moment, then show the tap animation
+      setTimeout(() => {
+        setIsTapping(true);
+      }, 800);
+      // After the tap, expand the card
+      setTimeout(() => {
+        setIsTapping(false);
+        setIsExpanded(true);
+      }, 1500);
     };
-    const interval = setInterval(sequence, 3000);
-    setTimeout(sequence, 500);
+    const interval = setInterval(sequence, 3500); // Increased interval to allow full animation
+    sequence(); // Start immediately
     return () => clearInterval(interval);
   }, []);
 
+  const spring = { type: 'spring', stiffness: 300, damping: 30 };
+
   return (
-    <div className="relative w-48 h-64 flex items-center justify-center scale-90">
+    <div className="relative flex h-64 w-48 items-center justify-center scale-90">
       <AnimatePresence initial={false}>
         {isExpanded ? (
           <motion.div
             key="editor"
             layoutId="edit-card"
-            className="w-48 h-64 bg-card rounded-lg border p-4 shadow-md flex flex-col absolute"
-            transition={{ type: 'spring', stiffness: 500, damping: 40, mass: 1 }}
+            className="absolute flex h-64 w-48 flex-col rounded-lg border bg-card p-4 shadow-md"
+            transition={spring}
           >
-            <motion.div className="flex-shrink-0 border-b pb-2 mb-2 flex items-center gap-2" initial={{opacity: 0}} animate={{opacity: 1, transition: {delay: 0.2}}}>
+            <motion.div
+              className="mb-2 flex flex-shrink-0 items-center gap-2 border-b pb-2"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: { delay: 0.2 } }}
+            >
               <ArrowLeft size={16} className="text-muted-foreground" />
-              <div className="w-1/2 h-4 rounded bg-muted-foreground/30"></div>
+              <div className="h-4 w-1/2 rounded bg-muted-foreground/30"></div>
             </motion.div>
-            <motion.div className="space-y-2 flex-grow" initial={{opacity: 0}} animate={{opacity: 1, transition: {delay: 0.3}}}>
-              <div className="w-full h-2 rounded bg-muted-foreground/20"></div>
-              <div className="w-full h-2 rounded bg-muted-foreground/20"></div>
-              <div className="w-3/4 h-2 rounded bg-muted-foreground/20"></div>
+            <motion.div
+              className="flex-grow space-y-2"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: { delay: 0.3 } }}
+            >
+              <div className="h-2 w-full rounded bg-muted-foreground/20"></div>
+              <div className="h-2 w-full rounded bg-muted-foreground/20"></div>
+              <div className="h-2 w-3/4 rounded bg-muted-foreground/20"></div>
             </motion.div>
           </motion.div>
         ) : (
           <motion.div
             key="card"
             layoutId="edit-card"
-            className="w-32 absolute bg-card rounded-lg border p-4 shadow-md"
-            transition={{ type: 'spring', stiffness: 500, damping: 40, mass: 1 }}
+            className="absolute w-32 rounded-lg border bg-card p-4 shadow-md"
+            transition={spring}
           >
-            <motion.div layout="position" className="w-full h-4 rounded bg-muted-foreground/30 mb-2"></motion.div>
-            <motion.div layout="position" className="w-3/4 h-2 rounded bg-muted-foreground/20"></motion.div>
+            <motion.div
+              layout="position"
+              className="mb-2 h-4 w-full rounded bg-muted-foreground/30"
+            ></motion.div>
+            <motion.div
+              layout="position"
+              className="h-2 w-3/4 rounded bg-muted-foreground/20"
+            ></motion.div>
           </motion.div>
         )}
       </AnimatePresence>
-      
+
       <motion.div
         className="absolute"
-        style={{ top: '65%', left: '45%' }}
-        initial={{ opacity: 0, scale: 0 }}
-        animate={{ 
-          opacity: [0, 1, 1, 0], 
-          scale: [0, 1, 0.9, 0],
+        style={{ top: '55%', left: '45%' }}
+        animate={{
+          opacity: isTapping ? 1 : 0,
+          scale: isTapping ? [1, 0.9, 1] : 1,
         }}
-        transition={{ duration: 1.5, times: [0, 0.1, 0.9, 1], delay: 0.8 }}
+        transition={{
+          opacity: { duration: 0.2 },
+          scale: { duration: 0.3, times: [0, 0.5, 1] },
+        }}
       >
-          <MousePointerClick size={32} className="text-primary" />
+        <MousePointerClick size={32} className="text-primary" />
       </motion.div>
     </div>
-  )
+  );
 }
 
 function DeleteIllustration() {
