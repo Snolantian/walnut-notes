@@ -1,33 +1,46 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from './ui/button';
-import { ArrowRight, Camera, FileText, Mic, MousePointerClick, X, Check, Plus, ArrowLeft } from 'lucide-react';
+import { ArrowRight, Camera, FileText, Mic, MousePointerClick, X, Check, Plus, ArrowLeft, Download } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { usePWA } from '@/context/PWAContext';
 
-const slideContent = [
+const slideContentData = [
   {
+    id: 'welcome',
     illustration: <WelcomeIllustration />,
     title: 'Welcome to Walnut!',
     description: 'A simple, elegant space for your thoughts. Let\'s take a quick tour of the features.',
   },
   {
+    id: 'create',
     illustration: <CreateIllustration />,
     title: 'Create Any Note',
     description: 'Tap the centered plus button to create a new text, voice, or photo note.',
   },
   {
+    id: 'edit',
     illustration: <EditIllustration />,
     title: 'Tap to View & Edit',
     description: 'Simply tap on any note card to open the editor, view its contents, and make changes.',
   },
   {
+    id: 'delete',
     illustration: <DeleteIllustration />,
     title: 'Long-Press to Delete',
     description: 'To remove a note, just press and hold on the card to bring up the delete option.',
   },
   {
+    id: 'install',
+    illustration: <InstallIllustration />,
+    title: 'Install the App',
+    description: 'For the best experience, add Walnut to your home screen for quick access.',
+    isInstall: true,
+  },
+  {
+    id: 'done',
     illustration: <DoneIllustration />,
     title: 'You\'re All Set!',
     description: 'Enjoy your new, clean space for ideas. Tap below to get started.',
@@ -58,6 +71,17 @@ const transition = {
 
 export default function OnboardingGuide({ onFinish }: { onFinish: () => void }) {
   const [[page, direction], setPage] = useState([0, 0]);
+  const { canInstall, promptInstall } = usePWA();
+
+  const slideContent = useMemo(() => {
+    return slideContentData.filter(slide => {
+      if (slide.id === 'install' && !canInstall) {
+        return false;
+      }
+      return true;
+    });
+  }, [canInstall]);
+
 
   const paginate = (newDirection: number) => {
     if (page + newDirection < slideContent.length && page + newDirection >= 0) {
@@ -65,6 +89,7 @@ export default function OnboardingGuide({ onFinish }: { onFinish: () => void }) 
     }
   };
   
+  const currentSlide = slideContent[page];
   const isLastStep = page === slideContent.length - 1;
 
   return (
@@ -84,7 +109,7 @@ export default function OnboardingGuide({ onFinish }: { onFinish: () => void }) 
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
           transition={{ type: 'spring', stiffness: 400, damping: 35, delay: 0.1 }}
-          className="relative flex flex-col h-full max-h-[560px] w-full max-w-sm bg-card rounded-2xl shadow-2xl pointer-events-auto overflow-hidden"
+          className="relative flex flex-col h-full max-h-[580px] sm:max-h-[560px] w-full max-w-sm bg-card rounded-2xl shadow-2xl pointer-events-auto overflow-hidden"
         >
           <div className="flex-grow p-6 flex flex-col justify-center items-center text-center relative">
              <AnimatePresence initial={false} custom={direction}>
@@ -99,11 +124,11 @@ export default function OnboardingGuide({ onFinish }: { onFinish: () => void }) 
                 className="absolute inset-0 p-6 flex flex-col justify-center items-center text-center gap-6"
               >
                   <div className="w-48 h-48 flex items-center justify-center">
-                    {slideContent[page].illustration}
+                    {currentSlide.illustration}
                   </div>
                   <div className="space-y-2">
-                    <h2 className="text-2xl font-bold font-headline text-primary">{slideContent[page].title}</h2>
-                    <p className="text-muted-foreground">{slideContent[page].description}</p>
+                    <h2 className="text-2xl font-bold font-headline text-primary">{currentSlide.title}</h2>
+                    <p className="text-muted-foreground">{currentSlide.description}</p>
                   </div>
               </motion.div>
             </AnimatePresence>
@@ -115,7 +140,7 @@ export default function OnboardingGuide({ onFinish }: { onFinish: () => void }) 
                 <div
                   key={i}
                   className={cn(
-                    'h-2 w-2 rounded-full bg-border transition-all duration-300',
+                    'h-2 w-2 rounded-full bg-border transition-all duration-300 cursor-pointer',
                     i === page && 'w-4 bg-primary'
                   )}
                   onClick={() => setPage([i, i > page ? 1 : -1])}
@@ -126,11 +151,25 @@ export default function OnboardingGuide({ onFinish }: { onFinish: () => void }) 
             <Button
               size="lg"
               className="w-full"
-              onClick={() => (isLastStep ? onFinish() : paginate(1))}
+              onClick={() => {
+                if (currentSlide.isInstall) {
+                  promptInstall();
+                  paginate(1);
+                } else if (isLastStep) {
+                  onFinish();
+                } else {
+                  paginate(1);
+                }
+              }}
             >
-              {isLastStep ? 'Get Started' : 'Next'}
-              {isLastStep ? <Check className="ml-2" /> : <ArrowRight className="ml-2" />}
+              {currentSlide.isInstall ? 'Install & Continue' : isLastStep ? 'Get Started' : 'Next'}
+              {currentSlide.isInstall ? <Download className="ml-2" /> : isLastStep ? <Check className="ml-2" /> : <ArrowRight className="ml-2" />}
             </Button>
+            {currentSlide.isInstall && (
+              <Button variant="ghost" size="sm" onClick={() => paginate(1)}>
+                Maybe later
+              </Button>
+            )}
           </div>
         </motion.div>
       </div>
@@ -383,6 +422,34 @@ function DeleteIllustration() {
         <MousePointerClick size={32} className="text-primary" />
       </motion.div>
     </div>
+  );
+}
+
+function InstallIllustration() {
+  return (
+    <motion.div 
+      className="w-full h-full flex items-center justify-center"
+      variants={illustrationContainerVariants}
+      initial="hidden"
+      animate="visible"
+    >
+      <motion.svg width="150" height="150" viewBox="0 0 150 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <motion.g variants={pathVariants}>
+          <rect x="35" y="15" width="80" height="120" rx="10" className="fill-card-foreground/5 stroke-border" strokeWidth="2" />
+          <rect x="40" y="20" width="70" height="110" rx="5" className="fill-background" />
+          <path d="M65 70L75 60L85 70L75 80L65 70Z" className="fill-primary" />
+        </motion.g>
+        <motion.g 
+          initial={{ y: 0 }}
+          animate={{ y: [-3, 3, -3] }}
+          transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+          variants={pathVariants}
+        >
+            <path d="M75 90V115" stroke="hsl(var(--primary))" strokeWidth="4" strokeLinecap="round" />
+            <path d="M65 105L75 115L85 105" stroke="hsl(var(--primary))" strokeWidth="4" strokeLinecap="round" />
+        </motion.g>
+      </motion.svg>
+    </motion.div>
   );
 }
 

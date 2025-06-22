@@ -8,6 +8,7 @@ import AnimatePages from '@/components/AnimatePages';
 import { ThemeProvider } from '@/context/ThemeProvider';
 import { HapticProvider } from '@/context/HapticContext';
 import PwaRegistry from '@/components/PwaRegistry';
+import { PWAProvider } from '@/context/PWAContext';
 
 export const metadata: Metadata = {
   title: 'Walnut Notes',
@@ -33,20 +34,22 @@ export default function RootLayout({
           defaultTheme="system"
           enableSystem
         >
-          <UIProvider>
-            <NoteProvider>
-              <HapticProvider>
-                <PwaRegistry />
-                <div className="relative flex min-h-screen flex-col">
-                  <main className="flex-grow pb-24">
-                    <AnimatePages>{children}</AnimatePages>
-                  </main>
-                  <BottomNavBar />
-                </div>
-                <Toaster />
-              </HapticProvider>
-            </NoteProvider>
-          </UIProvider>
+          <PWAProvider>
+            <UIProvider>
+              <NoteProvider>
+                <HapticProvider>
+                  <PwaRegistry />
+                  <div className="relative flex min-h-screen flex-col">
+                    <main className="flex-grow pb-24">
+                      <AnimatePages>{children}</AnimatePages>
+                    </main>
+                    <BottomNavBar />
+                  </div>
+                  <Toaster />
+                </HapticProvider>
+              </NoteProvider>
+            </UIProvider>
+          </PWAProvider>
         </ThemeProvider>
       </body>
     </html>
