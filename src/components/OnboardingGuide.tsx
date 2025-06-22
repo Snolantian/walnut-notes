@@ -270,22 +270,41 @@ function EditIllustration() {
             className="absolute flex h-64 w-48 flex-col rounded-lg border bg-card p-4 shadow-md"
             transition={spring}
           >
+            {/* Header section with title */}
             <motion.div
+              layout
               className="mb-2 flex flex-shrink-0 items-center gap-2 border-b pb-2"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1, transition: { delay: 0.2 } }}
             >
-              <ArrowLeft size={16} className="text-muted-foreground" />
-              <div className="h-4 w-1/2 rounded bg-muted-foreground/30"></div>
+              <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0, transition: { delay: 0.2 } }}>
+                <ArrowLeft size={16} className="text-muted-foreground" />
+              </motion.div>
+              <motion.div
+                layoutId="edit-title"
+                className="h-4 w-1/2 rounded bg-muted-foreground/30"
+                transition={spring}
+              ></motion.div>
             </motion.div>
+
+            {/* Content section */}
             <motion.div
+              layout
               className="flex-grow space-y-2"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1, transition: { delay: 0.3 } }}
             >
-              <div className="h-2 w-full rounded bg-muted-foreground/20"></div>
-              <div className="h-2 w-full rounded bg-muted-foreground/20"></div>
-              <div className="h-2 w-3/4 rounded bg-muted-foreground/20"></div>
+              <motion.div
+                layoutId="edit-line-1"
+                className="h-2 w-full rounded bg-muted-foreground/20"
+                transition={spring}
+              ></motion.div>
+              <motion.div
+                className="h-2 w-full rounded bg-muted-foreground/20"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1, transition: { delay: 0.2 } }}
+              ></motion.div>
+              <motion.div
+                className="h-2 w-3/4 rounded bg-muted-foreground/20"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1, transition: { delay: 0.25 } }}
+              ></motion.div>
             </motion.div>
           </motion.div>
         ) : (
@@ -296,12 +315,14 @@ function EditIllustration() {
             transition={spring}
           >
             <motion.div
-              layout="position"
+              layoutId="edit-title"
               className="mb-2 h-4 w-full rounded bg-muted-foreground/30"
+              transition={spring}
             ></motion.div>
             <motion.div
-              layout="position"
+              layoutId="edit-line-1"
               className="h-2 w-3/4 rounded bg-muted-foreground/20"
+              transition={spring}
             ></motion.div>
           </motion.div>
         )}
@@ -324,6 +345,7 @@ function EditIllustration() {
     </div>
   );
 }
+
 
 function DeleteIllustration() {
   const [status, setStatus] = useState('idle');
