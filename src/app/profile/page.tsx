@@ -9,6 +9,7 @@ import {
   Info,
   Shield,
   Trash2,
+  AppWindow,
 } from 'lucide-react';
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
@@ -53,6 +54,13 @@ const settingsSections = [
         description: 'Light, Dark, or System',
         action: 'navigate' as const,
         href: '/profile/theme',
+      },
+      {
+        icon: AppWindow,
+        title: 'App Icon',
+        description: 'Change the app icon style',
+        action: 'navigate' as const,
+        href: '/profile/icon',
       },
     ],
   },

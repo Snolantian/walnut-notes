@@ -2,14 +2,14 @@
 
 import { useTheme } from 'next-themes';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Check, Sun, Moon, Laptop } from 'lucide-react';
+import { ArrowLeft, Check, Sun, Moon, Laptop, Paintbrush } from 'lucide-react';
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
 import { useHaptic } from '@/context/HapticContext';
 
-const themeOptions = [
+const baseThemeOptions = [
   { name: 'Light', theme: 'light', icon: Sun },
   { name: 'Dark', theme: 'dark', icon: Moon },
   { name: 'System', theme: 'system', icon: Laptop },
@@ -42,10 +42,19 @@ export default function ThemePage() {
   const { theme, setTheme } = useTheme();
   const { triggerHaptic } = useHaptic();
   const [mounted, setMounted] = useState(false);
+  const [isMaterialYouSupported, setIsMaterialYouSupported] = useState(false);
 
   useEffect(() => {
     setMounted(true);
+    // Material You support is indicated by the presence of specific CSS variables provided by the browser
+    if (typeof window !== 'undefined' && window.getComputedStyle(document.documentElement).getPropertyValue('--sys-color-primary')) {
+      setIsMaterialYouSupported(true);
+    }
   }, []);
+
+  const themeOptions = isMaterialYouSupported
+    ? [...baseThemeOptions, { name: 'Material You', theme: 'material', icon: Paintbrush }]
+    : baseThemeOptions;
 
   const handleThemeChange = (newTheme: string) => {
     setTheme(newTheme);
