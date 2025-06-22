@@ -37,7 +37,7 @@ const navContainerVariants = {
 export default function BottomNavBar() {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { isNoteEditorOpen, setIsNoteEditorOpen, setIsCreatingNote, setIsCreatingVoiceNote } = useUI();
+  const { isNoteEditorOpen, setIsCreatingNote, setIsCreatingVoiceNote, setIsCreatingPhotoNote } = useUI();
   
   const [shouldAnimate, setShouldAnimate] = useState(false);
 
@@ -67,6 +67,9 @@ export default function BottomNavBar() {
     }
     if (id === 'voice') {
       setIsCreatingVoiceNote(true);
+    }
+    if (id === 'photo') {
+      setIsCreatingPhotoNote(true);
     }
     setIsMenuOpen(false);
   }
@@ -104,38 +107,28 @@ export default function BottomNavBar() {
                         <motion.div
                           key={menuItem.id}
                           className="absolute"
-                          style={{
-                            left: '50%',
-                          }}
-                          initial={{ y: 0, x: "-50%", opacity: 0, scale: 0.5 }}
-                          animate={{
-                            y: `-${6 + index * 5.5}rem`,
-                            x: "-50%",
-                            opacity: 1,
-                            scale: 1,
-                            transition: {
-                              type: 'spring',
-                              stiffness: 400,
-                              damping: 25,
-                              delay: index * 0.05,
-                            },
-                          }}
-                          exit={{
-                            y: 0,
-                            x: "-50%",
-                            opacity: 0,
-                            scale: 0.5,
-                            transition: {
-                              type: 'spring',
-                              stiffness: 400,
-                              damping: 25,
-                              delay: (creationMenuItems.length - 1 - index) * 0.05,
-                            },
-                          }}
+                           initial={{ opacity: 0, scale: 0.5, y: 0, x: "-50%" }}
+                           animate={{
+                               opacity: 1,
+                               scale: 1,
+                               y: `-${7 + index * 5.5}rem`,
+                               x: "-50%",
+                               transition: { type: 'spring', stiffness: 400, damping: 20, delay: index * 0.05 }
+                           }}
+                           exit={{
+                               opacity: 0,
+                               scale: 0.5,
+                               y: 0,
+                               x: "-50%",
+                               transition: { type: 'spring', stiffness: 400, damping: 20, delay: (creationMenuItems.length - 1 - index) * 0.05 }
+                           }}
+                           style={{
+                             left: "50%",
+                           }}
                         >
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              {menuItem.id === 'text' || menuItem.id === 'voice' ? (
+                              {menuItem.id === 'text' || menuItem.id === 'voice' || menuItem.id === 'photo' ? (
                                 <Button
                                     aria-label={menuItem.label}
                                     className="flex items-center justify-center w-14 h-14 rounded-lg bg-secondary text-secondary-foreground shadow-md transition-transform duration-200 hover:scale-110 active:scale-95"

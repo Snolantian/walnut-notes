@@ -7,8 +7,9 @@ export interface Note {
   title: string;
   content: string;
   date: string;
-  type: 'text' | 'voice';
+  type: 'text' | 'voice' | 'photo';
   audioSrc?: string;
+  imageSrc?: string;
 }
 
 type NoteContextType = {

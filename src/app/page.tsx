@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import NoteCard from '@/components/NoteCard';
 import NoteEditor from '@/components/NoteEditor';
 import VoiceNoteRecorder from '@/components/VoiceNoteRecorder';
+import PhotoNoteCreator from '@/components/PhotoNoteCreator';
 import { useUI } from '@/context/UIContext';
 import { NoteContext, type Note } from '@/context/NoteContext';
 
@@ -41,12 +42,12 @@ const itemVariants = {
 
 export default function Home() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
-  const { isNoteEditorOpen, setIsNoteEditorOpen, isCreatingNote, setIsCreatingNote, isCreatingVoiceNote, setIsCreatingVoiceNote } = useUI();
+  const { isNoteEditorOpen, setIsNoteEditorOpen, isCreatingNote, setIsCreatingNote, isCreatingVoiceNote, setIsCreatingVoiceNote, isCreatingPhotoNote, setIsCreatingPhotoNote } = useUI();
   const { notes, addNote, updateNote } = useContext(NoteContext);
 
   useEffect(() => {
-    setIsNoteEditorOpen(selectedId !== null || isCreatingNote || isCreatingVoiceNote);
-  }, [selectedId, isCreatingNote, isCreatingVoiceNote, setIsNoteEditorOpen]);
+    setIsNoteEditorOpen(selectedId !== null || isCreatingNote || isCreatingVoiceNote || isCreatingPhotoNote);
+  }, [selectedId, isCreatingNote, isCreatingVoiceNote, isCreatingPhotoNote, setIsNoteEditorOpen]);
 
   const selectedNote = notes.find((note) => note.id === selectedId);
   
@@ -54,6 +55,7 @@ export default function Home() {
     setSelectedId(null);
     setIsCreatingNote(false);
     setIsCreatingVoiceNote(false);
+    setIsCreatingPhotoNote(false);
   }
 
   const handleSaveNewNote = (noteData: { title: string; content: string }) => {
@@ -69,6 +71,11 @@ export default function Home() {
   }
 
   const handleSaveNewVoiceNote = (noteData: Omit<Note, 'id' | 'date'>) => {
+    addNote(noteData);
+    handleCloseEditor();
+  }
+
+  const handleSaveNewPhotoNote = (noteData: Omit<Note, 'id' | 'date'>) => {
     addNote(noteData);
     handleCloseEditor();
   }
@@ -142,6 +149,12 @@ export default function Home() {
           <VoiceNoteRecorder
             onClose={handleCloseEditor}
             onSave={handleSaveNewVoiceNote}
+          />
+        )}
+        {isCreatingPhotoNote && (
+          <PhotoNoteCreator
+            onClose={handleCloseEditor}
+            onSave={handleSaveNewPhotoNote}
           />
         )}
       </AnimatePresence>
