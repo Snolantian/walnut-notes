@@ -16,12 +16,19 @@ interface PhotoNoteCreatorProps {
   onSave: (noteData: Omit<Note, 'id' | 'date'>) => void;
 }
 
+const shutterVariants = {
+  initial: { scaleY: 0 },
+  animate: { scaleY: 1, transition: { duration: 0.2, ease: 'circOut' } },
+  exit: { scaleY: 0, transition: { duration: 0.3, ease: 'circIn', delay: 0.1 } },
+}
+
 export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorProps) {
   const { toast } = useToast();
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const [isCapturing, setIsCapturing] = useState(false);
   
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -60,17 +67,20 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
   }, [imageSrc]);
 
   const handleCapture = () => {
-    if (videoRef.current && canvasRef.current) {
-      const video = videoRef.current;
-      const canvas = canvasRef.current;
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      const context = canvas.getContext('2d');
-      if (context) {
-        context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
-        const dataUrl = canvas.toDataURL('image/jpeg');
-        setImageSrc(dataUrl);
-      }
+    if (videoRef.current && canvasRef.current && !isCapturing) {
+      setIsCapturing(true);
+      setTimeout(() => {
+          const video = videoRef.current;
+          const canvas = canvasRef.current;
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          const context = canvas.getContext('2d');
+          if (context) {
+            context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
+            const dataUrl = canvas.toDataURL('image/jpeg');
+            setImageSrc(dataUrl);
+          }
+      }, 400); // Wait for shutter animation
     }
   };
   
@@ -100,6 +110,7 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
 
   const handleDiscardImage = () => {
     setImageSrc(null);
+    setIsCapturing(false);
     setTitle('');
     setContent('');
     if (fileInputRef.current) {
@@ -129,103 +140,128 @@ export default function PhotoNoteCreator({ onClose, onSave }: PhotoNoteCreatorPr
       <div className="fixed inset-0 flex items-center justify-center p-4 z-[60] pointer-events-none">
         <motion.div
           {...animationProps}
-          className="relative flex flex-col h-full max-h-[95vh] w-full max-w-sm sm:max-w-md bg-card rounded-lg shadow-2xl pointer-events-auto overflow-hidden"
+          className="relative flex flex-col h-full max-h-[95vh] w-full max-w-sm sm:max-w-md bg-card rounded-lg shadow-2xl pointer-events-auto"
         >
-          <motion.div
-            className="flex flex-col h-full w-full"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1, transition: { delay: 0.1, duration: 0.2 } }}
-            exit={{ opacity: 0, transition: { duration: 0.1 } }}
-          >
-            <header className="flex items-center justify-between p-4 border-b shrink-0">
-              <div className="w-10">
-                  {imageSrc && (
-                      <Button variant="ghost" size="icon" onClick={handleDiscardImage} aria-label="Retake Photo">
-                          <RefreshCw className="w-5 h-5" />
-                      </Button>
-                  )}
-              </div>
-              <h2 className="text-lg font-bold text-center font-headline">
-                {imageSrc ? 'Edit Details' : 'Create Photo Note'}
-              </h2>
-              <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close">
-                <X className="w-5 h-5" />
-              </Button>
-            </header>
-
-            <main className="flex-grow overflow-y-auto">
-              <AnimatePresence mode="wait">
-                {imageSrc ? (
-                  <motion.div
-                    key="form"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="p-6 space-y-4"
-                  >
-                    <div className="relative w-full overflow-hidden rounded-md aspect-video shadow-md">
-                      <img src={imageSrc} alt="Note preview" className="object-cover w-full h-full" />
-                    </div>
-                    <Input
-                      value={title}
-                      onChange={(e) => setTitle(e.target.value)}
-                      placeholder="Photo Note Title"
-                      className="text-xl sm:text-2xl font-bold font-headline bg-transparent border-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 h-auto p-0"
-                      aria-label="Photo note title"
-                    />
-                    <Textarea
-                      value={content}
-                      onChange={(e) => setContent(e.target.value)}
-                      placeholder="Add a description..."
-                      className="text-base bg-transparent border-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 min-h-[100px] resize-none p-0"
-                      aria-label="Photo note description"
-                    />
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="capture"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="flex flex-col items-center justify-center h-full p-6 space-y-4"
-                  >
-                    <div className="relative flex items-center justify-center w-full overflow-hidden rounded-md aspect-video bg-muted shadow-inner">
-                      {hasCameraPermission === false && <p className="p-4 text-center text-muted-foreground">Camera access is disabled. Please enable it or upload an image.</p>}
-                      <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
-                      <canvas ref={canvasRef} className="hidden" />
-                    </div>
-                    {hasCameraPermission === null && (
-                      <Alert>
-                          <AlertTitle>Requesting Camera...</AlertTitle>
-                          <AlertDescription>Waiting for camera permission.</AlertDescription>
-                      </Alert>
+          <div className="overflow-hidden flex flex-col h-full w-full">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: { delay: 0.1, duration: 0.2 } }}
+              exit={{ opacity: 0, transition: { duration: 0.1 } }}
+              className="flex flex-col h-full"
+            >
+              <header className="flex items-center justify-between p-4 border-b shrink-0">
+                <div className="w-10">
+                    {imageSrc && (
+                        <Button variant="ghost" size="icon" onClick={handleDiscardImage} aria-label="Retake Photo">
+                            <RefreshCw className="w-5 h-5" />
+                        </Button>
                     )}
-                  </motion.div>
+                </div>
+                <h2 className="text-lg font-bold text-center font-headline">
+                  {imageSrc ? 'Edit Details' : 'Create Photo Note'}
+                </h2>
+                <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close">
+                  <X className="w-5 h-5" />
+                </Button>
+              </header>
+
+              <main className="flex-grow overflow-y-auto">
+                <AnimatePresence mode="wait">
+                  {imageSrc ? (
+                    <motion.div
+                      key="form"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      className="p-6 space-y-4"
+                    >
+                      <motion.div 
+                        layoutId="photo-container"
+                        transition={{ type: 'spring', stiffness: 400, damping: 35 }}
+                        className="relative w-full overflow-hidden rounded-md aspect-video shadow-md"
+                      >
+                        <img src={imageSrc} alt="Note preview" className="object-cover w-full h-full" />
+                      </motion.div>
+                      <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0, transition: { delay: 0.2, duration: 0.3 } }}
+                        className="space-y-4"
+                      >
+                          <Input
+                            value={title}
+                            onChange={(e) => setTitle(e.target.value)}
+                            placeholder="Photo Note Title"
+                            className="text-xl sm:text-2xl font-bold font-headline bg-transparent border-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 h-auto p-0"
+                            aria-label="Photo note title"
+                          />
+                          <Textarea
+                            value={content}
+                            onChange={(e) => setContent(e.target.value)}
+                            placeholder="Add a description..."
+                            className="text-base bg-transparent border-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 min-h-[100px] resize-none p-0"
+                            aria-label="Photo note description"
+                          />
+                      </motion.div>
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="capture"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      className="flex flex-col items-center justify-center h-full p-6 space-y-4"
+                    >
+                      <motion.div 
+                        layoutId="photo-container"
+                        transition={{ type: 'spring', stiffness: 400, damping: 35 }}
+                        className="relative flex items-center justify-center w-full overflow-hidden rounded-md aspect-video bg-muted shadow-inner"
+                      >
+                        {hasCameraPermission === false && <p className="p-4 text-center text-muted-foreground">Camera access is disabled. Please enable it or upload an image.</p>}
+                        <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
+                        <canvas ref={canvasRef} className="hidden" />
+
+                        <AnimatePresence>
+                        {isCapturing && (
+                          <motion.div className="absolute inset-0 z-10 pointer-events-none">
+                              <motion.div className="absolute top-0 left-0 w-full h-1/2 bg-black origin-bottom" variants={shutterVariants} initial="initial" animate="animate" exit="exit" />
+                              <motion.div className="absolute bottom-0 left-0 w-full h-1/2 bg-black origin-top" variants={shutterVariants} initial="initial" animate="animate" exit="exit" />
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                      </motion.div>
+                      {hasCameraPermission === null && (
+                        <Alert>
+                            <AlertTitle>Requesting Camera...</AlertTitle>
+                            <AlertDescription>Waiting for camera permission.</AlertDescription>
+                        </Alert>
+                      )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </main>
+              
+              <footer className="flex items-center justify-center p-4 border-t gap-4 shrink-0">
+                {imageSrc ? (
+                    <Button size="lg" className="w-full" onClick={handleSaveNote}>
+                        <Save className="mr-2"/>
+                        Save Note
+                    </Button>
+                ) : (
+                    <>
+                        <Button size="lg" className="flex-1" onClick={handleCapture} disabled={!hasCameraPermission || isCapturing}>
+                            <Camera className="mr-2" />
+                            {isCapturing ? '...' : 'Take Photo'}
+                        </Button>
+                        <Button size="lg" variant="secondary" className="flex-1" onClick={() => fileInputRef.current?.click()} disabled={isCapturing}>
+                            <Upload className="mr-2" />
+                            Upload
+                        </Button>
+                        <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden" />
+                    </>
                 )}
-              </AnimatePresence>
-            </main>
-            
-            <footer className="flex items-center justify-center p-4 border-t gap-4 shrink-0">
-              {imageSrc ? (
-                  <Button size="lg" className="w-full" onClick={handleSaveNote}>
-                      <Save className="mr-2"/>
-                      Save Note
-                  </Button>
-              ) : (
-                  <>
-                      <Button size="lg" className="flex-1" onClick={handleCapture} disabled={!hasCameraPermission}>
-                          <Camera className="mr-2" />
-                          Take Photo
-                      </Button>
-                      <Button size="lg" variant="secondary" className="flex-1" onClick={() => fileInputRef.current?.click()}>
-                          <Upload className="mr-2" />
-                          Upload
-                      </Button>
-                      <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden" />
-                  </>
-              )}
-            </footer>
-          </motion.div>
+              </footer>
+            </motion.div>
+          </div>
         </motion.div>
       </div>
     </>
