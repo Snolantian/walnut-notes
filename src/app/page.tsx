@@ -46,6 +46,7 @@ export default function Home() {
   const [highlightedId, setHighlightedId] = useState<number | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const pressTimer = useRef<NodeJS.Timeout>();
+  const isLongPress = useRef(false);
 
   const { isNoteEditorOpen, setIsNoteEditorOpen, isCreatingNote, setIsCreatingNote, isCreatingVoiceNote, setIsCreatingVoiceNote, isCreatingPhotoNote, setIsCreatingPhotoNote } = useUI();
   const { notes, addNote, updateNote, deleteNote } = useContext(NoteContext);
@@ -98,7 +99,9 @@ export default function Home() {
   }
 
   const handlePointerDown = (noteId: number) => {
+    isLongPress.current = false;
     pressTimer.current = setTimeout(() => {
+      isLongPress.current = true;
       setDeletingId(noteId);
     }, 500);
   };
@@ -108,6 +111,12 @@ export default function Home() {
   };
   
   const handleCardClick = (noteId: number) => {
+    // If the click was the result of a long press, do nothing.
+    // This allows the delete icon to remain visible after the long press is released.
+    if (isLongPress.current) {
+        return;
+    }
+    
     // If we're in delete mode, tapping the card being deleted will cancel the mode.
     if (deletingId && deletingId === noteId) {
         setDeletingId(null);
