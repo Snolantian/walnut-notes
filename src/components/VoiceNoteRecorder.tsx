@@ -160,8 +160,14 @@ const VoiceNoteRecorder = ({ onClose, onSave, layoutId }: VoiceNoteRecorderProps
       <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 pointer-events-none">
          <motion.div
             {...animationProps}
-            className="relative flex flex-col items-center justify-center pointer-events-auto"
+            className="relative flex flex-col items-center justify-center pointer-events-auto overflow-hidden"
         >
+          <motion.div
+            className="w-full h-full flex items-center justify-center"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, transition: { delay: 0.1, duration: 0.2 } }}
+            exit={{ opacity: 0, transition: { duration: 0.1 } }}
+          >
             <AnimatePresence mode="wait">
                 {!audioUrl ? (
                     <motion.div
@@ -186,7 +192,7 @@ const VoiceNoteRecorder = ({ onClose, onSave, layoutId }: VoiceNoteRecorderProps
                                 </Button>
                             </div>
                         ) : (
-                             <div className="flex flex-col items-center gap-4 text-center">
+                              <div className="flex flex-col items-center gap-4 text-center">
                                 <Mic className="w-16 h-16 text-primary" />
                                 {recordingStatus === 'permission_denied' ? (
                                 <p className="text-sm text-destructive text-center">Mic permission denied. Please check your browser settings.</p>
@@ -231,7 +237,8 @@ const VoiceNoteRecorder = ({ onClose, onSave, layoutId }: VoiceNoteRecorderProps
                     </motion.div>
                 )}
             </AnimatePresence>
-            <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close" className="absolute -top-2 -right-2 bg-card rounded-full shadow-lg"><X /></Button>
+          </motion.div>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close" className="absolute -top-2 -right-2 bg-card rounded-full shadow-lg"><X /></Button>
         </motion.div>
       </div>
     </>
