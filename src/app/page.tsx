@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useContext } from 'react';
+import { useState, useEffect, useContext, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import NoteCard from '@/components/NoteCard';
 import NoteEditor from '@/components/NoteEditor';
@@ -33,9 +33,10 @@ const itemVariants = {
   },
   exit: {
     opacity: 0,
-    scale: 0.95,
+    scale: 0.8,
     transition: {
-      duration: 0.2
+      duration: 0.3,
+      ease: 'easeIn'
     }
   }
 };
@@ -43,9 +44,11 @@ const itemVariants = {
 export default function Home() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [highlightedId, setHighlightedId] = useState<number | null>(null);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const pressTimer = useRef<NodeJS.Timeout>();
 
   const { isNoteEditorOpen, setIsNoteEditorOpen, isCreatingNote, setIsCreatingNote, isCreatingVoiceNote, setIsCreatingVoiceNote, isCreatingPhotoNote, setIsCreatingPhotoNote } = useUI();
-  const { notes, addNote, updateNote } = useContext(NoteContext);
+  const { notes, addNote, updateNote, deleteNote } = useContext(NoteContext);
 
   useEffect(() => {
     setIsNoteEditorOpen(selectedId !== null || isCreatingNote || isCreatingVoiceNote || isCreatingPhotoNote);
@@ -94,6 +97,44 @@ export default function Home() {
     handleCloseAndHighlight(newId);
   }
 
+  const handlePointerDown = (noteId: number) => {
+    pressTimer.current = setTimeout(() => {
+      if (isNoteEditorOpen || selectedId) return;
+      if (typeof window !== 'undefined' && navigator.vibrate) {
+        navigator.vibrate(50);
+      }
+      setDeletingId(noteId);
+      setHighlightedId(null);
+      setSelectedId(null);
+    }, 500);
+  };
+
+  const handlePointerUp = () => {
+    clearTimeout(pressTimer.current);
+  };
+
+  const handleCardClick = (noteId: number) => {
+    if (deletingId) {
+      if (deletingId !== noteId) {
+        setDeletingId(null);
+      }
+      return;
+    }
+    setSelectedId(noteId);
+  };
+
+  const handleDelete = (noteId: number) => {
+    if (typeof window !== 'undefined' && navigator.vibrate) {
+      navigator.vibrate(100);
+    }
+    deleteNote(noteId);
+    setDeletingId(null);
+  };
+  
+  const cancelDeleteMode = () => {
+    setDeletingId(null);
+  }
+
 
   const temporaryNewNote: Note | null = isCreatingNote
     ? {
@@ -112,6 +153,19 @@ export default function Home() {
 
   return (
     <div className="container mx-auto px-4 py-8">
+      <AnimatePresence>
+        {deletingId !== null && (
+          <motion.div
+            className="fixed inset-0 bg-background/30 z-10"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, backdropFilter: 'blur(4px)' }}
+            exit={{ opacity: 0 }}
+            onClick={cancelDeleteMode}
+            aria-hidden="true"
+          />
+        )}
+      </AnimatePresence>
+
       <h1 className="mb-8 text-4xl font-bold text-primary font-headline">Pinned Notes</h1>
       <motion.div
         animate={{ filter: isNoteEditorOpen ? 'blur(10px)' : 'blur(0px)' }}
@@ -122,23 +176,39 @@ export default function Home() {
           variants={containerVariants}
           initial="hidden"
           animate="visible"
+          layout
         >
-          {notes.map((note) => (
-            <motion.div
-              key={note.id}
-              layoutId={`note-card-${note.id}`}
-              transition={{ type: "spring", stiffness: 400, damping: 30, mass: 0.8 }}
-              onClick={() => setSelectedId(note.id)}
-              className="break-inside-avoid cursor-pointer"
-              aria-label={`View note: ${note.title}`}
-              variants={itemVariants}
-              exit="exit"
-              whileHover={{ y: -4, transition: { type: 'spring', stiffness: 400, damping: 25 } }}
-              whileTap={{ scale: 0.97, transition: { type: 'spring', stiffness: 400, damping: 25 } }}
-            >
-              <NoteCard {...note} isHighlighted={note.id === highlightedId} />
-            </motion.div>
-          ))}
+          <AnimatePresence>
+            {notes.map((note) => (
+              <motion.div
+                key={note.id}
+                layout
+                transition={{ type: "spring", stiffness: 400, damping: 30, mass: 0.8 }}
+                onPointerDown={() => handlePointerDown(note.id)}
+                onPointerUp={handlePointerUp}
+                onPointerLeave={handlePointerUp}
+                onClick={() => handleCardClick(note.id)}
+                className="break-inside-avoid cursor-pointer relative"
+                aria-label={`View note: ${note.title}`}
+                variants={itemVariants}
+                exit="exit"
+                animate={{
+                  scale: deletingId === note.id ? 1.05 : 1,
+                  zIndex: deletingId === note.id ? 30 : 20,
+                  transition: { type: 'spring', stiffness: 300, damping: 20 }
+                }}
+                whileHover={!deletingId ? { y: -4, transition: { type: 'spring', stiffness: 400, damping: 25 } } : {}}
+                whileTap={!deletingId ? { scale: 0.97, transition: { type: 'spring', stiffness: 400, damping: 25 } } : { scale: 1.05 }}
+              >
+                <NoteCard
+                  {...note}
+                  isHighlighted={note.id === highlightedId}
+                  isDeleting={note.id === deletingId}
+                  onDeleteClick={() => handleDelete(note.id)}
+                />
+              </motion.div>
+            ))}
+          </AnimatePresence>
         </motion.div>
       </motion.div>
 

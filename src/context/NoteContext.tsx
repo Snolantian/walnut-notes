@@ -17,6 +17,7 @@ type NoteContextType = {
   addNote: (note: Omit<Note, 'id' | 'date'>) => number;
   updateNote: (id: number, updatedNote: Partial<Omit<Note, 'id' | 'date'>>) => void;
   getNoteById: (id: number) => Note | undefined;
+  deleteNote: (id: number) => void;
 };
 
 const NoteContext = createContext<NoteContextType>({
@@ -24,6 +25,7 @@ const NoteContext = createContext<NoteContextType>({
   addNote: () => 0,
   updateNote: () => {},
   getNoteById: () => undefined,
+  deleteNote: () => {},
 });
 
 const initialNotes: Note[] = [
@@ -78,10 +80,14 @@ export const NoteProvider = ({ children }: { children: ReactNode }) => {
   
   const getNoteById = (id: number) => {
     return notes.find((note) => note.id === id);
-  }
+  };
+
+  const deleteNote = (id: number) => {
+    setNotes((prevNotes) => prevNotes.filter((note) => note.id !== id));
+  };
 
   return (
-    <NoteContext.Provider value={{ notes, addNote, updateNote, getNoteById }}>
+    <NoteContext.Provider value={{ notes, addNote, updateNote, getNoteById, deleteNote }}>
       {children}
     </NoteContext.Provider>
   );
