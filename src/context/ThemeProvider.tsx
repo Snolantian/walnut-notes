@@ -119,26 +119,13 @@ function StyleManager({ setIsMaterialYouAvailable }: { setIsMaterialYouAvailable
   // Material You theme logic
   React.useEffect(() => {
     const root = document.documentElement;
-    const primaryColor = getComputedStyle(root).getPropertyValue('--sys-color-primary').trim();
-    const isAvailable = !!primaryColor;
-    setIsMaterialYouAvailable(isAvailable);
+
+    // Temporarily disable Material You to fix build issues.
+    setIsMaterialYouAvailable(false);
     
     const applyM3Theme = async () => {
-        try {
-            const { themeFromSourceColor, argbFromHex, hexFromArgb } = await import('@material/material-color-utilities');
-            const sourceColor = argbFromHex(primaryColor);
-            const m3Theme = themeFromSourceColor(sourceColor);
-            const scheme = resolvedTheme === 'dark' ? m3Theme.schemes.dark : m3Theme.schemes.light;
-
-            Object.entries(colorRoleMap).forEach(([variable, getRole]) => {
-                const argb = getRole(scheme);
-                const hsl = hexToHslString(hexFromArgb(argb));
-                root.style.setProperty(variable, hsl);
-            });
-            root.setAttribute('data-m3-theme-applied', 'true');
-        } catch (error) {
-            console.error('Failed to apply Material You theme:', error);
-        }
+        // The dynamic import and logic for @material/material-color-utilities 
+        // has been removed as it was causing build failures.
     };
     
     const clearM3Theme = () => {
@@ -149,6 +136,9 @@ function StyleManager({ setIsMaterialYouAvailable }: { setIsMaterialYouAvailable
             root.removeAttribute('data-m3-theme-applied');
         }
     }
+
+    const primaryColor = getComputedStyle(root).getPropertyValue('--sys-color-primary').trim();
+    const isAvailable = false; // Forcing this to false to disable the feature.
 
     if (isAvailable && theme === 'material') {
         applyM3Theme();
