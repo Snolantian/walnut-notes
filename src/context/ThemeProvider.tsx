@@ -3,11 +3,6 @@
 import * as React from 'react'
 import { ThemeProvider as NextThemesProvider, useTheme } from 'next-themes'
 import type { ThemeProviderProps } from 'next-themes/dist/types'
-import {
-  themeFromSourceColor,
-  argbFromHex,
-  hexFromArgb,
-} from '@material/material-color-utilities';
 
 const iconPaths: { [key: string]: string } = {
   default: '/icon.svg',
@@ -23,7 +18,7 @@ const manifestPaths: { [key: string]: string } = {
 
 
 // Maps our app's CSS variables to the Material Design color roles
-const colorRoleMap = {
+const colorRoleMap: Record<string, (scheme: any) => number> = {
   '--background': (scheme: any) => scheme.surface,
   '--foreground': (scheme: any) => scheme.onSurface,
   '--card': (scheme: any) => scheme.surfaceContainerLow,
@@ -82,7 +77,7 @@ export const useCustomTheme = () => React.useContext(CustomThemeContext);
 
 
 function StyleManager({ setIsMaterialYouAvailable }: { setIsMaterialYouAvailable: (isAvailable: boolean) => void }) {
-  const { theme } = useTheme();
+  const { theme, resolvedTheme } = useTheme();
 
   // Dynamic Icon & Manifest logic
   React.useEffect(() => {
@@ -123,46 +118,49 @@ function StyleManager({ setIsMaterialYouAvailable }: { setIsMaterialYouAvailable
 
   // Material You theme logic
   React.useEffect(() => {
-    const styleId = 'material-you-styles';
-    let styleTag = document.getElementById(styleId) as HTMLStyleElement | null;
-
-    // Check for Material You capability once on mount
-    const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--sys-color-primary').trim();
+    const root = document.documentElement;
+    const primaryColor = getComputedStyle(root).getPropertyValue('--sys-color-primary').trim();
     const isAvailable = !!primaryColor;
     setIsMaterialYouAvailable(isAvailable);
     
-    if (isAvailable && theme === 'material') {
-      const sourceColor = argbFromHex(primaryColor);
-      const m3Theme = themeFromSourceColor(sourceColor);
+    const applyM3Theme = async () => {
+        try {
+            const { themeFromSourceColor, argbFromHex, hexFromArgb } = await import('@material/material-color-utilities');
+            const sourceColor = argbFromHex(primaryColor);
+            const m3Theme = themeFromSourceColor(sourceColor);
+            const scheme = resolvedTheme === 'dark' ? m3Theme.schemes.dark : m3Theme.schemes.light;
 
-      const generateCss = (scheme: any, selector: string) => {
-        const declarations = Object.entries(colorRoleMap)
-          .map(([variable, getRole]) => {
-            const argb = getRole(scheme);
-            const hex = hexFromArgb(argb);
-            const hsl = hexToHslString(hex);
-            return `${variable}: ${hsl};`;
-          })
-          .join('\n');
-        return `${selector} { ${declarations} }`;
-      };
-      
-      const lightCss = generateCss(m3Theme.schemes.light, `[data-theme='material']`);
-      const darkCss = generateCss(m3Theme.schemes.dark, `.dark[data-theme='material']`);
-
-      if (!styleTag) {
-        styleTag = document.createElement('style');
-        styleTag.id = styleId;
-        document.head.appendChild(styleTag);
-      }
-      styleTag.textContent = `${lightCss}\n${darkCss}`;
-
-    } else {
-      if (styleTag) {
-        styleTag.remove();
-      }
+            Object.entries(colorRoleMap).forEach(([variable, getRole]) => {
+                const argb = getRole(scheme);
+                const hsl = hexToHslString(hexFromArgb(argb));
+                root.style.setProperty(variable, hsl);
+            });
+            root.setAttribute('data-m3-theme-applied', 'true');
+        } catch (error) {
+            console.error('Failed to apply Material You theme:', error);
+        }
+    };
+    
+    const clearM3Theme = () => {
+        if(root.hasAttribute('data-m3-theme-applied')) {
+            Object.keys(colorRoleMap).forEach(variable => {
+                root.style.removeProperty(variable);
+            });
+            root.removeAttribute('data-m3-theme-applied');
+        }
     }
-  }, [theme, setIsMaterialYouAvailable]);
+
+    if (isAvailable && theme === 'material') {
+        applyM3Theme();
+    } else {
+        clearM3Theme();
+    }
+
+    return () => {
+        clearM3Theme();
+    };
+
+  }, [theme, resolvedTheme, setIsMaterialYouAvailable]);
 
   return null;
 }
