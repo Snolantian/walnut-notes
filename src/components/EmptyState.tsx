@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion';
 import { FilePlus2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useUI } from '@/context/UIContext';
+import Link from 'next/link';
 import { memo } from 'react';
 
 const containerVariants = {
@@ -73,12 +73,6 @@ const EmptyStateIllustration = () => (
 );
 
 function EmptyState() {
-  const { startCreatingNote } = useUI();
-  
-  const handleCreateNote = () => {
-    startCreatingNote('text');
-  }
-
   return (
     <motion.div
       className="flex flex-col items-center justify-center text-center h-full min-h-[60vh]"
@@ -103,9 +97,11 @@ function EmptyState() {
         Tap the button below to create your first note.
       </motion.p>
       <motion.div variants={itemVariants} className="mt-8">
-        <Button size="lg" onClick={handleCreateNote}>
-          <FilePlus2 className="mr-2" />
-          Create Note
+        <Button size="lg" asChild>
+          <Link href="/?action=create&type=text">
+            <FilePlus2 className="mr-2" />
+            Create Note
+          </Link>
         </Button>
       </motion.div>
     </motion.div>

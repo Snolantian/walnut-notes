@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import BottomNavBar from '@/components/BottomNavBar';
-import { UIProvider } from '@/context/UIContext';
 import { NoteProvider } from '@/context/NoteContext';
 import AnimatePages from '@/components/AnimatePages';
 import { ThemeProvider } from '@/context/ThemeProvider';
@@ -40,7 +39,6 @@ export default function RootLayout({
           enableSystem
         >
           <PWAProvider>
-            <UIProvider>
               <NoteProvider>
                 <HapticProvider>
                   <PwaRegistry />
@@ -53,7 +51,6 @@ export default function RootLayout({
                   <Toaster />
                 </HapticProvider>
               </NoteProvider>
-            </UIProvider>
           </PWAProvider>
         </ThemeProvider>
       </body>

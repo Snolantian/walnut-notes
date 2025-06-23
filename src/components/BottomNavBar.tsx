@@ -2,11 +2,10 @@
 
 import { Home, Plus, Settings, FileText, Mic, Camera } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useUI } from '@/context/UIContext';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Button } from './ui/button';
 import { useHaptic } from '@/context/HapticContext';
@@ -18,9 +17,9 @@ const navItems = [
 ];
 
 const creationMenuItems: {id: 'photo' | 'voice' | 'text', href: string, icon: React.ElementType, label: string}[] = [
-  { id: 'photo', href: '/create-photo', icon: Camera, label: 'Photo Note' },
-  { id: 'voice', href: '/create-voice', icon: Mic, label: 'Voice Note' },
-  { id: 'text', href: '/create', icon: FileText, label: 'Text Note' },
+  { id: 'photo', href: '/?action=create&type=photo', icon: Camera, label: 'Photo Note' },
+  { id: 'voice', href: '/?action=create&type=voice', icon: Mic, label: 'Voice Note' },
+  { id: 'text', href: '/?action=create&type=text', icon: FileText, label: 'Text Note' },
 ];
 
 const navContainerVariants = {
@@ -36,15 +35,11 @@ const navContainerVariants = {
 
 export default function BottomNavBar() {
   const pathname = usePathname();
-  const { 
-    isNoteEditorOpen, 
-    startCreatingNote,
-    isCreateMenuOpen,
-    setIsCreateMenuOpen,
-  } = useUI();
+  const searchParams = useSearchParams();
+  const [isCreateMenuOpen, setIsCreateMenuOpen] = useState(false);
   const { triggerHaptic } = useHaptic();
   
-  const shouldAnimate = isNoteEditorOpen;
+  const isNoteEditorOpen = searchParams.has('note') || searchParams.has('action');
 
   const toggleMenu = () => {
     triggerHaptic(50);
@@ -53,11 +48,7 @@ export default function BottomNavBar() {
   
   useEffect(() => {
     setIsCreateMenuOpen(false);
-  }, [pathname, setIsCreateMenuOpen]);
-
-  const handleCreateClick = (id: 'text' | 'voice' | 'photo') => {
-    startCreatingNote(id);
-  }
+  }, [pathname, searchParams]);
 
   const handleNavClick = (href: string) => {
     if (pathname === '/profile' && href !== '/profile') {
@@ -84,7 +75,7 @@ export default function BottomNavBar() {
       <motion.nav 
         className="fixed bottom-0 left-0 z-50 w-full h-16 bg-background/90 backdrop-blur-sm border-t border-border"
         variants={navContainerVariants}
-        animate={shouldAnimate ? 'hidden' : 'visible'}
+        animate={isNoteEditorOpen ? 'hidden' : 'visible'}
         initial="visible"
       >
         <div className="grid h-full max-w-lg grid-cols-3 mx-auto">
@@ -120,13 +111,14 @@ export default function BottomNavBar() {
                           >
                             <Tooltip>
                               <TooltipTrigger asChild>
-                                <Button
+                                <Link
+                                    href={menuItem.href}
                                     aria-label={menuItem.label}
                                     className="flex items-center justify-center w-14 h-14 rounded-lg bg-secondary text-secondary-foreground shadow-md transition-transform duration-200 hover:scale-110 active:scale-95"
-                                    onClick={() => handleCreateClick(menuItem.id)}
+                                    onClick={() => setIsCreateMenuOpen(false)}
                                 >
                                     <menuItem.icon className="w-7 h-7" />
-                                </Button>
+                                </Link>
                               </TooltipTrigger>
                               <TooltipContent side="right" sideOffset={10}>
                                 <p>{menuItem.label}</p>
