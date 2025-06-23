@@ -15,7 +15,6 @@ import {
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { useHaptic } from '@/context/HapticContext';
 import { useContext } from 'react';
 import { NoteContext } from '@/context/NoteContext';
 import { useToast } from '@/hooks/use-toast';
@@ -45,21 +44,15 @@ const sectionVariants = {
 };
 
 export default function SettingsPage() {
-  const { triggerHaptic } = useHaptic();
   const { deleteAllNotes } = useContext(NoteContext);
   const { toast } = useToast();
 
-  const handleClose = () => {
-    triggerHaptic({ pattern: 'light' });
-  };
-  
   const handleDeleteAll = () => {
     deleteAllNotes();
     toast({
       title: 'Success',
       description: 'All your notes have been deleted.',
     });
-    triggerHaptic({ pattern: 'heavy' });
   };
 
   return (
@@ -84,7 +77,7 @@ export default function SettingsPage() {
           transition={{ type: 'spring', stiffness: 300, damping: 30, delay: 0.1 }}
           className="sticky top-0 z-10 flex items-center p-4 border-b bg-background/80 backdrop-blur-sm"
         >
-          <Button asChild variant="ghost" size="icon" className="-ml-2" onClick={handleClose}>
+          <Button asChild variant="ghost" size="icon" className="-ml-2">
             <Link href="/">
               <ArrowLeft />
             </Link>
@@ -99,7 +92,6 @@ export default function SettingsPage() {
           initial="hidden"
           animate="visible"
         >
-          {/* Appearance Section */}
           <motion.section variants={sectionVariants} className="space-y-3">
             <h2 className="px-4 text-sm font-semibold tracking-wider text-muted-foreground">
               Appearance
@@ -129,29 +121,7 @@ export default function SettingsPage() {
               </ul>
             </Card>
           </motion.section>
-          
-          {/* Feedback Section */}
-          <motion.section variants={sectionVariants} className="space-y-3">
-            <h2 className="px-4 text-sm font-semibold tracking-wider text-muted-foreground">
-              Feedback
-            </h2>
-            <Card className="overflow-hidden">
-              <ul className="divide-y">
-                <li className="p-0 transition-colors duration-200 hover:bg-accent">
-                  <Link href="/profile/haptics" className="flex items-center w-full p-4">
-                    <Vibrate className="w-6 h-6 mr-4 text-primary" />
-                    <div className="flex-grow">
-                      <p className="font-semibold">Haptics</p>
-                      <p className="text-sm text-muted-foreground">Configure touch vibrations</p>
-                    </div>
-                    <ChevronRight className="w-5 h-5 text-muted-foreground" />
-                  </Link>
-                </li>
-              </ul>
-            </Card>
-          </motion.section>
 
-          {/* About Section */}
           <motion.section variants={sectionVariants} className="space-y-3">
             <h2 className="px-4 text-sm font-semibold tracking-wider text-muted-foreground">
               About
@@ -180,8 +150,7 @@ export default function SettingsPage() {
               </ul>
             </Card>
           </motion.section>
-          
-          {/* Danger Zone Section */}
+
           <motion.section variants={sectionVariants} className="space-y-3">
              <h2 className="px-4 text-sm font-semibold tracking-wider text-destructive">
               Danger Zone

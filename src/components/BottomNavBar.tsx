@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Home, Plus, Settings, FileText, Mic, Camera } from 'lucide-react';
@@ -7,8 +8,6 @@ import { cn } from '@/lib/utils';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Button } from './ui/button';
-import { useHaptic } from '@/context/HapticContext';
 
 const navItems = [
   { href: '/', icon: Home, label: 'Home' },
@@ -37,24 +36,16 @@ export default function BottomNavBar() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [isCreateMenuOpen, setIsCreateMenuOpen] = useState(false);
-  const { triggerHaptic } = useHaptic();
   
   const isNoteEditorOpen = searchParams.has('note') || searchParams.has('action');
 
   const toggleMenu = () => {
-    triggerHaptic(50);
     setIsCreateMenuOpen(!isCreateMenuOpen);
   };
   
   useEffect(() => {
     setIsCreateMenuOpen(false);
   }, [pathname, searchParams]);
-
-  const handleNavClick = (href: string) => {
-    if (pathname === '/profile' && href !== '/profile') {
-      triggerHaptic(10);
-    }
-  };
 
   return (
     <TooltipProvider delayDuration={200}>
@@ -149,7 +140,6 @@ export default function BottomNavBar() {
                 key={item.label}
                 href={item.href}
                 aria-label={item.label}
-                onClick={() => handleNavClick(item.href)}
                 className={cn(
                   "inline-flex flex-col items-center justify-center px-5 hover:text-primary group transition-colors duration-200",
                   isActive ? "text-primary" : "text-muted-foreground"

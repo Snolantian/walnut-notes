@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -6,8 +7,6 @@ import { ArrowLeft, Check, AppWindow, Circle, Square } from 'lucide-react';
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { useHaptic } from '@/context/HapticContext';
-import { cn } from '@/lib/utils';
 import Image from 'next/image';
 
 const iconOptions = [
@@ -46,7 +45,6 @@ const itemVariants = {
 };
 
 export default function AppIconPage() {
-  const { triggerHaptic } = useHaptic();
   const [selectedIcon, setSelectedIcon] = useState('default');
   const [mounted, setMounted] = useState(false);
 
@@ -61,9 +59,7 @@ export default function AppIconPage() {
   const handleIconChange = (iconId: string) => {
     setSelectedIcon(iconId);
     localStorage.setItem('app-icon', iconId);
-    triggerHaptic(10);
     
-    // Update icons and manifest in the DOM immediately
     const iconPath = iconOptions.find(i => i.id === iconId)?.src || '/icon.svg';
     const manifestPath = manifestPaths[iconId] || manifestPaths['default'];
 

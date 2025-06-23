@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useContext, useRef, useCallback } from 'react';
@@ -5,7 +6,6 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import NoteCard from '@/components/NoteCard';
 import { NoteContext, type Note } from '@/context/NoteContext';
-import { useHaptic } from '@/context/HapticContext';
 import EmptyState from '@/components/EmptyState';
 import NoteEditor from '@/components/NoteEditor';
 import VoiceNoteRecorder from '@/components/VoiceNoteRecorder';
@@ -67,7 +67,6 @@ export default function PageContent() {
   const [newNoteId, setNewNoteId] = useState<number | null>(null);
 
   const { notes, addNote, updateNote, deleteNote, isLoaded, setLastVisitedNoteId } = useContext(NoteContext);
-  const { triggerHaptic } = useHaptic();
 
   const isNoteEditorOpen = !!selectedId || isCreating;
 
@@ -98,7 +97,6 @@ export default function PageContent() {
   
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // New note shortcut
       if ((e.metaKey || e.ctrlKey) && e.key === 'n') {
         e.preventDefault();
         if (!isNoteEditorOpen) {
@@ -182,7 +180,6 @@ export default function PageContent() {
     pressTimer.current = setTimeout(() => {
       isLongPress.current = true;
       setDeletingId(noteId);
-      triggerHaptic(100);
     }, 500);
   };
 
@@ -211,7 +208,6 @@ export default function PageContent() {
   };
 
   const handleDelete = (noteId: number) => {
-    triggerHaptic([10, 0, 10]);
     deleteNote(noteId);
     setDeletingId(null);
   };

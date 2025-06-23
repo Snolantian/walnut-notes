@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useTheme } from 'next-themes';
@@ -7,7 +8,6 @@ import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useEffect, useState, useMemo } from 'react';
-import { useHaptic } from '@/context/HapticContext';
 import { useCustomTheme } from '@/context/ThemeProvider';
 
 const baseThemeOptions = [
@@ -43,7 +43,6 @@ const itemVariants = {
 
 export default function ThemePage() {
   const { theme, setTheme } = useTheme();
-  const { triggerHaptic } = useHaptic();
   const { isMaterialYouAvailable } = useCustomTheme();
   const [mounted, setMounted] = useState(false);
 
@@ -62,7 +61,6 @@ export default function ThemePage() {
 
   const handleThemeChange = (newTheme: string) => {
     setTheme(newTheme);
-    triggerHaptic(10);
   };
 
   if (!mounted) {
