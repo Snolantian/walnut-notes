@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, type ChangeEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Camera, Upload, Save, X, RefreshCw, CameraReverse } from 'lucide-react';
+import { Camera, Upload, Save, X, RefreshCw, FlipHorizontal } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -311,7 +311,7 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
                                 exit={{ opacity: 0, scale: 0.5 }}
                             >
                                 <Button variant="secondary" size="icon" onClick={handleSwitchCamera} className="rounded-full shadow-lg" aria-label="Switch camera" disabled={isTakingPhoto}>
-                                    <CameraReverse className="w-5 h-5" />
+                                    <FlipHorizontal className="w-5 h-5" />
                                 </Button>
                             </motion.div>
                         )}

@@ -1,4 +1,3 @@
-'use client';
 import { Suspense } from 'react';
 import PageContent from '@/components/PageContent';
 import { Skeleton } from '@/components/ui/skeleton';
