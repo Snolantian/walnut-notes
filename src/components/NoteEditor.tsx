@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
@@ -29,8 +29,6 @@ export default function NoteEditor({ note, layoutId, onClose, onSave, isCreating
   
   const [title, setTitle] = useState(note.title);
   const [content, setContent] = useState(note.content);
-  const [showCaret, setShowCaret] = useState(false);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const handleBack = useCallback(() => {
     const hasChanges = title !== note.title || content !== note.content;
@@ -63,24 +61,6 @@ export default function NoteEditor({ note, layoutId, onClose, onSave, isCreating
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [handleBack]);
-
-  useEffect(() => {
-    const focusTimer = setTimeout(() => {
-      if (isCreating || note.type === 'text' || note.type === 'photo') {
-        if (textareaRef.current) {
-            textareaRef.current.focus();
-            const textLength = textareaRef.current.value.length;
-            textareaRef.current.setSelectionRange(textLength, textLength);
-            setShowCaret(true);
-        }
-      }
-    }, 300);
-
-    return () => {
-      clearTimeout(focusTimer);
-    };
-  }, [isCreating, note.type]);
-
 
   const transition = { type: "spring", stiffness: 500, damping: 50, mass: 1 };
 
@@ -158,13 +138,11 @@ export default function NoteEditor({ note, layoutId, onClose, onSave, isCreating
             <main className="flex-grow flex flex-col p-6 overflow-y-auto">
               <div className="relative flex-grow">
                 <Textarea
-                  ref={textareaRef}
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                   placeholder={note.type === 'photo' ? "Add a description..." : "Start writing..."}
                   className="absolute inset-0 w-full h-full text-base sm:text-lg border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 resize-none p-0 leading-relaxed bg-transparent"
                   aria-label="Note content"
-                  style={{ caretColor: showCaret ? 'auto' : 'transparent' }}
                 />
               </div>
             </main>
