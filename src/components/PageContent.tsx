@@ -4,21 +4,26 @@
 import { useState, useEffect, useContext, useRef, useCallback } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowUpDown, Check } from 'lucide-react';
+
 import NoteCard from '@/components/NoteCard';
-import { NoteContext, type Note } from '@/context/NoteContext';
+import { NoteContext, type Note, type SortOrder } from '@/context/NoteContext';
 import EmptyState from '@/components/EmptyState';
 import NoteEditor from '@/components/NoteEditor';
 import VoiceNoteRecorder from '@/components/VoiceNoteRecorder';
 import PhotoNoteCreator from '@/components/PhotoNoteCreator';
 import VoiceNotePlayer from '@/components/VoiceNotePlayer';
 import OnboardingGuide from '@/components/OnboardingGuide';
+import { Button } from './ui/button';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from './ui/sheet';
+import { useHaptic } from '@/context/HapticContext';
 
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.07,
+      staggerChildren: 0.05,
     },
   },
 };
@@ -39,12 +44,17 @@ const itemVariants = {
     opacity: 0,
     scale: 0.5,
     transition: {
-      type: 'spring',
-      stiffness: 300,
-      damping: 20,
+      duration: 0.3,
+      ease: 'backIn'
     },
   },
 };
+
+const sortOptions: { label: string, value: SortOrder }[] = [
+    { label: 'Last Opened First', value: 'lastOpened' },
+    { label: 'Recently Created First', value: 'newestFirst' },
+    { label: 'Alphabetical (A-Z)', value: 'alphabetical' },
+];
 
 export default function PageContent() {
   const router = useRouter();
@@ -62,11 +72,13 @@ export default function PageContent() {
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [isReady, setIsReady] = useState(false);
+  const [isSortSheetOpen, setIsSortSheetOpen] = useState(false);
   const pressTimer = useRef<NodeJS.Timeout>();
   const isLongPress = useRef(false);
   const [newNoteId, setNewNoteId] = useState<number | null>(null);
 
-  const { notes, addNote, updateNote, deleteNote, isLoaded, setLastVisitedNoteId } = useContext(NoteContext);
+  const { notes, addNote, updateNote, deleteNote, isLoaded, setLastVisited, sortOrder, setSortOrder } = useContext(NoteContext);
+  const { triggerHaptic } = useHaptic();
 
   const isNoteEditorOpen = !!selectedId || isCreating;
 
@@ -126,53 +138,48 @@ export default function PageContent() {
     if (newNoteId) {
       const resultId = addNote({ ...noteData, type: 'text' }, newNoteId);
       if (resultId !== -1) {
-        setLastVisitedNoteId(resultId);
         handleCloseAndHighlight(resultId);
       } else {
         router.push('/');
       }
     }
-  }, [addNote, handleCloseAndHighlight, newNoteId, setLastVisitedNoteId, router]);
+  }, [addNote, handleCloseAndHighlight, newNoteId, router]);
 
   const handleUpdateNote = useCallback((noteData: { title: string; content: string }) => {
     if (selectedId) {
       updateNote(selectedId, noteData);
-      setLastVisitedNoteId(selectedId);
     }
     handleCloseAndHighlight(selectedId);
-  }, [handleCloseAndHighlight, selectedId, setLastVisitedNoteId, updateNote]);
+  }, [handleCloseAndHighlight, selectedId, updateNote]);
   
   const handleUpdateVoiceNote = useCallback((noteData: { title: string }) => {
     if (selectedId) {
       updateNote(selectedId, noteData);
-      setLastVisitedNoteId(selectedId);
     }
     handleCloseAndHighlight(selectedId);
-  }, [handleCloseAndHighlight, selectedId, setLastVisitedNoteId, updateNote]);
+  }, [handleCloseAndHighlight, selectedId, updateNote]);
 
   const handleSaveNewVoiceNote = useCallback((noteData: Omit<Note, 'id' | 'date'>) => {
     if (newNoteId) {
       const resultId = addNote(noteData, newNoteId);
       if (resultId !== -1) {
-        setLastVisitedNoteId(resultId);
         handleCloseAndHighlight(resultId);
       } else {
         router.push('/');
       }
     }
-  }, [addNote, handleCloseAndHighlight, newNoteId, setLastVisitedNoteId, router]);
+  }, [addNote, handleCloseAndHighlight, newNoteId, router]);
 
   const handleSaveNewPhotoNote = useCallback((noteData: Omit<Note, 'id' | 'date'>) => {
     if (newNoteId) {
       const resultId = addNote(noteData, newNoteId);
       if (resultId !== -1) {
-        setLastVisitedNoteId(resultId);
         handleCloseAndHighlight(resultId);
       } else {
         router.push('/');
       }
     }
-  }, [addNote, handleCloseAndHighlight, newNoteId, setLastVisitedNoteId, router]);
+  }, [addNote, handleCloseAndHighlight, newNoteId, router]);
 
 
   const handlePointerDown = (noteId: number) => {
@@ -203,7 +210,7 @@ export default function PageContent() {
       return;
     }
 
-    setLastVisitedNoteId(note.id);
+    setLastVisited(note.id);
     router.push(`/?note=${note.id}`);
   };
 
@@ -236,6 +243,12 @@ export default function PageContent() {
     localStorage.setItem('hasSeenOnboarding', 'true');
     setShowOnboarding(false);
   };
+  
+  const handleSortSelect = (order: SortOrder) => {
+    setSortOrder(order);
+    triggerHaptic();
+    setIsSortSheetOpen(false);
+  }
 
   return (
     <div className="container mx-auto px-4 py-8" onClick={handleContainerClick}>
@@ -243,7 +256,48 @@ export default function PageContent() {
         animate={{ filter: isNoteEditorOpen || showOnboarding ? 'blur(10px)' : 'blur(0px)' }}
         transition={{ type: 'spring', stiffness: 500, damping: 40, mass: 1 }}
       >
-        <h1 className="mb-8 text-3xl font-bold text-primary sm:text-4xl font-headline">Your Notes</h1>
+        <div className="flex justify-between items-center mb-8">
+            <h1 className="text-3xl font-bold text-primary sm:text-4xl font-headline">Your Notes</h1>
+             <Sheet open={isSortSheetOpen} onOpenChange={setIsSortSheetOpen}>
+                <SheetTrigger asChild>
+                    <motion.button
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        className="p-2 rounded-full transition-shadow hover:shadow-glow-sm"
+                        aria-label="Sort notes"
+                    >
+                        <ArrowUpDown className="w-6 h-6 text-primary" />
+                    </motion.button>
+                </SheetTrigger>
+                <SheetContent side="bottom" className="rounded-t-2xl">
+                    <SheetHeader>
+                        <SheetTitle className="text-center text-xl font-headline">Sort By</SheetTitle>
+                    </SheetHeader>
+                    <ul className="mt-4 space-y-2">
+                        {sortOptions.map(option => (
+                           <li key={option.value}>
+                               <button 
+                                onClick={() => handleSortSelect(option.value)}
+                                className="w-full flex items-center justify-between p-4 rounded-lg text-lg font-medium transition-colors duration-200 hover:bg-accent"
+                               >
+                                  <span>{option.label}</span>
+                                  {sortOrder === option.value && (
+                                    <motion.div
+                                        layoutId="sort-checkmark"
+                                        initial={false}
+                                        transition={{ type: 'spring', stiffness: 600, damping: 30 }}
+                                        className="text-primary"
+                                    >
+                                        <Check />
+                                    </motion.div>
+                                  )}
+                               </button>
+                           </li>
+                        ))}
+                    </ul>
+                </SheetContent>
+            </Sheet>
+        </div>
         
         <AnimatePresence mode="wait">
           {isLoaded && notes.length > 0 && (
@@ -253,14 +307,15 @@ export default function PageContent() {
                 variants={containerVariants}
                 initial="hidden"
                 animate="visible"
-                exit={{ opacity: 0 }}
               >
                 <AnimatePresence>
                   {notes.map((note) => (
                     <motion.div
                       key={note.id}
-                      layoutId={`note-card-${note.id}`}
+                      layout="position"
                       variants={itemVariants}
+                      initial="hidden"
+                      animate="visible"
                       exit="exit"
                       onPointerDown={() => handlePointerDown(note.id)}
                       onPointerUp={handlePointerUp}
