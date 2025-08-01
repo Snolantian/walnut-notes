@@ -3,10 +3,10 @@ import { cn } from "@/lib/utils";
 import { type HTMLAttributes, memo } from "react";
 import type { Note } from "@/context/NoteContext";
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, HTMLMotionProps } from "framer-motion";
 import { Waves, X } from "lucide-react";
 
-type NoteCardProps = Note & HTMLAttributes<HTMLElement> & {
+type NoteCardProps = Note & HTMLAttributes<HTMLElement> & HTMLMotionProps<"div"> & {
   isHighlighted?: boolean;
   isDeleting?: boolean;
   onDeleteClick?: () => void;
@@ -14,7 +14,7 @@ type NoteCardProps = Note & HTMLAttributes<HTMLElement> & {
 
 function NoteCard({ id, title, content, date, type, audioSrc, imageSrc, className, isHighlighted, isDeleting, onDeleteClick, ...props }: NoteCardProps) {
   return (
-    <article 
+    <motion.div 
       className={cn(
         "w-full h-full relative",
         isHighlighted && "animate-glow rounded-lg",
@@ -44,8 +44,7 @@ function NoteCard({ id, title, content, date, type, audioSrc, imageSrc, classNam
 
       <Card className="h-full transition-shadow duration-300 shadow-md hover:shadow-xl overflow-hidden group">
         {(type === 'photo' && imageSrc) && (
-          <motion.div 
-            layoutId={`photo-image-${id}`} 
+          <div 
             className="relative w-full aspect-video bg-muted"
           >
             <Image
@@ -55,7 +54,7 @@ function NoteCard({ id, title, content, date, type, audioSrc, imageSrc, classNam
               className="object-cover"
               data-ai-hint="photo note"
             />
-          </motion.div>
+          </div>
         )}
         <CardHeader>
           <CardTitle className="font-headline text-card-foreground">{title}</CardTitle>
@@ -73,7 +72,7 @@ function NoteCard({ id, title, content, date, type, audioSrc, imageSrc, classNam
           )}
         </CardContent>
       </Card>
-    </article>
+    </motion.div>
   );
 }
 

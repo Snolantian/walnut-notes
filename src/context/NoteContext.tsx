@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useState, ReactNode, useEffect, useMemo, useCallback } from 'react';
+import React, { createContext, useState, ReactNode, useEffect, useCallback } from 'react';
 import { useToast } from '@/hooks/use-toast';
 
 export interface Note {
@@ -146,22 +146,8 @@ export const NoteProvider = ({ children }: { children: ReactNode }) => {
     }
   };
   
-  const sortedNotes = useMemo(() => {
-    const notesToSort = [...notes];
-    switch(sortOrder) {
-      case 'lastOpened':
-        return notesToSort.sort((a, b) => (b.lastOpened || b.id) - (a.lastOpened || a.id));
-      case 'newestFirst':
-        return notesToSort.sort((a, b) => b.id - a.id);
-      case 'alphabetical':
-        return notesToSort.sort((a, b) => a.title.localeCompare(b.title));
-      default:
-        return notesToSort;
-    }
-  }, [notes, sortOrder]);
-
   return (
-    <NoteContext.Provider value={{ notes: sortedNotes, isLoaded, addNote, updateNote, getNoteById, deleteNote, deleteAllNotes, setLastVisited, sortOrder, setSortOrder }}>
+    <NoteContext.Provider value={{ notes, isLoaded, addNote, updateNote, getNoteById, deleteNote, deleteAllNotes, setLastVisited, sortOrder, setSortOrder }}>
       {children}
     </NoteContext.Provider>
   );

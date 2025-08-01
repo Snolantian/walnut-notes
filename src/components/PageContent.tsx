@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect, useContext, useRef, useCallback } from 'react';
+import { useState, useEffect, useContext, useRef, useCallback, useMemo } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpDown, Check } from 'lucide-react';
@@ -14,9 +14,9 @@ import VoiceNoteRecorder from '@/components/VoiceNoteRecorder';
 import PhotoNoteCreator from '@/components/PhotoNoteCreator';
 import VoiceNotePlayer from '@/components/VoiceNotePlayer';
 import OnboardingGuide from '@/components/OnboardingGuide';
-import { Button } from './ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from './ui/sheet';
 import { useHaptic } from '@/context/HapticContext';
+import { cn } from '@/lib/utils';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -51,9 +51,9 @@ const itemVariants = {
 };
 
 const sortOptions: { label: string, value: SortOrder }[] = [
-    { label: 'Last Opened First', value: 'lastOpened' },
-    { label: 'Recently Created First', value: 'newestFirst' },
-    { label: 'Alphabetical (A-Z)', value: 'alphabetical' },
+    { label: 'Last Opened', value: 'lastOpened' },
+    { label: 'Date Created', value: 'newestFirst' },
+    { label: 'Alphabetical', value: 'alphabetical' },
 ];
 
 export default function PageContent() {
@@ -123,6 +123,21 @@ export default function PageContent() {
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isNoteEditorOpen, router]);
+  
+  const sortedNotes = useMemo(() => {
+    const notesToSort = [...notes];
+    switch(sortOrder) {
+      case 'lastOpened':
+        return notesToSort.sort((a, b) => (b.lastOpened || b.id) - (a.lastOpened || a.id));
+      case 'newestFirst':
+        return notesToSort.sort((a, b) => b.id - a.id);
+      case 'alphabetical':
+        return notesToSort.sort((a, b) => a.title.localeCompare(b.title));
+      default:
+        return notesToSort;
+    }
+  }, [notes, sortOrder]);
+
 
   const selectedNote = notes.find((note) => note.id === selectedId);
   const selectedVoiceNote = notes.find((note) => note.id === selectedId);
@@ -269,38 +284,48 @@ export default function PageContent() {
                         <ArrowUpDown className="w-6 h-6 text-primary" />
                     </motion.button>
                 </SheetTrigger>
-                <SheetContent side="bottom" className="rounded-t-2xl">
+                <SheetContent side="bottom" className="rounded-t-2xl sm:max-w-md mx-auto">
                     <SheetHeader>
                         <SheetTitle className="text-center text-xl font-headline">Sort By</SheetTitle>
                     </SheetHeader>
                     <ul className="mt-4 space-y-2">
-                        {sortOptions.map(option => (
-                           <li key={option.value}>
-                               <button 
-                                onClick={() => handleSortSelect(option.value)}
-                                className="w-full flex items-center justify-between p-4 rounded-lg text-lg font-medium transition-colors duration-200 hover:bg-accent"
-                               >
-                                  <span>{option.label}</span>
-                                  {sortOrder === option.value && (
-                                    <motion.div
-                                        layoutId="sort-checkmark"
-                                        initial={false}
-                                        transition={{ type: 'spring', stiffness: 600, damping: 30 }}
-                                        className="text-primary"
-                                    >
-                                        <Check />
-                                    </motion.div>
-                                  )}
-                               </button>
-                           </li>
-                        ))}
+                        {sortOptions.map(option => {
+                           const isSelected = sortOrder === option.value;
+                           return (
+                               <li key={option.value}>
+                                   <motion.button
+                                    onClick={() => handleSortSelect(option.value)}
+                                    className={cn(
+                                        "w-full flex items-center justify-center p-4 rounded-lg text-lg font-medium transition-colors duration-300 relative",
+                                        isSelected ? "bg-primary text-primary-foreground" : "bg-muted hover:bg-muted/80"
+                                    )}
+                                    whileTap={{ scale: 0.97 }}
+                                   >
+                                      <span>{option.label}</span>
+                                      <AnimatePresence>
+                                      {isSelected && (
+                                        <motion.div
+                                            layoutId="sort-checkmark"
+                                            initial={{ opacity: 0, scale: 0.5 }}
+                                            animate={{ opacity: 1, scale: 1, transition: { type: 'spring', stiffness: 500, damping: 30 } }}
+                                            exit={{ opacity: 0, scale: 0.5 }}
+                                            className="absolute right-4 text-primary-foreground"
+                                        >
+                                            <Check />
+                                        </motion.div>
+                                      )}
+                                      </AnimatePresence>
+                                   </motion.button>
+                               </li>
+                           )
+                        })}
                     </ul>
                 </SheetContent>
             </Sheet>
         </div>
         
         <AnimatePresence mode="wait">
-          {isLoaded && notes.length > 0 && (
+          {isLoaded && sortedNotes.length > 0 && (
               <motion.div
                 key="notes-grid"
                 className="columns-1 sm:columns-2 lg:columns-3 gap-4 space-y-4"
@@ -309,7 +334,7 @@ export default function PageContent() {
                 animate="visible"
               >
                 <AnimatePresence>
-                  {notes.map((note) => (
+                  {sortedNotes.map((note) => (
                     <motion.div
                       key={note.id}
                       layout="position"
@@ -326,6 +351,7 @@ export default function PageContent() {
                       }}
                       className="cursor-pointer break-inside-avoid"
                       aria-label={`View note: ${note.title}`}
+                      layoutId={`note-card-${note.id}`}
                     >
                       <NoteCard
                         {...note}
