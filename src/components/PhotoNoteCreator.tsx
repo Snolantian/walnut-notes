@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useEffect, type ChangeEvent } from 'react';
@@ -26,6 +27,16 @@ const IrisShutter = ({ onAnimationComplete }: { onAnimationComplete: () => void 
         onAnimationComplete={onAnimationComplete}
     />
 );
+
+const stopMediaStream = (stream: MediaStream | null) => {
+  if (stream) {
+    stream.getTracks().forEach((track) => {
+      if (track.readyState === 'live') {
+        track.stop();
+      }
+    });
+  }
+};
 
 
 export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNoteCreatorProps) {
@@ -57,10 +68,8 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
   useEffect(() => {
     // If an image is already set (e.g., uploaded), we don't need the camera.
     if (imageSrc) {
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach((track) => track.stop());
-        streamRef.current = null;
-      }
+      stopMediaStream(streamRef.current);
+      streamRef.current = null;
       return;
     }
 
@@ -73,14 +82,12 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
       }
 
       // Stop any existing stream before starting a new one
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach((track) => track.stop());
-      }
+      stopMediaStream(streamRef.current);
 
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode } });
         if (isCancelled) {
-          stream.getTracks().forEach((track) => track.stop());
+          stopMediaStream(stream);
           return;
         }
         
@@ -111,10 +118,8 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
 
     return () => {
       isCancelled = true;
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach((track) => track.stop());
-        streamRef.current = null;
-      }
+      stopMediaStream(streamRef.current);
+      streamRef.current = null;
     };
   }, [imageSrc, facingMode, toast]);
 
