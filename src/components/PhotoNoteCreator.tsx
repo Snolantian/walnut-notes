@@ -54,6 +54,40 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
   const fileInputRef = useRef<HTMLInputElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const imageDataUrl = useRef<string | null>(null);
+  
+  const setupCamera = async (currentFacingMode: 'user' | 'environment') => {
+      // This function should only ever be called on the client.
+      if (typeof window === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+        setHasCameraPermission(false);
+        return;
+      }
+
+      stopMediaStream(streamRef.current);
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: currentFacingMode } });
+        streamRef.current = stream;
+
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const videoInputs = devices.filter(device => device.kind === 'videoinput');
+        setHasMultipleCameras(videoInputs.length > 1);
+        setHasCameraPermission(true);
+
+      } catch (error) {
+        console.error('Error accessing camera:', error);
+        setHasCameraPermission(false);
+        toast({
+          variant: 'destructive',
+          title: 'Camera Access Denied',
+          description: 'Please enable camera permissions in your browser settings.',
+        });
+      }
+    };
+
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -66,63 +100,19 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
   }, [onClose]);
 
   useEffect(() => {
-    // If an image is already set (e.g., uploaded), we don't need the camera.
     if (imageSrc) {
       stopMediaStream(streamRef.current);
       streamRef.current = null;
-      return;
+    } else {
+       setupCamera(facingMode);
     }
-
-    let isCancelled = false;
-
-    const setupCamera = async () => {
-      // Ensure this code only runs in the browser
-      if (typeof window === 'undefined' || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setHasCameraPermission(false);
-        return;
-      }
-
-      // Stop any existing stream before starting a new one
-      stopMediaStream(streamRef.current);
-
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode } });
-        if (isCancelled) {
-          stopMediaStream(stream);
-          return;
-        }
-        
-        if (!isCancelled) {
-          const devices = await navigator.mediaDevices.enumerateDevices();
-          const videoInputs = devices.filter(device => device.kind === 'videoinput');
-          setHasMultipleCameras(videoInputs.length > 1);
-        }
-
-        streamRef.current = stream;
-        setHasCameraPermission(true);
-
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-        }
-      } catch (error) {
-        console.error('Error accessing camera:', error);
-        setHasCameraPermission(false);
-        toast({
-          variant: 'destructive',
-          title: 'Camera Access Denied',
-          description: 'Please enable camera permissions in your browser settings.',
-        });
-      }
-    };
-
-    setupCamera();
-
+    
+    // Cleanup function
     return () => {
-      isCancelled = true;
-      stopMediaStream(streamRef.current);
-      streamRef.current = null;
+        stopMediaStream(streamRef.current);
+        streamRef.current = null;
     };
-  }, [imageSrc, facingMode, toast]);
+  }, [imageSrc, facingMode]);
 
   const handleCapture = () => {
     if (videoRef.current && canvasRef.current && !isTakingPhoto) {
