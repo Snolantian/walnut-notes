@@ -76,7 +76,8 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
     let isCancelled = false;
 
     const setupCamera = async () => {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      // Ensure this code only runs in the browser
+      if (typeof window === 'undefined' || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         setHasCameraPermission(false);
         return;
       }
