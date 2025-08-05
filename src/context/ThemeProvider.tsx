@@ -16,59 +16,6 @@ const manifestPaths: { [key: string]: string } = {
   circle: '/manifest-circle.webmanifest',
 };
 
-
-// Maps our app's CSS variables to the Material Design color roles
-const colorRoleMap: Record<string, (scheme: any) => number> = {
-  '--background': (scheme: any) => scheme.surface,
-  '--foreground': (scheme: any) => scheme.onSurface,
-  '--card': (scheme: any) => scheme.surfaceContainerLow,
-  '--card-foreground': (scheme: any) => scheme.onSurface,
-  '--popover': (scheme: any) => scheme.surfaceContainer,
-  '--popover-foreground': (scheme: any) => scheme.onSurface,
-  '--primary': (scheme: any) => scheme.primary,
-  '--primary-foreground': (scheme: any) => scheme.onPrimary,
-  '--secondary': (scheme: any) => scheme.secondaryContainer,
-  '--secondary-foreground': (scheme: any) => scheme.onSecondaryContainer,
-  '--muted': (scheme: any) => scheme.surfaceVariant,
-  '--muted-foreground': (scheme: any) => scheme.onSurfaceVariant,
-  '--accent': (scheme: any) => scheme.tertiaryContainer,
-  '--accent-foreground': (scheme: any) => scheme.onTertiaryContainer,
-  '--destructive': (scheme: any) => scheme.error,
-  '--destructive-foreground': (scheme: any) => scheme.onError,
-  '--border': (scheme: any) => scheme.outlineVariant,
-  '--input': (scheme: any) => scheme.surfaceContainerHighest,
-  '--ring': (scheme: any) => scheme.primary,
-};
-
-// Helper function to convert a hex color string to an HSL string for CSS
-function hexToHslString(hex: string): string {
-    const r = parseInt(hex.slice(1, 3), 16) / 255;
-    const g = parseInt(hex.slice(3, 5), 16) / 255;
-    const b = parseInt(hex.slice(5, 7), 16) / 255;
-
-    const max = Math.max(r, g, b);
-    const min = Math.min(r, g, b);
-    let h = 0, s = 0, l = (max + min) / 2;
-
-    if (max !== min) {
-        const d = max - min;
-        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-        switch (max) {
-            case r: h = (g - b) / d + (g < b ? 6 : 0); break;
-            case g: h = (b - r) / d + 2; break;
-            case b: h = (r - g) / d + 4; break;
-        }
-        h /= 6;
-    }
-
-    h = Math.round(h * 360);
-    s = Math.round(s * 100);
-    l = Math.round(l * 100);
-
-    return `${h} ${s}% ${l}%`;
-}
-
-
 interface CustomThemeContextType {
     isMaterialYouAvailable: boolean;
 }
@@ -116,41 +63,11 @@ function StyleManager({ setIsMaterialYouAvailable }: { setIsMaterialYouAvailable
     }
   }, []);
 
-  // Material You theme logic
   React.useEffect(() => {
-    const root = document.documentElement;
-
-    // Temporarily disable Material You to fix build issues.
+    // Material You feature is disabled as it was causing build issues.
     setIsMaterialYouAvailable(false);
-    
-    const applyM3Theme = async () => {
-        // The dynamic import and logic for @material/material-color-utilities 
-        // has been removed as it was causing build failures.
-    };
-    
-    const clearM3Theme = () => {
-        if(root.hasAttribute('data-m3-theme-applied')) {
-            Object.keys(colorRoleMap).forEach(variable => {
-                root.style.removeProperty(variable);
-            });
-            root.removeAttribute('data-m3-theme-applied');
-        }
-    }
+  }, [setIsMaterialYouAvailable]);
 
-    const primaryColor = getComputedStyle(root).getPropertyValue('--sys-color-primary').trim();
-    const isAvailable = false; // Forcing this to false to disable the feature.
-
-    if (isAvailable && theme === 'material') {
-        applyM3Theme();
-    } else {
-        clearM3Theme();
-    }
-
-    return () => {
-        clearM3Theme();
-    };
-
-  }, [theme, resolvedTheme, setIsMaterialYouAvailable]);
 
   return null;
 }

@@ -2,20 +2,17 @@
 
 import { useTheme } from 'next-themes';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Check, Sun, Moon, Laptop, Paintbrush } from 'lucide-react';
+import { ArrowLeft, Check, Sun, Moon, Laptop } from 'lucide-react';
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { useEffect, useState, useMemo } from 'react';
-import { useCustomTheme } from '@/context/ThemeProvider';
+import { useEffect, useState } from 'react';
 
-const baseThemeOptions = [
+const themeOptions = [
   { name: 'Light', theme: 'light', icon: Sun },
   { name: 'Dark', theme: 'dark', icon: Moon },
   { name: 'System', theme: 'system', icon: Laptop },
 ];
-
-const materialYouOption = { name: 'Material You', theme: 'material', icon: Paintbrush };
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -42,20 +39,11 @@ const itemVariants = {
 
 export default function ThemePageContent() {
   const { theme, setTheme } = useTheme();
-  const { isMaterialYouAvailable } = useCustomTheme();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
-
-  const themeOptions = useMemo(() => {
-    const options = [...baseThemeOptions];
-    if (isMaterialYouAvailable) {
-      options.push(materialYouOption);
-    }
-    return options;
-  }, [isMaterialYouAvailable]);
 
 
   const handleThemeChange = (newTheme: string) => {
@@ -125,11 +113,6 @@ export default function ThemePageContent() {
             </ul>
           </Card>
         </motion.div>
-        {isMaterialYouAvailable && (
-            <motion.p variants={itemVariants} className="px-4 text-xs text-center text-muted-foreground">
-            &quot;Material You&quot; uses your device&apos;s system colors. This feature is only available on compatible devices like Android and Chrome OS.
-            </motion.p>
-        )}
       </motion.main>
     </motion.div>
   );
