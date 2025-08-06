@@ -178,18 +178,10 @@ export default function PhotoNoteCreator({ onClose, onSave, layoutId }: PhotoNot
     }
   }
 
-  const animationProps = layoutId
-  ? {
-      layoutId: layoutId,
+  const animationProps = {
       initial: { opacity: 0, scale: 0.3, y: '60%' },
       animate: { opacity: 1, scale: 1, y: 0 },
       exit: { opacity: 0, scale: 0.3, y: '60%', transition: { duration: 0.2, ease: 'easeOut' } },
-      transition: { type: 'spring', stiffness: 400, damping: 35 },
-    }
-  : {
-      initial: { opacity: 0, scale: 0.9 },
-      animate: { opacity: 1, scale: 1 },
-      exit: { opacity: 0, scale: 0.9 },
       transition: { type: 'spring', stiffness: 400, damping: 35 },
     };
 

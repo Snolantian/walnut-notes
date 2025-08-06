@@ -63,14 +63,14 @@ export default function NoteEditor({ note, layoutId, onClose, onSave, isCreating
     };
   }, [handleBack]);
 
-  const transition = { type: "spring", stiffness: 500, damping: 50, mass: 1 };
+  const transition = { type: 'spring', stiffness: 400, damping: 40 };
 
   const editorAnimationProps = isCreating
     ? {
         initial: { opacity: 0, scale: 0.3, y: '60%' },
         animate: { opacity: 1, scale: 1, y: 0 },
         exit: { opacity: 0, scale: 0.3, y: '60%', transition: { duration: 0.2, ease: 'easeOut' } },
-        transition: transition
+        transition: { type: 'spring', stiffness: 400, damping: 35 }
       }
     : layoutId
     ? { 

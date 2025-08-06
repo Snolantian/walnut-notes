@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -162,12 +163,7 @@ const VoiceNoteRecorder = ({ onClose, onSave, layoutId }: VoiceNoteRecorderProps
     setTitle('');
   };
 
-  const animationProps = layoutId
-  ? {
-      layoutId: layoutId,
-      transition: { type: 'spring', stiffness: 500, damping: 40, mass: 1 },
-    }
-  : {
+  const animationProps = {
       initial: { opacity: 0, scale: 0.3, y: '60%' },
       animate: { opacity: 1, scale: 1, y: 0 },
       exit: { opacity: 0, scale: 0.3, y: '60%', transition: { duration: 0.2, ease: 'easeOut' } },

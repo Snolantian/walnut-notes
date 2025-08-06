@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -25,9 +26,8 @@ const formatTime = (seconds: number) => {
 
 const springTransition = {
   type: 'spring',
-  stiffness: 500,
-  damping: 50,
-  mass: 1,
+  stiffness: 400,
+  damping: 40,
 };
 
 export default function VoiceNotePlayer({ note, layoutId, onClose, onSave }: VoiceNotePlayerProps) {
