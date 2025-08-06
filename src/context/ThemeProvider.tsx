@@ -2,7 +2,7 @@
 'use client'
 
 import * as React from 'react'
-import { ThemeProvider as NextThemesProvider, useTheme } from 'next-themes'
+import { ThemeProvider as NextThemesProvider } from 'next-themes'
 import type { ThemeProviderProps } from 'next-themes/dist/types'
 
 const iconPaths: { [key: string]: string } = {
@@ -17,16 +17,8 @@ const manifestPaths: { [key: string]: string } = {
   circle: '/manifest-circle.webmanifest',
 };
 
-interface CustomThemeContextType {
-    isMaterialYouAvailable: boolean;
-}
-const CustomThemeContext = React.createContext<CustomThemeContextType>({ isMaterialYouAvailable: false });
-export const useCustomTheme = () => React.useContext(CustomThemeContext);
 
-
-function StyleManager({ setIsMaterialYouAvailable }: { setIsMaterialYouAvailable: (isAvailable: boolean) => void }) {
-  const { theme, resolvedTheme } = useTheme();
-
+function StyleManager() {
   // Dynamic Icon & Manifest logic
   React.useEffect(() => {
     const storedIcon = localStorage.getItem('app-icon') || 'default';
@@ -64,25 +56,15 @@ function StyleManager({ setIsMaterialYouAvailable }: { setIsMaterialYouAvailable
     }
   }, []);
 
-  React.useEffect(() => {
-    // Material You feature is disabled as it was causing build issues.
-    setIsMaterialYouAvailable(false);
-  }, [setIsMaterialYouAvailable]);
-
-
   return null;
 }
 
 
 export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
-  const [isMaterialYouAvailable, setIsMaterialYouAvailable] = React.useState(false);
-
   return (
     <NextThemesProvider {...props}>
-      <CustomThemeContext.Provider value={{ isMaterialYouAvailable }}>
-        <StyleManager setIsMaterialYouAvailable={setIsMaterialYouAvailable} />
+        <StyleManager />
         {children}
-      </CustomThemeContext.Provider>
     </NextThemesProvider>
   )
 }
