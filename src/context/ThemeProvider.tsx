@@ -19,42 +19,49 @@ const manifestPaths: { [key: string]: string } = {
 
 
 function StyleManager() {
-  // Dynamic Icon & Manifest logic
-  React.useEffect(() => {
-    const storedIcon = localStorage.getItem('app-icon') || 'default';
-    const iconPath = iconPaths[storedIcon] || iconPaths['default'];
-    const manifestPath = manifestPaths[storedIcon] || manifestPaths['default'];
-    
-    let link: HTMLLinkElement | null = document.querySelector("link[rel='icon']");
-    if (link) {
-      link.href = iconPath;
-    } else {
-      link = document.createElement('link');
-      link.rel = 'icon';
-      link.href = iconPath;
-      document.head.appendChild(link);
-    }
-    
-    let appleLink: HTMLLinkElement | null = document.querySelector("link[rel='apple-touch-icon']");
-    if (appleLink) {
-      appleLink.href = iconPath;
-    } else {
-      appleLink = document.createElement('link');
-      appleLink.rel = 'apple-touch-icon';
-      appleLink.href = iconPath;
-      document.head.appendChild(appleLink);
-    }
+  const [mounted, setMounted] = React.useState(false);
 
-    let manifestLink: HTMLLinkElement | null = document.querySelector("link[rel='manifest']");
-    if (manifestLink) {
-      manifestLink.href = manifestPath;
-    } else {
-      manifestLink = document.createElement('link');
-      manifestLink.rel = 'manifest';
-      manifestLink.href = manifestPath;
-      document.head.appendChild(manifestLink);
-    }
+  React.useEffect(() => {
+    setMounted(true);
   }, []);
+
+  React.useEffect(() => {
+    if (mounted) {
+      const storedIcon = localStorage.getItem('app-icon') || 'default';
+      const iconPath = iconPaths[storedIcon] || iconPaths['default'];
+      const manifestPath = manifestPaths[storedIcon] || manifestPaths['default'];
+      
+      let link: HTMLLinkElement | null = document.querySelector("link[rel='icon']");
+      if (link) {
+        link.href = iconPath;
+      } else {
+        link = document.createElement('link');
+        link.rel = 'icon';
+        link.href = iconPath;
+        document.head.appendChild(link);
+      }
+      
+      let appleLink: HTMLLinkElement | null = document.querySelector("link[rel='apple-touch-icon']");
+      if (appleLink) {
+        appleLink.href = iconPath;
+      } else {
+        appleLink = document.createElement('link');
+        appleLink.rel = 'apple-touch-icon';
+        appleLink.href = iconPath;
+        document.head.appendChild(appleLink);
+      }
+  
+      let manifestLink: HTMLLinkElement | null = document.querySelector("link[rel='manifest']");
+      if (manifestLink) {
+        manifestLink.href = manifestPath;
+      } else {
+        manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = manifestPath;
+        document.head.appendChild(manifestLink);
+      }
+    }
+  }, [mounted]);
 
   return null;
 }
