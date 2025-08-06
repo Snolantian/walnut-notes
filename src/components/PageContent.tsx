@@ -24,6 +24,7 @@ const containerVariants = {
     opacity: 1,
     transition: {
       staggerChildren: 0.05,
+      delayChildren: 0.1, // Wait for sort button to settle
     },
   },
 };
@@ -65,7 +66,13 @@ export default function PageContent() {
   const typeParam = searchParams.get('type');
   
   const selectedIdFromUrl = noteIdParam ? parseInt(noteIdParam, 10) : null;
-  const [activeNoteId, setActiveNoteId] = useState<number | null>(selectedIdFromUrl);
+  const [activeNoteId, setActiveNoteId] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (selectedIdFromUrl !== activeNoteId) {
+      setActiveNoteId(selectedIdFromUrl);
+    }
+  }, [selectedIdFromUrl, activeNoteId]);
 
   const isCreating = actionParam === 'create';
   const createType = typeParam as 'text' | 'voice' | 'photo' | null;
@@ -82,11 +89,7 @@ export default function PageContent() {
   const { notes, addNote, updateNote, deleteNote, isLoaded, setLastVisited, sortOrder, setSortOrder } = useContext(NoteContext);
   const { triggerHaptic } = useHaptic();
 
-  const isNoteEditorOpen = !!activeNoteId || isCreating;
-
-  useEffect(() => {
-    setActiveNoteId(selectedIdFromUrl);
-  }, [selectedIdFromUrl]);
+  const isNoteEditorOpen = !!activeNoteId || isCreating || showOnboarding;
 
   useEffect(() => {
     const hasSeenOnboarding = localStorage.getItem('hasSeenOnboarding');
@@ -149,10 +152,11 @@ export default function PageContent() {
   const selectedVoiceNote = notes.find((note) => note.id === activeNoteId);
 
   const handleCloseAndHighlight = useCallback((noteIdToHighlight: number | null) => {
+    router.push('/', { scroll: false });
+    setActiveNoteId(null);
     if (noteIdToHighlight) {
       setHighlightedId(noteIdToHighlight);
     }
-    router.push('/', { scroll: false });
   }, [router]);
 
   const handleSaveNewNote = useCallback((noteData: { title: string; content: string }) => {
@@ -162,6 +166,7 @@ export default function PageContent() {
         handleCloseAndHighlight(resultId);
       } else {
         router.push('/', { scroll: false });
+        setActiveNoteId(null);
       }
     }
   }, [addNote, handleCloseAndHighlight, newNoteId, router]);
@@ -187,6 +192,7 @@ export default function PageContent() {
         handleCloseAndHighlight(resultId);
       } else {
         router.push('/', { scroll: false });
+        setActiveNoteId(null);
       }
     }
   }, [addNote, handleCloseAndHighlight, newNoteId, router]);
@@ -198,6 +204,7 @@ export default function PageContent() {
         handleCloseAndHighlight(resultId);
       } else {
         router.push('/', { scroll: false });
+        setActiveNoteId(null);
       }
     }
   }, [addNote, handleCloseAndHighlight, newNoteId, router]);
@@ -266,46 +273,86 @@ export default function PageContent() {
   };
   
   const handleSortSelect = (order: SortOrder) => {
+    triggerHaptic([10, 150, 5]);
     setSortOrder(order);
-    triggerHaptic();
-    setIsSortSheetOpen(false);
+    setTimeout(() => {
+        setIsSortSheetOpen(false);
+    }, 200);
+  }
+
+  const handleSortSheetOpened = (isOpen: boolean) => {
+    setIsSortSheetOpen(isOpen);
+    if (!isOpen) {
+        triggerHaptic();
+    }
   }
 
   return (
     <div className="container mx-auto px-4 py-8" onClick={handleContainerClick}>
       <motion.div
-        animate={{ filter: isNoteEditorOpen || showOnboarding ? 'blur(10px)' : 'blur(0px)' }}
-        transition={{ type: 'spring', stiffness: 500, damping: 40, mass: 1 }}
+        animate={{ 
+          filter: isNoteEditorOpen || isSortSheetOpen ? 'blur(8px)' : 'blur(0px)',
+          scale: isSortSheetOpen ? 0.98 : 1
+        }}
+        transition={{ type: 'spring', stiffness: 180, damping: 30 }}
+        className="origin-center"
       >
         <div className="flex justify-between items-center mb-8">
             <h1 className="text-3xl font-bold text-primary sm:text-4xl font-headline">Your Notes</h1>
-             <Sheet open={isSortSheetOpen} onOpenChange={setIsSortSheetOpen}>
+             <Sheet open={isSortSheetOpen} onOpenChange={handleSortSheetOpened}>
                 <SheetTrigger asChild>
                     <motion.button
+                        onPressStart={() => triggerHaptic()}
                         whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
+                        whileTap={{ scale: 0.95, boxShadow: '0 4px 10px hsla(var(--primary), 0.2)' }}
+                        transition={{ scale: { type: "spring", stiffness: 150, damping: 22 }, boxShadow: { duration: 0.1 } }}
                         className="p-2 rounded-full transition-shadow hover:shadow-glow-sm"
                         aria-label="Sort notes"
                     >
-                        <ArrowUpDown className="w-6 h-6 text-primary" />
+                        <motion.div
+                           animate={{ rotate: isSortSheetOpen ? 180 : 0 }}
+                           transition={{ type: "spring", stiffness: 150, damping: 22, restDelta: 0.01 }}
+                        >
+                            <ArrowUpDown className="w-6 h-6 text-primary" />
+                        </motion.div>
                     </motion.button>
                 </SheetTrigger>
-                <SheetContent side="bottom" className="rounded-t-2xl sm:max-w-md mx-auto">
-                    <SheetHeader>
+                <SheetContent 
+                  side="bottom" 
+                  className="rounded-t-[24px] sm:max-w-md mx-auto p-4 border-t-0 bg-background/80 backdrop-blur-xl shadow-2xl"
+                  onOpenAutoFocus={(e) => e.preventDefault()}
+                  onCloseAutoFocus={(e) => e.preventDefault()}
+                >
+                    <SheetHeader className="mb-4">
                         <SheetTitle className="text-center text-xl font-headline">Sort By</SheetTitle>
                     </SheetHeader>
-                    <ul className="mt-4 space-y-2">
+                    <motion.ul
+                      className="space-y-2"
+                      variants={{
+                          visible: { transition: { staggerChildren: 0.05 }}
+                      }}
+                      initial="hidden"
+                      animate="visible"
+                    >
                         {sortOptions.map(option => {
                            const isSelected = sortOrder === option.value;
                            return (
-                               <li key={option.value}>
+                               <motion.li
+                                key={option.value}
+                                variants={{
+                                    hidden: { opacity: 0, y: 10 },
+                                    visible: { opacity: 1, y: 0 },
+                                }}
+                                transition={{ type: "spring", stiffness: 200, damping: 25 }}
+                               >
                                    <motion.button
                                     onClick={() => handleSortSelect(option.value)}
                                     className={cn(
-                                        "w-full flex items-center justify-center p-4 rounded-lg text-lg font-medium transition-colors duration-300 relative",
+                                        "w-full flex items-center justify-center p-4 rounded-lg text-lg font-medium transition-colors duration-200 relative",
                                         isSelected ? "bg-primary text-primary-foreground" : "bg-muted hover:bg-muted/80"
                                     )}
-                                    whileTap={{ scale: 0.97 }}
+                                    whileTap={{ scale: 0.98, backgroundColor: isSelected ? 'hsl(var(--primary))' : 'hsla(var(--muted), 0.7)' }}
+                                    transition={{ type: "spring", stiffness: 160, damping: 20 }}
                                    >
                                       <span>{option.label}</span>
                                       <AnimatePresence>
@@ -322,10 +369,10 @@ export default function PageContent() {
                                       )}
                                       </AnimatePresence>
                                    </motion.button>
-                               </li>
+                               </motion.li>
                            )
                         })}
-                    </ul>
+                    </motion.ul>
                 </SheetContent>
             </Sheet>
         </div>
@@ -338,6 +385,8 @@ export default function PageContent() {
                 variants={containerVariants}
                 initial="hidden"
                 animate="visible"
+                layout
+                transition={{ type: 'spring', stiffness: 600, damping: 50, mass: 0.5 }}
               >
                 <AnimatePresence>
                   {sortedNotes.map((note) => (
@@ -360,6 +409,7 @@ export default function PageContent() {
                       style={{
                         visibility: activeNoteId === note.id ? 'hidden' : 'visible'
                       }}
+                      transition={{ type: 'spring', stiffness: 600, damping: 50, mass: 0.5 }}
                     >
                       <NoteCard
                         {...note}
@@ -428,3 +478,5 @@ export default function PageContent() {
     </div>
   );
 }
+
+    
