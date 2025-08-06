@@ -64,7 +64,9 @@ export default function PageContent() {
   const actionParam = searchParams.get('action');
   const typeParam = searchParams.get('type');
   
-  const selectedId = noteIdParam ? parseInt(noteIdParam, 10) : null;
+  const selectedIdFromUrl = noteIdParam ? parseInt(noteIdParam, 10) : null;
+  const [activeNoteId, setActiveNoteId] = useState<number | null>(selectedIdFromUrl);
+
   const isCreating = actionParam === 'create';
   const createType = typeParam as 'text' | 'voice' | 'photo' | null;
 
@@ -80,7 +82,11 @@ export default function PageContent() {
   const { notes, addNote, updateNote, deleteNote, isLoaded, setLastVisited, sortOrder, setSortOrder } = useContext(NoteContext);
   const { triggerHaptic } = useHaptic();
 
-  const isNoteEditorOpen = !!selectedId || isCreating;
+  const isNoteEditorOpen = !!activeNoteId || isCreating;
+
+  useEffect(() => {
+    setActiveNoteId(selectedIdFromUrl);
+  }, [selectedIdFromUrl]);
 
   useEffect(() => {
     const hasSeenOnboarding = localStorage.getItem('hasSeenOnboarding');
@@ -139,14 +145,14 @@ export default function PageContent() {
   }, [notes, sortOrder]);
 
 
-  const selectedNote = notes.find((note) => note.id === selectedId);
-  const selectedVoiceNote = notes.find((note) => note.id === selectedId);
+  const selectedNote = notes.find((note) => note.id === activeNoteId);
+  const selectedVoiceNote = notes.find((note) => note.id === activeNoteId);
 
   const handleCloseAndHighlight = useCallback((noteIdToHighlight: number | null) => {
     if (noteIdToHighlight) {
       setHighlightedId(noteIdToHighlight);
     }
-    router.push('/');
+    router.push('/', { scroll: false });
   }, [router]);
 
   const handleSaveNewNote = useCallback((noteData: { title: string; content: string }) => {
@@ -155,24 +161,24 @@ export default function PageContent() {
       if (resultId !== -1) {
         handleCloseAndHighlight(resultId);
       } else {
-        router.push('/');
+        router.push('/', { scroll: false });
       }
     }
   }, [addNote, handleCloseAndHighlight, newNoteId, router]);
 
   const handleUpdateNote = useCallback((noteData: { title: string; content: string }) => {
-    if (selectedId) {
-      updateNote(selectedId, noteData);
+    if (activeNoteId) {
+      updateNote(activeNoteId, noteData);
     }
-    handleCloseAndHighlight(selectedId);
-  }, [handleCloseAndHighlight, selectedId, updateNote]);
+    handleCloseAndHighlight(activeNoteId);
+  }, [handleCloseAndHighlight, activeNoteId, updateNote]);
   
   const handleUpdateVoiceNote = useCallback((noteData: { title: string }) => {
-    if (selectedId) {
-      updateNote(selectedId, noteData);
+    if (activeNoteId) {
+      updateNote(activeNoteId, noteData);
     }
-    handleCloseAndHighlight(selectedId);
-  }, [handleCloseAndHighlight, selectedId, updateNote]);
+    handleCloseAndHighlight(activeNoteId);
+  }, [handleCloseAndHighlight, activeNoteId, updateNote]);
 
   const handleSaveNewVoiceNote = useCallback((noteData: Omit<Note, 'id' | 'date'>) => {
     if (newNoteId) {
@@ -180,7 +186,7 @@ export default function PageContent() {
       if (resultId !== -1) {
         handleCloseAndHighlight(resultId);
       } else {
-        router.push('/');
+        router.push('/', { scroll: false });
       }
     }
   }, [addNote, handleCloseAndHighlight, newNoteId, router]);
@@ -191,7 +197,7 @@ export default function PageContent() {
       if (resultId !== -1) {
         handleCloseAndHighlight(resultId);
       } else {
-        router.push('/');
+        router.push('/', { scroll: false });
       }
     }
   }, [addNote, handleCloseAndHighlight, newNoteId, router]);
@@ -226,7 +232,7 @@ export default function PageContent() {
     }
 
     setLastVisited(note.id);
-    router.push(`/?note=${note.id}`);
+    router.push(`/?note=${note.id}`, { scroll: false });
   };
 
   const handleDelete = (noteId: number) => {
@@ -351,13 +357,16 @@ export default function PageContent() {
                       }}
                       className="cursor-pointer break-inside-avoid"
                       aria-label={`View note: ${note.title}`}
-                      layoutId={`note-card-${note.id}`}
+                      style={{
+                        visibility: activeNoteId === note.id ? 'hidden' : 'visible'
+                      }}
                     >
                       <NoteCard
                         {...note}
                         isHighlighted={note.id === highlightedId}
                         isDeleting={note.id === deletingId}
                         onDeleteClick={() => handleDelete(note.id)}
+                        layoutId={`note-card-${note.id}`}
                       />
                     </motion.div>
                   ))}
@@ -373,7 +382,7 @@ export default function PageContent() {
         </AnimatePresence>
       </motion.div>
 
-      <AnimatePresence>
+      <AnimatePresence onExitComplete={() => setActiveNoteId(null)}>
         {isReady && showOnboarding && <OnboardingGuide onFinish={handleFinishOnboarding} />}
         
         {selectedNote && selectedNote.type !== 'voice' && (

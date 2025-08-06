@@ -44,8 +44,9 @@ function NoteCard({ id, title, content, date, type, audioSrc, imageSrc, classNam
 
       <Card className="h-full transition-shadow duration-300 shadow-md hover:shadow-xl overflow-hidden group">
         {(type === 'photo' && imageSrc) && (
-          <div 
+          <motion.div 
             className="relative w-full aspect-video bg-muted"
+            layoutId={props.layoutId ? `photo-image-${id}` : undefined}
           >
             <Image
               src={imageSrc}
@@ -54,7 +55,7 @@ function NoteCard({ id, title, content, date, type, audioSrc, imageSrc, classNam
               className="object-cover"
               data-ai-hint="photo note"
             />
-          </div>
+          </motion.div>
         )}
         <CardHeader>
           <CardTitle className="font-headline text-card-foreground">{title}</CardTitle>

@@ -69,7 +69,7 @@ export default function NoteEditor({ note, layoutId, onClose, onSave, isCreating
     ? {
         initial: { opacity: 0, scale: 0.3, y: '60%' },
         animate: { opacity: 1, scale: 1, y: 0 },
-        exit: { opacity: 0, scale: 0.3, y: '60%', transition: { type: 'spring', stiffness: 500, damping: 50, mass: 1 } },
+        exit: { opacity: 0, scale: 0.3, y: '60%' },
         transition: { type: 'spring', stiffness: 400, damping: 35 }
       }
     : layoutId
@@ -103,7 +103,7 @@ export default function NoteEditor({ note, layoutId, onClose, onSave, isCreating
         >
           {note.type === 'photo' && note.imageSrc && (
               <motion.div 
-                  layoutId={`photo-image-${note.id}`}
+                  layoutId={layoutId ? `photo-image-${note.id}` : undefined}
                   transition={transition}
                   className="relative w-full aspect-video mb-4 rounded-md overflow-hidden shadow-md flex-shrink-0 bg-muted"
               >

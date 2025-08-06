@@ -94,7 +94,7 @@ export default function VoiceNotePlayer({ note, layoutId, onClose, onSave }: Voi
                <motion.div
                  initial={{ opacity: 0, y: 20 }}
                  animate={{ opacity: 1, y: 0, transition: { ...springTransition, delay: 0.1 } }}
-                 exit={{ opacity: 0, y: -20, transition: { duration: 0.2 } }}
+                 exit={{ opacity: 0, y: -20 }}
                  className="flex flex-col items-center justify-around w-full h-full gap-8"
                >
                   <div className="w-full flex flex-col gap-2">
