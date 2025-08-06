@@ -68,6 +68,20 @@ function StyleManager() {
 
 
 export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) {
+    return (
+        <html lang="en" suppressHydrationWarning>
+            <body>{children}</body>
+        </html>
+    );
+  }
+
   return (
     <NextThemesProvider {...props}>
         <StyleManager />

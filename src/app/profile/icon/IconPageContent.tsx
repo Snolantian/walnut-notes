@@ -57,24 +57,26 @@ export default function IconPageContent() {
 
   const handleIconChange = (iconId: string) => {
     setSelectedIcon(iconId);
-    localStorage.setItem('app-icon', iconId);
-    
-    const iconPath = iconOptions.find(i => i.id === iconId)?.src || '/icon.svg';
-    const manifestPath = manifestPaths[iconId] || manifestPaths['default'];
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('app-icon', iconId);
+      
+      const iconPath = iconOptions.find(i => i.id === iconId)?.src || '/icon.svg';
+      const manifestPath = manifestPaths[iconId] || manifestPaths['default'];
 
-    let faviconLink: HTMLLinkElement | null = document.querySelector("link[rel='icon']");
-    if (faviconLink) {
-      faviconLink.href = iconPath;
-    }
+      let faviconLink: HTMLLinkElement | null = document.querySelector("link[rel='icon']");
+      if (faviconLink) {
+        faviconLink.href = iconPath;
+      }
 
-    let appleTouchIconLink: HTMLLinkElement | null = document.querySelector("link[rel='apple-touch-icon']");
-    if (appleTouchIconLink) {
-      appleTouchIconLink.href = iconPath;
-    }
+      let appleTouchIconLink: HTMLLinkElement | null = document.querySelector("link[rel='apple-touch-icon']");
+      if (appleTouchIconLink) {
+        appleTouchIconLink.href = iconPath;
+      }
 
-    let manifestLink: HTMLLinkElement | null = document.querySelector("link[rel='manifest']");
-    if (manifestLink) {
-      manifestLink.href = manifestPath;
+      let manifestLink: HTMLLinkElement | null = document.querySelector("link[rel='manifest']");
+      if (manifestLink) {
+        manifestLink.href = manifestPath;
+      }
     }
   };
 
