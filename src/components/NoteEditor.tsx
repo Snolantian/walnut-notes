@@ -63,7 +63,7 @@ export default function NoteEditor({ note, layoutId, onClose, onSave, isCreating
     };
   }, [handleBack]);
 
-  const transition = { type: 'spring', stiffness: 400, damping: 40 };
+  const transition = { type: 'spring', stiffness: 500, damping: 30, mass: 0.8 };
 
   const editorAnimationProps = isCreating
     ? {

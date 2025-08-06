@@ -26,8 +26,9 @@ const formatTime = (seconds: number) => {
 
 const springTransition = {
   type: 'spring',
-  stiffness: 400,
-  damping: 40,
+  stiffness: 500,
+  damping: 30,
+  mass: 0.8,
 };
 
 export default function VoiceNotePlayer({ note, layoutId, onClose, onSave }: VoiceNotePlayerProps) {
