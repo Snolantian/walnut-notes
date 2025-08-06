@@ -2,7 +2,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
-import BottomNavBar from '@/components/BottomNavBar';
 import { NoteProvider } from '@/context/NoteContext';
 import AnimatePages from '@/components/AnimatePages';
 import { ThemeProvider } from '@/context/ThemeProvider';
@@ -10,6 +9,8 @@ import { HapticProvider } from '@/context/HapticContext';
 import PwaRegistry from '@/components/PwaRegistry';
 import { PWAProvider } from '@/context/PWAContext';
 import { Roboto } from 'next/font/google';
+import ClientNav from '@/components/ClientNav';
+import { Suspense } from 'react';
 
 const roboto = Roboto({
   subsets: ['latin'],
@@ -47,7 +48,9 @@ export default function RootLayout({
                     <main className="flex-grow pb-24">
                       <AnimatePages>{children}</AnimatePages>
                     </main>
-                    <BottomNavBar />
+                    <Suspense fallback={null}>
+                      <ClientNav />
+                    </Suspense>
                   </div>
                   <Toaster />
                 </HapticProvider>
