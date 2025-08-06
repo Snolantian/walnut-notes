@@ -49,11 +49,16 @@ export default function IconPageContent() {
 
   useEffect(() => {
     setMounted(true);
-    const storedIcon = localStorage.getItem('app-icon');
-    if (storedIcon && iconOptions.some(i => i.id === storedIcon)) {
-      setSelectedIcon(storedIcon);
-    }
   }, []);
+
+  useEffect(() => {
+    if (mounted) {
+      const storedIcon = localStorage.getItem('app-icon');
+      if (storedIcon && iconOptions.some(i => i.id === storedIcon)) {
+        setSelectedIcon(storedIcon);
+      }
+    }
+  }, [mounted]);
 
   const handleIconChange = (iconId: string) => {
     setSelectedIcon(iconId);

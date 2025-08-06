@@ -77,6 +77,12 @@ export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
   if (!mounted) {
     return (
         <html lang="en" suppressHydrationWarning>
+            <head>
+              {/* Ensure manifest is present during SSR to avoid layout shifts, but only a default one */}
+              <link rel="icon" href="/icon.svg" />
+              <link rel="apple-touch-icon" href="/icon.svg" />
+              <link rel="manifest" href="/manifest-default.webmanifest" />
+            </head>
             <body>{children}</body>
         </html>
     );
