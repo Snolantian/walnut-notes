@@ -27,8 +27,8 @@ const formatTime = (seconds: number) => {
 const springTransition = {
   type: 'spring',
   stiffness: 500,
-  damping: 30,
-  mass: 0.8,
+  damping: 50,
+  mass: 1,
 };
 
 export default function VoiceNotePlayer({ note, layoutId, onClose, onSave }: VoiceNotePlayerProps) {
@@ -65,8 +65,8 @@ export default function VoiceNotePlayer({ note, layoutId, onClose, onSave }: Voi
         className="fixed inset-0 bg-background/50 z-50 backdrop-blur-sm"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.3, ease: 'circOut' }}
+        exit={{ opacity: 0, transition: { duration: 0.4, ease: 'circOut' } }}
+        transition={{ duration: 0.4, ease: 'circOut' }}
         onClick={handleClose}
         aria-hidden="true"
       ></motion.div>

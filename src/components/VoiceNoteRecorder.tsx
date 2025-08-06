@@ -166,7 +166,7 @@ const VoiceNoteRecorder = ({ onClose, onSave, layoutId }: VoiceNoteRecorderProps
   const animationProps = {
       initial: { opacity: 0, scale: 0.3, y: '60%' },
       animate: { opacity: 1, scale: 1, y: 0 },
-      exit: { opacity: 0, scale: 0.3, y: '60%', transition: { duration: 0.2, ease: 'easeOut' } },
+      exit: { opacity: 0, scale: 0.3, y: '60%', transition: { type: 'spring', stiffness: 500, damping: 50, mass: 1 } },
       transition: { type: 'spring', stiffness: 400, damping: 35 },
     };
     
@@ -178,7 +178,7 @@ const VoiceNoteRecorder = ({ onClose, onSave, layoutId }: VoiceNoteRecorderProps
         className="fixed inset-0 bg-background/50 z-50 backdrop-blur-sm"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+        exit={{ opacity: 0, transition: { duration: 0.4, ease: 'circOut' } }}
         transition={{ duration: 0.4, ease: 'circOut' }}
         onClick={onClose}
         aria-hidden="true"
